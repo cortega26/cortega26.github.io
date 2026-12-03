@@ -90,6 +90,10 @@ export const routeGroups: RouteGroup[] = [
     id: 'blog:python-313-314-315',
     paths: { en: '/en/blog/python-313-vs-314-vs-315/', es: '/blog/python-313-vs-314-vs-315/', xDefault: '/blog/python-313-vs-314-vs-315/' },
   },
+  {
+    id: 'blog:python-a-rust-ai-publicist',
+    paths: { en: '/en/blog/python-a-rust-ai-publicist/', es: '/blog/python-a-rust-ai-publicist/', xDefault: '/blog/python-a-rust-ai-publicist/' },
+  },
 ];
 
 /** Prototype-only public paths. Kept OUT of routeGroups, hreflang and sitemap.

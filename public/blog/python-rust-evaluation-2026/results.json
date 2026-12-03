@@ -1,0 +1,89 @@
+{
+  "title": "Python to Rust evaluation in AI Publicist",
+  "measured_at": "2026-12-03",
+  "host": {
+    "cpu": "Intel Core i5-12600K",
+    "os": "Linux",
+    "python": "3.12.3",
+    "sqlite": "3.45.1",
+    "rust": "1.97.0",
+    "cargo": "1.97.0",
+    "pyo3": "0.29.0"
+  },
+  "data": "synthetic; disposable local fixtures",
+  "production_code_changed": false,
+  "normalized_outputs_equal": true,
+  "measurements": {
+    "isolated_kernel": {
+      "median_unit": "ms",
+      "medium": {
+        "brands": 20,
+        "variants": 10000,
+        "publications": 200,
+        "samples_per_variant": 40,
+        "current_python_nested": {"median": 52.216, "p95": 54.268},
+        "indexed_python": {"median": 0.784, "p95": 1.036},
+        "rust_pyo3_indexed": {"median": 1.387, "p95": 1.783}
+      },
+      "stress": {
+        "brands": 100,
+        "variants": 100000,
+        "publications": 200,
+        "samples_per_variant": 12,
+        "current_python_nested": {"median": 641.028, "p95": 675.431},
+        "indexed_python": {"median": 13.269, "p95": 22.692},
+        "rust_pyo3_indexed": {"median": 25.526, "p95": 47.572}
+      }
+    },
+    "full_analytics": {
+      "median_unit": "ms",
+      "publication_query_limit": 200,
+      "medium": {
+        "brands": 20,
+        "publication_rows_in_fixture": 10000,
+        "community_events": 50000,
+        "samples_per_variant": 15,
+        "current_python_nested": 330.50,
+        "indexed_python": 281.95,
+        "rust_pyo3_indexed": 284.63
+      },
+      "stress": {
+        "brands": 100,
+        "publication_rows_in_fixture": 100000,
+        "community_events": 500000,
+        "samples_per_variant": 5,
+        "current_python_nested": 3462.93,
+        "indexed_python": 3135.25,
+        "rust_pyo3_indexed": 3189.44
+      }
+    },
+    "full_weekly_report": {
+      "median_unit": "ms",
+      "medium": {
+        "brands": 20,
+        "publication_rows_in_fixture": 10000,
+        "community_events": 50000,
+        "samples_per_variant": 5,
+        "current_python_nested": {"median": 631.82, "min": 620.69, "max": 756.86},
+        "indexed_python": {"median": 585.71, "min": 582.21, "max": 667.32},
+        "rust_pyo3_indexed": {"median": 606.58, "min": 595.11, "max": 683.51}
+      },
+      "stress": {
+        "brands": 100,
+        "publication_rows_in_fixture": 100000,
+        "community_events": 500000,
+        "samples_per_variant": 7,
+        "current_python_nested": {"median": 8339.64, "min": 8230.72, "max": 8450.96},
+        "indexed_python": {"median": 7983.89, "min": 7767.93, "max": 8413.72},
+        "rust_pyo3_indexed": {"median": 7946.09, "min": 7805.37, "max": 8045.83}
+      }
+    }
+  },
+  "limitations": [
+    "synthetic data, not production telemetry",
+    "not run on the production NUC",
+    "memory and energy were not measured",
+    "only the isolated microbenchmark source is included",
+    "the full-service weekly-report stress comparison uses seven samples per variant"
+  ]
+}

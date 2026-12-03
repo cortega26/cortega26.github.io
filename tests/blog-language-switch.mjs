@@ -9,6 +9,7 @@ const origin = 'https://tooltician.com';
 const pairs = [
   { es: '/blog/', en: '/en/blog/', esHeading: 'Construir. Medir. Comprobar.', enHeading: 'Build. Measure. Verify.' },
   { es: '/blog/python-313-vs-314-vs-315/', en: '/en/blog/python-313-vs-314-vs-315/', esHeading: '¿De verdad gana el más nuevo?', enHeading: 'Does newer really mean faster?' },
+  { es: '/blog/python-a-rust-ai-publicist/', en: '/en/blog/python-a-rust-ai-publicist/', esHeading: 'Python a Rust: medimos un caso de AI Publicist', enHeading: 'Python to Rust: We Measured AI Publicist' },
 ];
 
 function attribute(html, name) {
@@ -49,6 +50,15 @@ for (const required of [
   'consolidado.json', 'resumen_multisesion.csv',
 ]) {
   assert.ok(englishArticle.includes(required), `English article missing substantive content: ${required}`);
+}
+const rustEnglishArticle = readPage('/en/blog/python-a-rust-ai-publicist/');
+for (const required of ['20 brands', '100,000 variants', '0.5%', 'full results JSON']) {
+  assert.ok(rustEnglishArticle.toLowerCase().includes(required.toLowerCase()),
+    `Rust evaluation article missing: ${required}`);
+}
+const rustSpanishArticle = readPage('/blog/python-a-rust-ai-publicist/');
+for (const required of ['20 marcas', '100.000 variantes', '0,5%', 'Resultados completos en JSON']) {
+  assert.ok(rustSpanishArticle.includes(required), `Rust evaluation article missing: ${required}`);
 }
 const spanishArticle = readPage('/blog/python-313-vs-314-vs-315/');
 function countTableRows(html) {

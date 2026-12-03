@@ -1,0 +1,86 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import Navbar from '../../../components/Navbar.astro';
+import Footer from '../../../components/Footer.astro';
+import { alternatesFor } from '../../../data/routes';
+import { Content as ArticleBody } from '../../../data/blog/python-a-rust-ai-publicist.es.md';
+import '../../../styles/global.css';
+import '../../../styles/blog.css';
+
+const canonical = 'https://tooltician.com/blog/python-a-rust-ai-publicist/';
+const navItems = [
+  { href: '/blog/', label: 'Blog' },
+  { href: '/es/', label: 'Inicio' },
+  { href: '/es/trabajo/', label: 'Trabajo' },
+  { href: '/es/#contact', label: 'Contacto' },
+];
+const blogPosting = {
+  '@context': 'https://schema.org',
+  '@type': 'BlogPosting',
+  headline: 'Python a Rust: medimos un caso de AI Publicist antes de migrar',
+  description: 'Medimos una tarea de AI Publicist con Python actual, Python optimizado y un prototipo Rust. Resultados, tradeoffs y límites del experimento.',
+  inLanguage: 'es',
+  datePublished: '2026-12-03',
+  dateModified: '2026-12-03',
+  mainEntityOfPage: canonical,
+  url: canonical,
+  author: { '@type': 'Person', name: 'Carlos Ortega González', url: 'https://tooltician.com/es/' },
+  publisher: { '@type': 'Organization', name: 'Tooltician', url: 'https://tooltician.com/' },
+  keywords: ['Python', 'Rust', 'AI Publicist', 'PyO3', 'benchmark', 'rendimiento'],
+};
+const breadcrumb = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Tooltician', item: 'https://tooltician.com/es/' },
+    { '@type': 'ListItem', position: 2, name: 'Blog', item: 'https://tooltician.com/blog/' },
+    { '@type': 'ListItem', position: 3, name: 'Python a Rust', item: canonical },
+  ],
+};
+---
+<BaseLayout
+  title="Python a Rust: ¿conviene migrar AI Publicist? | Tooltician"
+  description="Medimos una tarea de AI Publicist con Python actual, Python optimizado y un prototipo Rust. Resultados y tradeoffs con datos sintéticos."
+  lang="es"
+  canonical={canonical}
+  alternates={alternatesFor('blog:python-a-rust-ai-publicist')}
+>
+  <Fragment slot="head">
+    <meta property="article:published_time" content="2026-12-03T00:00:00-03:00" />
+    <meta property="article:author" content="Carlos Ortega González" />
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(blogPosting)} />
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(breadcrumb)} />
+  </Fragment>
+  <Navbar lang="es" items={navItems} ctaHref="/es/#contact" switchHref="/en/blog/python-a-rust-ai-publicist/" />
+
+  <main id="main" class="blog-shell blog-article">
+    <header class="blog-container">
+      <nav class="blog-breadcrumbs" aria-label="Migas de pan">
+        <a href="/es/">Tooltician</a><span aria-hidden="true">/</span>
+        <a href="/blog/">Blog</a><span aria-hidden="true">/</span>
+        <span>Python y Rust</span>
+      </nav>
+      <p class="blog-kicker">Ingeniería / Rendimiento / AI Publicist</p>
+      <h1 class="blog-display">Python a Rust: medimos un caso de AI Publicist antes de migrar</h1>
+      <p class="blog-lead">Probamos el mismo cálculo con el código Python actual, una versión Python más eficiente y un prototipo Rust. La mayor mejora vino de cambiar el algoritmo, no el lenguaje.</p>
+      <div class="blog-byline">
+        <strong>Carlos Ortega González</strong><span class="blog-dot"></span>
+        <time datetime="2026-12-03">3 de diciembre de 2026</time>
+        <span class="blog-dot"></span><span>Experimento reproducible · 10 min de lectura</span>
+      </div>
+      <div class="blog-hero-rule"></div>
+      <div class="blog-stats" aria-label="Resumen del experimento">
+        <div class="blog-stat"><div class="blog-stat__num">3</div><div class="blog-stat__label">Implementaciones comparadas</div></div>
+        <div class="blog-stat"><div class="blog-stat__num">3</div><div class="blog-stat__label">Niveles de medición</div></div>
+        <div class="blog-stat"><div class="blog-stat__num">2</div><div class="blog-stat__label">Escalas sintéticas</div></div>
+        <div class="blog-stat"><div class="blog-stat__num">0</div><div class="blog-stat__label">Cambios al producto</div></div>
+      </div>
+    </header>
+
+    <div class="blog-container blog-narrow"><ArticleBody /></div>
+    <div class="blog-container blog-narrow">
+      <a href="/blog/" class="blog-back">← Volver al blog técnico</a>
+    </div>
+  </main>
+  <Footer lang="es" langHref="/en/blog/python-a-rust-ai-publicist/" />
+</BaseLayout>

@@ -20,12 +20,20 @@ const jsonLd = {
   url: canonical,
   inLanguage: 'es',
   author: { '@type': 'Person', name: 'Carlos Ortega González' },
-  blogPost: [{
-    '@type': 'BlogPosting',
-    headline: 'Python 3.13, 3.14 y 3.15: medimos 1.512 ejecuciones y el más nuevo no siempre ganó',
-    url: 'https://tooltician.com/blog/python-313-vs-314-vs-315/',
-    datePublished: '2026-10-15',
-  }],
+  blogPost: [
+    {
+      '@type': 'BlogPosting',
+      headline: 'Python a Rust: medimos un caso de AI Publicist antes de migrar',
+      url: 'https://tooltician.com/blog/python-a-rust-ai-publicist/',
+      datePublished: '2026-12-03',
+    },
+    {
+      '@type': 'BlogPosting',
+      headline: 'Python 3.13, 3.14 y 3.15: medimos 1.512 ejecuciones y el más nuevo no siempre ganó',
+      url: 'https://tooltician.com/blog/python-313-vs-314-vs-315/',
+      datePublished: '2026-10-15',
+    },
+  ],
 };
 ---
 <BaseLayout
@@ -48,8 +56,15 @@ const jsonLd = {
         <p class="blog-lead">Un espacio para experimentos de ingeniería, herramientas que uso de verdad y decisiones técnicas explicadas con datos. Sin benchmarks de escaparate ni conclusiones que los números no sostengan.</p>
       </header>
       <div class="blog-hero-rule"></div>
-      <p class="blog-kicker">Publicaciones recientes / 01</p>
+      <p class="blog-kicker">Publicaciones recientes / 02</p>
       <div class="blog-index__grid">
+        <a class="blog-postcard" href="/blog/python-a-rust-ai-publicist/">
+          <span class="blog-tag">Python · Rust · Experimento</span>
+          <h2>Python a Rust: medimos un caso de AI Publicist antes de migrar</h2>
+          <p>Comparamos el código actual, un índice en Python y un prototipo Rust en una tarea sintética de AI Publicist. La mayor mejora vino del algoritmo, y el flujo completo no mostró una ventaja estable de Rust.</p>
+          <div class="blog-byline"><strong>Carlos Ortega González</strong><span class="blog-dot"></span><time datetime="2026-12-03">3 dic 2026</time></div>
+          <span class="blog-postcard__read">Leer el experimento →</span>
+        </a>
         <a class="blog-postcard" href="/blog/python-313-vs-314-vs-315/">
           <span class="blog-tag">Python · Rendimiento · Experimento</span>
           <h2>Python 3.13 vs. 3.14 vs. 3.15: no siempre gana el más nuevo</h2>

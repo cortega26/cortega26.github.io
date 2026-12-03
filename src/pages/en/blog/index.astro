@@ -20,12 +20,20 @@ const jsonLd = {
   url: canonical,
   inLanguage: 'en',
   author: { '@type': 'Person', name: 'Carlos Ortega González' },
-  blogPost: [{
-    '@type': 'BlogPosting',
-    headline: 'Python 3.13, 3.14 and 3.15: 1,512 benchmark executions, and newer did not always win',
-    url: 'https://tooltician.com/en/blog/python-313-vs-314-vs-315/',
-    datePublished: '2026-10-15',
-  }],
+  blogPost: [
+    {
+      '@type': 'BlogPosting',
+      headline: 'Python to Rust: We Measured AI Publicist Before Migrating',
+      url: 'https://tooltician.com/en/blog/python-a-rust-ai-publicist/',
+      datePublished: '2026-12-03',
+    },
+    {
+      '@type': 'BlogPosting',
+      headline: 'Python 3.13, 3.14 and 3.15: 1,512 benchmark executions, and newer did not always win',
+      url: 'https://tooltician.com/en/blog/python-313-vs-314-vs-315/',
+      datePublished: '2026-10-15',
+    },
+  ],
 };
 ---
 <BaseLayout
@@ -48,8 +56,15 @@ const jsonLd = {
         <p class="blog-lead">A place for engineering experiments, tools I actually use, and technical decisions explained with evidence. No showcase benchmarks or conclusions the numbers cannot support.</p>
       </header>
       <div class="blog-hero-rule"></div>
-      <p class="blog-kicker">Latest articles / 01</p>
+      <p class="blog-kicker">Latest articles / 02</p>
       <div class="blog-index__grid">
+        <a class="blog-postcard" href="/en/blog/python-a-rust-ai-publicist/">
+          <span class="blog-tag">Python · Rust · Experiment</span>
+          <h2>Python to Rust: We Measured AI Publicist Before Migrating</h2>
+          <p>We compared the current code, indexed Python and a Rust prototype on a synthetic AI Publicist workload. The algorithm drove most of the gain, and the full flow showed no stable Rust advantage.</p>
+          <div class="blog-byline"><strong>Carlos Ortega González</strong><span class="blog-dot"></span><time datetime="2026-12-03">Dec 3, 2026</time></div>
+          <span class="blog-postcard__read">Read the experiment →</span>
+        </a>
         <a class="blog-postcard" href="/en/blog/python-313-vs-314-vs-315/">
           <span class="blog-tag">Python · Performance · Experiment</span>
           <h2>Python 3.13 vs. 3.14 vs. 3.15: newer doesn't always win</h2>

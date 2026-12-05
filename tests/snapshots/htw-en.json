@@ -24,7 +24,7 @@
     "Monthly Technical Web Support",
     "Not the same as hiring someone on Upwork or Fiverr",
     "Where this service fits best",
-    "WordPress SMB site",
+    "Custom or static SMB site",
     "Web agency",
     "B2B company",
     "Consultant, professional, or small e-commerce",
@@ -36,9 +36,7 @@
   "links": [
     "#contact",
     "#scope",
-    "https://securityheaders.com",
-    "https://observatory.mozilla.org",
-    "https://securityheaders.com/?q=tooltician.com&followRedirects=on",
+    "https://github.com/cortega26/cortega26.github.io/blob/master/docs/cloudflare-security-headers.md",
     "https://github.com/cortega26/cortega26.github.io",
     "https://github.com/cortega26/DNSpect",
     "https://monedario.cl",
@@ -160,10 +158,10 @@
         },
         {
           "@type": "Question",
-          "name": "What does a bad SecurityHeaders.com score mean?",
+          "name": "What does a low automated header grade mean?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "It means some security headers expected by modern browsers are missing. It does not automatically mean the site is compromised."
+            "text": "It means some security headers expected by modern browsers are missing. It does not automatically mean the site is compromised or that every item is urgent."
           }
         },
         {
@@ -176,10 +174,10 @@
         },
         {
           "@type": "Question",
-          "name": "Do you work with WordPress?",
+          "name": "Do you work with WordPress, WooCommerce, or Shopify?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Yes, but the scope depends on hosting, plugins, available permissions, and the general state of the site."
+            "text": "Only at the external layer (DNS, email authentication, HTTPS, CDN, and passive diagnostics). I do not take on internal WordPress/WooCommerce plugin maintenance or Shopify/Jumpseller theme work; for static sites, Astro, Next, APIs, and custom web infrastructure I cover both diagnostics and implementation."
           }
         },
         {

@@ -80,7 +80,7 @@ const reviewGroups = [
       'Formularios críticos: un sitio puede verse perfecto y estar perdiendo oportunidades si el formulario de contacto falla en silencio.',
       'Search Console, sitemap y robots.txt: detectan errores de indexación, cobertura y señalización técnica que nadie suele mirar después del lanzamiento.',
       'Errores 404 relevantes: corrijo o priorizo enlaces rotos y rutas visibles que afectan experiencia, confianza y captura de demanda existente.',
-      'Plugins y mantenimiento en WordPress: reviso dependencias visibles, puntos básicos de actualización y señales de abandono técnico.',
+      'Dependencias visibles y configuración de borde: reviso cabeceras de servidor/CDN, rutas públicas y señales de abandono técnico en sitios estáticos o a medida.',
       'Documentación operativa mínima: dejo claro qué se hizo, qué queda pendiente y dónde mirar la próxima vez.',
     ],
   },
@@ -110,7 +110,7 @@ const plans = [
     note: 'El valor se aplica como crédito al contratar cualquier plan de implementación.',
     intro: 'Para saber con certeza qué está técnicamente descuidado antes de pagar por correcciones.',
     items: [
-      'Revisión externa con SecurityHeaders.com y Mozilla Observatory.',
+      'Revisión técnica externa de headers de seguridad, políticas del navegador y respuestas HTTP.',
       'Chequeo de HTTPS, redirecciones, DNS básico y autenticación de correo.',
       'Revisión de sitemap, robots.txt y formularios visibles.',
       'Mini reporte con hallazgos priorizados y siguiente paso claro.',
@@ -169,7 +169,7 @@ const plans = [
     items: [
       'Revisión mensual basada en la hoja de ruta entregada en la revisión inicial.',
       'Monitoreo liviano y alertas razonables.',
-      'Revisión de plugins y dependencias con alertas de seguridad documentadas: versiones desactualizadas con vulnerabilidades conocidas según advisories públicos.',
+      'Revisión de dependencias visibles con alertas de seguridad documentadas: versiones desactualizadas con vulnerabilidades conocidas según advisories públicos.',
       'Pequeñas correcciones dentro de un bloque de horas acordado.',
       'Reporte breve mensual con estado, cambios aplicados y próximos pasos.',
     ],
@@ -177,7 +177,7 @@ const plans = [
 ];
 
 const useCases = [
-  ['Sitio WordPress de pyme', 'El sitio funciona, pero nadie revisa plugins, formularios, headers, backups ni Search Console con periodicidad.'],
+  ['Sitio web corporativo o a medida de pyme', 'El sitio funciona, pero nadie revisa formularios, headers, DNS, HTTPS, respaldos ni Search Console con periodicidad.'],
   ['Agencia web', 'La agencia diseña y publica sitios, pero no quiere cargar a su equipo con mantenimiento técnico recurrente de bajo margen.'],
   ['Empresa B2B', 'El sitio recibe leads. Si el formulario falla o la señal técnica se degrada, la pérdida llega antes de que alguien la note.'],
   ['Profesional, consultora o e-commerce pequeño', 'La presencia web es parte de la reputación o del canal de venta. Un descuido técnico visible reduce confianza sin necesidad de un incidente mayor. Necesita revisar HTTPS, formularios, errores, DNS y señales técnicas básicas sin sumar una contratación completa.'],
@@ -223,9 +223,9 @@ const commercialPaths = [
 
 const faqs = [
   ['¿Esto es ciberseguridad?', 'Es una capa de higiene técnica y hardening web básico. No reemplaza pentesting, compliance ni una auditoría profunda.'],
-  ['¿Qué significa una mala nota en SecurityHeaders.com?', 'Significa que faltan algunos headers de seguridad esperados por navegadores modernos. No significa automáticamente que el sitio esté comprometido.'],
+  ['¿Qué significa una mala nota en un verificador automático de headers?', 'Significa que faltan algunos headers de seguridad esperados por navegadores modernos. No significa automáticamente que el sitio esté comprometido ni que todo deba corregirse de inmediato.'],
   ['¿Puedes garantizar que el sitio será seguro?', 'No. Nadie serio debería prometer seguridad total. Sí puedo corregir configuraciones visibles, documentar mejoras y reducir descuidos razonables.'],
-  ['¿Trabajas con WordPress?', 'Sí, pero el alcance depende del hosting, plugins, permisos disponibles y del estado general del sitio.'],
+  ['¿Trabajas con WordPress, WooCommerce o Shopify?', 'Solo en la capa externa (DNS, correo, HTTPS, CDN y diagnóstico pasivo). No tomo mantención interna de plugins WordPress/WooCommerce ni temas de Shopify o Jumpseller; para sitios estáticos, Astro, Next, APIs o infraestructura propia sí cubro diagnóstico e implementación.'],
   ['¿Trabajas con sitios estáticos, Astro, Next o similares?', 'Sí. En muchos casos el hardening se resuelve en hosting, CDN, reglas del servidor o headers del framework.'],
   ['¿Necesitas acceso al sitio?', 'Para diagnóstico externo, no necesariamente. Para corregir, sí se requiere acceso controlado al hosting, CMS, repositorio, DNS o proveedor correspondiente.'],
   ['¿Qué pasa si detectas algo grave?', 'Lo informo con prioridad, propongo un curso de acción y, si excede el alcance, recomiendo derivar a un especialista o a una auditoría más profunda.'],
@@ -457,7 +457,7 @@ const breadcrumbJsonLd = {
             Muchas herramientas automáticas generan notas bajas por configuraciones razonables o por trade-offs deliberados. Tooltician no vende urgencia fabricada: revisa lo básico, separa lo urgente del ruido, corrige lo razonable y documenta lo hecho con evidencia verificable.
           </p>
           <p>
-            SecurityHeaders.com y Mozilla Observatory sirven como punto de partida visible, no como veredicto final. La lectura considera contexto, acceso disponible, criticidad del sitio y costo real de corrección.
+            Las verificaciones automáticas de cabeceras sirven como punto de partida visible, no como veredicto final. La lectura considera contexto, acceso disponible, criticidad del sitio y costo real de corrección.
           </p>
         </div>
 
@@ -474,7 +474,7 @@ const breadcrumbJsonLd = {
         <div class="tools-note reveal">
           <p class="tools-note__label">Herramientas como evidencia, no como diagnóstico completo</p>
           <p>
-            Uso SecurityHeaders.com, Mozilla Observatory, Search Console, revisión DNS, pruebas de formularios y señales del hosting como puntos de partida. La lectura final considera contexto, acceso disponible, criticidad del sitio y costo razonable de corrección.
+            Uso inspección directa de cabeceras HTTP y TLS, consultas DNS, revisión de formularios visibles, Search Console (con autorización) y señales del hosting como puntos de partida. La lectura final considera contexto, acceso disponible, criticidad del sitio y costo razonable de corrección.
           </p>
         </div>
 
@@ -756,7 +756,7 @@ const breadcrumbJsonLd = {
             Tooltician aplica estas mismas prácticas en su propio sitio: HTTPS canónico, autenticación de correo configurada (SPF, DKIM, DMARC), headers de seguridad activos y sin dependencias externas no controladas. El código es público y auditable.
           </p>
           <div class="evidence-links__items" data-proof-click>
-            <a class="badge badge-accent" href="https://securityheaders.com/?q=tooltician.com&followRedirects=on" target="_blank" rel="noopener noreferrer">Verificar en SecurityHeaders.com</a>
+            <a class="badge badge-accent" href="https://github.com/cortega26/cortega26.github.io/blob/master/docs/cloudflare-security-headers.md" target="_blank" rel="noopener noreferrer">Headers y CSP públicos</a>
             <a class="badge badge-neutral" href="https://github.com/cortega26/cortega26.github.io" target="_blank" rel="noopener noreferrer">Código público</a>
           </div>
         </article>
@@ -792,7 +792,7 @@ const breadcrumbJsonLd = {
             <details class={`faq-item reveal reveal-delay-${(index % 2) + 1}`}>
               <summary class="faq-question">{question}</summary>
               <p class="faq-answer body-copy">{answer}</p>
-              {question === '¿Qué significa una mala nota en SecurityHeaders.com?' && (
+              {question === '¿Qué significa una mala nota en un verificador automático de headers?' && (
                 <p class="faq-answer body-copy">
                   Lectura relacionada: <a href="/es/guias/auditoria-tecnica-web-negocios-pequenos/">qué revisa una auditoría técnica web y cuándo conviene pedirla</a>.
                 </p>

@@ -42,7 +42,7 @@
     "Soporte Técnico Web Mensual",
     "No es lo mismo que contratar a alguien en Workana o Fiverr",
     "Dónde encaja mejor",
-    "Sitio WordPress de pyme",
+    "Sitio web corporativo o a medida de pyme",
     "Agencia web",
     "Empresa B2B",
     "Profesional, consultora o e-commerce pequeño",
@@ -59,7 +59,7 @@
     "#planes-detalle",
     "#brief",
     "#brief",
-    "https://securityheaders.com/?q=tooltician.com&followRedirects=on",
+    "https://github.com/cortega26/cortega26.github.io/blob/master/docs/cloudflare-security-headers.md",
     "https://github.com/cortega26/cortega26.github.io",
     "https://github.com/cortega26/DNSpect",
     "https://monedario.cl",
@@ -178,10 +178,10 @@
         },
         {
           "@type": "Question",
-          "name": "¿Qué significa una mala nota en SecurityHeaders.com?",
+          "name": "¿Qué significa una mala nota en un verificador automático de headers?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Significa que faltan algunos headers de seguridad esperados por navegadores modernos. No significa automáticamente que el sitio esté comprometido."
+            "text": "Significa que faltan algunos headers de seguridad esperados por navegadores modernos. No significa automáticamente que el sitio esté comprometido ni que todo deba corregirse de inmediato."
           }
         },
         {
@@ -194,10 +194,10 @@
         },
         {
           "@type": "Question",
-          "name": "¿Trabajas con WordPress?",
+          "name": "¿Trabajas con WordPress, WooCommerce o Shopify?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Sí, pero el alcance depende del hosting, plugins, permisos disponibles y del estado general del sitio."
+            "text": "Solo en la capa externa (DNS, correo, HTTPS, CDN y diagnóstico pasivo). No tomo mantención interna de plugins WordPress/WooCommerce ni temas de Shopify o Jumpseller; para sitios estáticos, Astro, Next, APIs o infraestructura propia sí cubro diagnóstico e implementación."
           }
         },
         {

@@ -47,7 +47,7 @@ const reviewGroups = [
       'Critical forms: a site can look perfect while losing opportunities if the contact form fails quietly.',
       'Search Console, sitemap, and robots.txt: detect indexing errors, coverage issues, and signals no one checks after launch.',
       'Relevant 404 errors: fix or prioritize broken links that affect experience, trust, and capture of existing demand.',
-      'WordPress plugins and maintenance: review visible dependencies, update points, and signs of technical neglect.',
+      'Visible dependencies and edge configuration: review server/CDN headers, public routes, and signs of technical neglect on static or custom sites.',
       'Minimal operational documentation: leave it clear what was done, what remains pending, and where to look next time.',
     ],
   },
@@ -71,7 +71,7 @@ const plans = [
     note: 'Applied as a credit toward any implementation plan.',
     intro: 'To know exactly what is technically neglected before paying for fixes.',
     items: [
-      'External review with SecurityHeaders.com and Mozilla Observatory.',
+      'External technical review of security headers, browser policies, and HTTP responses.',
       'HTTPS, redirects, basic DNS, and email authentication check.',
       'Sitemap, robots.txt, and visible form review.',
       'Mini report with prioritized findings and a clear next step.',
@@ -130,7 +130,7 @@ const plans = [
     items: [
       'Monthly review based on the roadmap delivered in the initial review.',
       'Light monitoring and reasonable alerts.',
-      'Review of plugins and dependencies with documented security alerts: flagging outdated versions with known vulnerabilities against public advisories.',
+      'Review of visible dependencies with documented security alerts: flagging outdated versions with known vulnerabilities against public advisories.',
       'Small fixes within an agreed block of hours.',
       'Monthly brief report with status, applied changes, and next steps.',
     ],
@@ -149,7 +149,7 @@ const tableFeatures = [
 ];
 
 const useCases = [
-  ['WordPress SMB site', 'The site works, but no one is regularly checking plugins, forms, headers, backups, or Search Console.'],
+  ['Custom or static SMB site', 'The site works, but no one is regularly checking forms, headers, DNS, HTTPS, backups, or Search Console.'],
   ['Web agency', 'The agency designs and publishes sites but does not want to burden its team with low-margin recurring technical maintenance.'],
   ['B2B company', 'The site receives leads. If the form fails or the technical signal degrades, the loss arrives before anyone notices.'],
   ['Consultant, professional, or small e-commerce', 'The web presence is part of the reputation or sales channel. A visible technical lapse reduces trust without needing a major incident. Needs HTTPS, forms, errors, DNS, and basic signals checked without adding a full hire.'],
@@ -157,9 +157,9 @@ const useCases = [
 
 const faqs = [
   ['Is this cybersecurity?', "It's a layer of web hygiene and basic hardening. It does not replace pentesting, compliance, or a deep security audit."],
-  ['What does a bad SecurityHeaders.com score mean?', 'It means some security headers expected by modern browsers are missing. It does not automatically mean the site is compromised.'],
+  ['What does a low automated header grade mean?', 'It means some security headers expected by modern browsers are missing. It does not automatically mean the site is compromised or that every item is urgent.'],
   ['Can you guarantee the site will be secure?', 'No. Anyone serious should not promise total security. I can fix visible configurations, document improvements, and reduce reasonable oversights.'],
-  ['Do you work with WordPress?', 'Yes, but the scope depends on hosting, plugins, available permissions, and the general state of the site.'],
+  ['Do you work with WordPress, WooCommerce, or Shopify?', 'Only at the external layer (DNS, email authentication, HTTPS, CDN, and passive diagnostics). I do not take on internal WordPress/WooCommerce plugin maintenance or Shopify/Jumpseller theme work; for static sites, Astro, Next, APIs, and custom web infrastructure I cover both diagnostics and implementation.'],
   ['Do you work with static sites, Astro, Next, or similar?', 'Yes. In many cases hardening is resolved in hosting, CDN, server rules, or framework headers.'],
   ['Do you need access to the site?', 'For external diagnostic, not necessarily. For corrections, controlled access to hosting, CMS, repository, DNS, or the relevant provider is required.'],
   ['What if you find something serious?', 'I report it with priority, propose a course of action, and if it exceeds the scope, I recommend escalating to a specialist or a deeper audit.'],
@@ -276,8 +276,8 @@ const breadcrumbJsonLd = {
           <div class="service-summary__proof">
             <p class="service-summary__eyebrow">Initial signals</p>
             <div class="service-summary__badges">
-              <span class="badge badge-accent">SecurityHeaders.com</span>
-              <span class="badge badge-accent">Mozilla Observatory</span>
+              <span class="badge badge-accent">HTTP / TLS headers</span>
+              <span class="badge badge-accent">DNS & email auth</span>
               <span class="badge badge-neutral">Before / after</span>
               <span class="badge badge-neutral">Executive report</span>
             </div>
@@ -339,21 +339,21 @@ const breadcrumbJsonLd = {
             Many automated tools generate low scores for reasonable configurations or deliberate trade-offs. Tooltician doesn't sell manufactured urgency: I review the basics, separate urgent issues from noise, fix what's reasonable, and document what was done with verifiable evidence.
           </p>
           <p>
-            SecurityHeaders.com and Mozilla Observatory serve as a visible starting point, not a final verdict. The reading considers context, available access, site criticality, and the real cost of correction.
+            Automated header checks serve as a visible starting point, not a final verdict. The reading considers context, available access, site criticality, and the real cost of correction.
           </p>
         </div>
 
         <div class="tools-note reveal">
           <p class="tools-note__label">Tools as evidence, not as a complete diagnosis</p>
           <p>
-            I use SecurityHeaders.com, Mozilla Observatory, Search Console, DNS review, form testing, and hosting signals as starting points. The final reading accounts for context, available access, site criticality, and reasonable correction cost.
+            I use direct HTTP/TLS header inspection, DNS queries, visible form checks, Search Console (when authorized), and hosting signals as starting points. The final reading accounts for context, available access, site criticality, and reasonable correction cost.
           </p>
         </div>
 
         <div class="tools-note reveal">
           <p class="tools-note__label">Want a quick first signal?</p>
           <p>
-            Enter your domain at <a href="https://securityheaders.com" target="_blank" rel="noopener noreferrer">SecurityHeaders.com</a> and <a href="https://observatory.mozilla.org" target="_blank" rel="noopener noreferrer">Mozilla Observatory</a>. A score of C or below generally indicates pending basic configurations. The technical diagnostic uses those results as a starting point, contextualizes them with the rest of the site, and separates what's urgent from automated noise.
+            If you already ran an automated header or speed check and got a low grade, share the URL in the brief below. The technical diagnostic contextualizes those signals alongside the rest of the site and separates real operational issues from automated noise.
           </p>
         </div>
 
@@ -501,7 +501,7 @@ const breadcrumbJsonLd = {
             Tooltician applies these same practices to its own site: canonical HTTPS, fully configured email authentication (SPF, DKIM, DMARC), active security headers, and no uncontrolled external dependencies. The code is public and auditable.
           </p>
           <div class="evidence-links__items" data-proof-click>
-            <a class="badge badge-accent" href="https://securityheaders.com/?q=tooltician.com&followRedirects=on" target="_blank" rel="noopener noreferrer">Verify on SecurityHeaders.com</a>
+            <a class="badge badge-accent" href="https://github.com/cortega26/cortega26.github.io/blob/master/docs/cloudflare-security-headers.md" target="_blank" rel="noopener noreferrer">Public headers &amp; CSP</a>
             <a class="badge badge-neutral" href="https://github.com/cortega26/cortega26.github.io" target="_blank" rel="noopener noreferrer">Public code</a>
           </div>
         </article>

@@ -144,7 +144,7 @@ const es = {
   budgetLabel: 'Banda de presupuesto (opcional)',
   budgetOptions: {
     general: ['Por definir', 'Menos de 15 UF', '15–40 UF', '40–80 UF', '80+ UF'],
-    htw: ['Por definir', `Diagnóstico (${pricing.webHygiene.es.diagnostic})`, `Implementación (desde ${pricing.webHygiene.es.operational})`, `Soporte mensual (desde ${pricing.webHygiene.es.retainer})`],
+    htw: ['Por definir', `Diagnóstico (${pricing.webHygiene.es.diagnostic})`, `Implementación (desde ${pricing.webHygiene.es.essentials})`, `Soporte mensual (desde ${pricing.webHygiene.es.retainer})`],
     automation: ['Por definir', 'Menos de 15 UF', '15–40 UF', '40–80 UF', '80+ UF'],
     'recurring-data': ['Por definir', 'Menos de 15 UF', '15–40 UF', '40–80 UF', '80+ UF'],
     'internal-tools': ['Por definir', 'Menos de 15 UF', '15–40 UF', '40–80 UF', '80+ UF'],
@@ -192,7 +192,7 @@ const es = {
 const c = lang === 'en' ? en : es;
 const subjectMap: Record<IntakeService, string> = {
   general: lang === 'en' ? 'Project brief from tooltician.com' : 'Brief de proyecto desde tooltician.com',
-  htw: lang === 'en' ? 'Web Technical Hygiene (intake' : 'Higiene Técnica Web) intake',
+  htw: lang === 'en' ? 'Web Technical Hygiene brief from tooltician.com' : 'Brief (Higiene Técnica Web) desde tooltician.com',
   automation: lang === 'en' ? 'Automation brief from tooltician.com' : 'Brief (Automatización) desde tooltician.com',
   'recurring-data': lang === 'en' ? 'Recurring data brief from tooltician.com' : 'Brief (Recolección de datos) desde tooltician.com',
   'internal-tools': lang === 'en' ? 'Internal tools brief from tooltician.com' : 'Brief (Herramientas internas) desde tooltician.com',

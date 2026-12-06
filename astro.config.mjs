@@ -1,12 +1,17 @@
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
-import { sitemapLinksForPath } from './src/data/routes.ts';
+import { prototypeOnlyRoutes, sitemapLinksForPath } from './src/data/routes.ts';
+
+const prototypePaths = new Set(prototypeOnlyRoutes.map(({ path }) => path));
 
 export default defineConfig({
   site: 'https://tooltician.com',
   output: 'static',
   integrations: [
     sitemap({
+      filter(page) {
+        return !prototypePaths.has(new URL(page).pathname);
+      },
       i18n: {
         defaultLocale: 'en',
         locales: {

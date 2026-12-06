@@ -49,3 +49,9 @@ products:
     forbidden:
       - POGO Rarity Intelligence
       - PoGo rarity intelligence
+  - canonical: Remote Fit Report
+    allowed:
+      - Remote Fit Report
+    forbidden:
+      - RemoteFit Report
+      - Remote FitReport

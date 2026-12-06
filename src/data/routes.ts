@@ -155,6 +155,10 @@ export const prototypeOnlyRoutes = [
     id: 'contrapeso:archive:cidh-2016-2017',
     path: '/venezuela-lab/archivo/2016-2017-cidh-separacion-poderes/',
   },
+  {
+    id: 'remote-fit-report',
+    path: '/es/remote-fit-report/',
+  },
 ] as const;
 
 function normalizePath(pathname: string): string {

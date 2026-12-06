@@ -12,6 +12,7 @@
 import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import {
+  prototypeOnlyRoutes,
   routeGroups,
   SITE_ORIGIN,
   alternatesFor,
@@ -21,6 +22,7 @@ import {
 const ROOT = new URL('..', import.meta.url).pathname.replace(/\/$/, '');
 const DIST = join(ROOT, 'dist');
 const SITEMAP = join(DIST, 'sitemap-0.xml');
+const prototypePaths = new Set(prototypeOnlyRoutes.map(({ path }) => path));
 
 const failures = [];
 const fail = (name, detail = '') => {
@@ -183,7 +185,28 @@ function walkHtml(dir) {
     if (!canonical || !canonical.startsWith(SITE_ORIGIN)) continue;
 
     const loc = normalizeUrl(canonical);
-    const group = groupForPath(pathOf(loc));
+    const pathname = pathOf(loc);
+    if (prototypePaths.has(pathname)) {
+      const robots = /<meta\b[^>]*name="robots"[^>]*content="([^"]+)"/.exec(html)?.[1] ?? '';
+      const hasNoindex = robots.split(',').some((directive) => directive.trim() === 'noindex');
+      if (!hasNoindex) {
+        problems++;
+        fail('prototype html: page is noindex', rel);
+      }
+      if (sitemapEntries.has(loc)) {
+        problems++;
+        fail('prototype html: canonical is absent from sitemap', rel);
+      }
+      const hasHreflang = [...html.matchAll(/<link\b[^>]*>/g)]
+        .some((match) => /\brel="alternate"/.test(match[0]) && /\bhreflang="/.test(match[0]));
+      if (hasHreflang) {
+        problems++;
+        fail('prototype html: page has no hreflang alternates', rel);
+      }
+      continue;
+    }
+
+    const group = groupForPath(pathname);
     if (!group) {
       problems++;
       fail('html: every page belongs to a registry group', rel);

@@ -718,6 +718,42 @@ async function testFiltersOnPage(browser, path) {
   return checked;
 }
 
+async function testRemoteFitReportResponsive(browser) {
+  const route = '/es/remote-fit-report/';
+  for (const width of [375, 1280]) {
+    const context = await browser.newContext({ viewport: { width, height: 900 } });
+    const page = await context.newPage();
+    const pageErrors = [];
+    page.on('pageerror', (error) => pageErrors.push(error.message));
+    try {
+      await page.goto(`${BASE}${route}`, { waitUntil: 'networkidle' });
+      const state = await page.evaluate(() => ({
+        overflow: document.documentElement.scrollWidth > document.documentElement.clientWidth + 2,
+        robots: document.querySelector('meta[name="robots"]')?.content,
+        canonical: document.querySelector('link[rel="canonical"]')?.href,
+        heading: document.querySelector('h1')?.textContent?.trim(),
+        stepCount: document.querySelectorAll('.rf-steps > li').length,
+        stepListStyle: getComputedStyle(document.querySelector('.rf-steps')).listStyleType,
+        cta: document.querySelector('.rf-header-cta')?.getAttribute('href'),
+      }));
+      const summary = page.locator('.rf-faq-list details summary').first();
+      await summary.click();
+      const faqOpens = await page.locator('.rf-faq-list details').first().evaluate((item) => item.open);
+      if (state.overflow) fail(`Remote Fit Report ${width}: horizontal overflow`);
+      else if (state.robots !== 'noindex,nofollow,noarchive') fail(`Remote Fit Report ${width}: prototype robots missing`);
+      else if (state.canonical !== `https://tooltician.com${route}`) fail(`Remote Fit Report ${width}: canonical mismatch`);
+      else if (!state.heading?.includes('Menos vacantes al azar')) fail(`Remote Fit Report ${width}: page heading missing`);
+      else if (state.stepCount !== 3 || state.stepListStyle !== 'none') fail(`Remote Fit Report ${width}: process list markers are visible`);
+      else if (!state.cta?.startsWith('mailto:info@tooltician.com')) fail(`Remote Fit Report ${width}: contact CTA mismatch`);
+      else if (!faqOpens) fail(`Remote Fit Report ${width}: FAQ disclosure did not open`);
+      else if (pageErrors.length) fail(`Remote Fit Report ${width}: browser errors`, pageErrors.join('; '));
+      else ok(`Remote Fit Report ${width}: no overflow, noindex, process cards, mail CTA and FAQ`);
+    } finally {
+      await context.close();
+    }
+  }
+}
+
 // Contrapeso's prototype frontpage exposes only real, sourced publications.
 async function testContrapesoFrontpage(browser) {
   const explainerPath = '/venezuela-lab/explicadores/sentencias-155-156-2017/';
@@ -963,6 +999,7 @@ try {
   for (const path of pages) {
     totalFilterChecks += await testFiltersOnPage(browser, path);
   }
+  await testRemoteFitReportResponsive(browser);
   await testContrapesoFrontpage(browser);
 } catch (err) {
   fail('harness', err?.message || String(err));

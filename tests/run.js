@@ -212,9 +212,12 @@ group('TT-006 · Hero portrait removed in favor of specification sheet', () => {
     'Hero still references the portrait asset'
   );
   assert(
-    'Hero includes live bounded pilot specification sheet',
-    src.includes('hero__spec') && src.includes('Piloto técnico acotado') && src.includes('Bounded Technical Pilot'),
-    'Expected hero specification sheet content'
+    'Hero includes live fixed-scope specification sheet without internal pilot jargon',
+    src.includes('hero__spec') &&
+      src.includes('Corrección técnica acotada') &&
+      src.includes('Fixed-Scope Technical Fix') &&
+      !src.includes('tope 4 h'),
+    'Expected customer-facing hero specification sheet without internal pilot/cap jargon'
   );
 });
 
@@ -549,9 +552,12 @@ group('CRO-2 · Services make both buyer paths and exclusions explicit', () => {
     'Explicit platform exclusions missing from ServicesSection'
   );
   assert(
-    'Services render compact ledger instead of 6-card grid soup',
-    src.includes('catalog-ledger') && !src.includes('card-glass svc-card'),
-    'Expected ruled service catalog ledger'
+    'Services render compact ledger without internal buyer-path jargon',
+    src.includes('catalog-ledger') &&
+      !src.includes('card-glass svc-card') &&
+      !src.includes('Dos compradores claros') &&
+      !src.includes('Two clear buyer paths'),
+    'Expected ruled service catalog ledger with customer-facing copy'
   );
 });
 
@@ -1519,9 +1525,12 @@ group('CRO-3 · Home proof is outcome-first and non-duplicative', () => {
     'Outcome narratives or their verifiable evidence are missing'
   );
   assert(
-    'old vanity/security-header stat is not the lead proof anymore',
-    !band.includes("value: 'A+'") && !band.includes("unit: 'headers'"),
-    'ResultsBand regressed to engineering-first vanity proof'
+    'old vanity/security-header stat and defensive meta-copy are absent',
+    !band.includes("value: 'A+'") &&
+      !band.includes("unit: 'headers'") &&
+      !band.includes('sin logos inventados') &&
+      !band.includes('no mock client logos'),
+    'ResultsBand regressed to vanity stats or defensive prompt-like disclaimers'
   );
 });
 

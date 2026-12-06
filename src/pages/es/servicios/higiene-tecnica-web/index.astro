@@ -116,7 +116,7 @@ const faqs = [
   ],
   [
     '¿Cómo funciona para agencias digitales?',
-    `Agencias usan el piloto acotado de ${pricing.webHygiene.es.essentials} en 5 días hábiles para delegar higiene técnica, DNS/correo o despliegues limpios de clientes sin cargar a su equipo creativo ni abrir nómina fija.`,
+    `Agencias usan encargos acotados desde ${pricing.webHygiene.es.essentials} en 5 días hábiles para delegar higiene técnica, DNS/correo o despliegues limpios de clientes sin distraer a su equipo creativo ni sumar costos fijos.`,
   ],
   [
     '¿Por qué los precios están en UF y qué pasa si el diagnóstico no halla nada urgente?',
@@ -271,7 +271,7 @@ const breadcrumbJsonLd = {
           </div>
 
           <div class="scope-col scope-col--excl">
-            <h3 class="scope-col__title">Qué queda fuera (sin letra chica)</h3>
+            <h3 class="scope-col__title">Qué queda fuera</h3>
             <ul class="excl-list">
               {exclusions.map((item) => (
                 <li>{item}</li>
@@ -288,7 +288,7 @@ const breadcrumbJsonLd = {
     <section class="section" id="planes">
       <div class="container">
         <div class="htw-section-head">
-          <h2 class="section-title">Tres decisiones claras, con tarifas públicas en UF.</h2>
+          <h2 class="section-title">Planes y tarifas claras en UF.</h2>
           <p class="section-subtitle">
             Parte directo en implementación si ya sabes qué falla, elige Revisión Integral si necesitas reporte para dirección, o usa el Diagnóstico {pricing.webHygiene.es.diagnostic} si primero prefieres confirmar.
           </p>
@@ -298,9 +298,9 @@ const breadcrumbJsonLd = {
           <article class="tier-col tier-col--lead">
             <h3 class="tier-col__name">Hardening Web Básico</h3>
             <p class="tier-col__price">Desde {pricing.webHygiene.es.essentials}</p>
-            <p class="tier-col__cadence">Entrada recomendada · pago único · ≤ 5 días hábiles</p>
+            <p class="tier-col__cadence">Punto de partida habitual · pago único · ≤ 5 días hábiles</p>
             <p class="tier-col__body">
-              Corrige cabeceras HTTP, HTTPS canónico, redirecciones y limpieza básica de borde, con reporte técnico antes/después para el administrador.
+              Corrige cabeceras HTTP, HTTPS canónico, redirecciones y configuración base de seguridad, con reporte técnico antes/después para el administrador.
             </p>
             <a class="btn btn-primary btn-sm" href="#brief" data-service-engage>Solicitar {pricing.webHygiene.es.essentials}</a>
           </article>
@@ -308,7 +308,7 @@ const breadcrumbJsonLd = {
           <article class="tier-col">
             <h3 class="tier-col__name">Revisión Integral</h3>
             <p class="tier-col__price">Desde {pricing.webHygiene.es.integral}</p>
-            <p class="tier-col__cadence">Sitios con leads · operativa sin reporte ejecutivo desde {pricing.webHygiene.es.operational}</p>
+            <p class="tier-col__cadence">Sitios que captan consultas · revisión operativa sin reporte ejecutivo desde {pricing.webHygiene.es.operational}</p>
             <p class="tier-col__body">
               Hardening completo más formularios, DNS, SPF/DKIM/DMARC, Search Console, evidencia con capturas, reporte ejecutivo y hoja de ruta mensual.
             </p>
@@ -366,7 +366,7 @@ const breadcrumbJsonLd = {
         <div class="htw-section-head">
           <h2 class="section-title">Evidencia pública y formato real de entrega.</h2>
           <p class="section-subtitle">
-            Tooltician aplica estas mismas prácticas en su propio sitio y en proyectos propios en producción. Sin capturas fabricadas ni promesas de ventas no comprobadas.
+            Aplico estas mismas prácticas en tooltician.com y en mis propios sitios en producción.
           </p>
         </div>
 
@@ -396,7 +396,7 @@ const breadcrumbJsonLd = {
 
         <div class="sample-block">
           <div class="sample-block__head">
-            <h3>Ejemplo de formato de entrega (ilustrativo)</h3>
+            <h3>Ejemplo de reporte de entrega</h3>
             <span>Antes · Acción · Verificación</span>
           </div>
           <div class="sample-table-wrap">
@@ -447,9 +447,9 @@ const breadcrumbJsonLd = {
       <div class="container">
         <div class="htw-contact-grid">
           <div class="htw-contact-copy">
-            <h2 class="section-title">Comparte la URL y te confirmo encaje en 24–48 h hábiles.</h2>
+            <h2 class="section-title">Comparte la URL y te respondo en 24–48 h hábiles.</h2>
             <p class="htw-contact-lead">
-              Indica la URL, el problema visible o si buscas apoyo externo para tu agencia. Respondo por correo con alcance escrito, exclusiones y fecha de inicio — o un no directo si queda fuera de lo que conviene cubrir.
+              Indica la URL, el problema visible o si buscas apoyo técnico externo para tu agencia. Te respondo por correo con alcance escrito, exclusiones y fecha de inicio — o te aviso de inmediato si queda fuera de lo que conviene cubrir.
             </p>
             <dl class="htw-terms">
               <div>
@@ -477,7 +477,7 @@ const breadcrumbJsonLd = {
             </div>
           </div>
 
-          <IntakeForm lang="es" service="htw" formId="htw-brief" heading="Solicitar alcance o piloto" />
+          <IntakeForm lang="es" service="htw" formId="htw-brief" heading="Solicitar alcance" />
         </div>
       </div>
     </section>

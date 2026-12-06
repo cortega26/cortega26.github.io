@@ -5,8 +5,8 @@
     "Corrige lo técnico que falla en silencio en tu sitio.",
     "Qué se corrige y qué queda explícitamente fuera.",
     "Qué entra en alcance",
-    "Qué queda fuera (sin letra chica)",
-    "Tres decisiones claras, con tarifas públicas en UF.",
+    "Qué queda fuera",
+    "Planes y tarifas claras en UF.",
     "Hardening Web Básico",
     "Revisión Integral",
     "Diagnóstico o soporte",
@@ -14,10 +14,10 @@
     "tooltician.com (CSP + cabeceras públicas)",
     "El Rincón de Ébano (operación propia)",
     "DNSpect y Monedario",
-    "Ejemplo de formato de entrega (ilustrativo)",
+    "Ejemplo de reporte de entrega",
     "Preguntas frecuentes",
-    "Comparte la URL y te confirmo encaje en 24–48 h hábiles.",
-    "Solicitar alcance o piloto"
+    "Comparte la URL y te respondo en 24–48 h hábiles.",
+    "Solicitar alcance"
   ],
   "links": [
     "#brief",
@@ -165,7 +165,7 @@
           "name": "¿Cómo funciona para agencias digitales?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Agencias usan el piloto acotado de 7 UF en 5 días hábiles para delegar higiene técnica, DNS/correo o despliegues limpios de clientes sin cargar a su equipo creativo ni abrir nómina fija."
+            "text": "Agencias usan encargos acotados desde 7 UF en 5 días hábiles para delegar higiene técnica, DNS/correo o despliegues limpios de clientes sin distraer a su equipo creativo ni sumar costos fijos."
           }
         },
         {

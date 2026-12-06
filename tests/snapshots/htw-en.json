@@ -6,7 +6,7 @@
     "What gets fixed — and what stays out of scope.",
     "Included in scope",
     "Explicitly out of scope",
-    "Three clear paths, transparent USD pricing.",
+    "Clear plans with published USD pricing.",
     "Basic Web Hardening",
     "Full Review & Executive Report",
     "Diagnostic or monthly support",
@@ -14,10 +14,10 @@
     "tooltician.com (public CSP & headers)",
     "El Rincón de Ébano (owned live store)",
     "DNSpect & Monedario",
-    "Sample handoff format (illustrative)",
+    "Sample handoff report",
     "Common questions",
-    "Share the URL and get a direct fit reply in 24–48 h.",
-    "Request scope or pilot"
+    "Share the URL and get a direct reply in 24–48 h.",
+    "Request fixed scope"
   ],
   "links": [
     "#contact",
@@ -166,7 +166,7 @@
           "name": "Do you work with digital agencies as external technical support?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Yes. Agencies use the fixed-scope $499 pilot (5 business days) to offload edge hardening, DNS/email setup, or clean static deployments without adding headcount."
+            "text": "Yes. Agencies use fixed-scope engagements from $499 (5 business days) to offload HTTPS and security headers, DNS/email setup, or clean static deployments without hiring in-house."
           }
         },
         {

@@ -10,7 +10,7 @@ const { lang } = Astro.props;
 const en = {
   title: 'Tell me what is broken or what you want off your plate.',
   subtitle:
-    'No deck or specification required. Share the URL or recurring workflow and I will reply within 48 business hours with a direct yes/no on fit and written scope.',
+    'No deck or specification required. Share the URL or recurring workflow and I will reply within 48 business hours confirming if I can take it, along with written scope.',
   checklistTitle: 'Helpful in two sentences',
   checklist: [
     'The URL, tool, or manual workflow involved.',
@@ -26,13 +26,13 @@ const en = {
   schedule: 'Book 15-min call ↗',
   scheduleAria: 'Schedule a 15-minute intro call on Calendly',
   templateLabel: 'See scoping template ↗',
-  replyNote: `Direct yes/no within 48 business hours · Bounded fixes from ${pricing.webHygiene.en.essentials} · Optional ${pricing.webHygiene.en.diagnostic} diagnostic credited toward implementation.`,
+  replyNote: `Reply within 48 business hours · Fixed-scope fixes from ${pricing.webHygiene.en.essentials} · Optional ${pricing.webHygiene.en.diagnostic} diagnostic credited toward implementation.`,
 };
 
 const es = {
-  title: 'Cuéntame qué falla o qué tramo técnico quieres delegar.',
+  title: 'Cuéntame qué falla o qué parte técnica quieres delegar.',
   subtitle:
-    'Sin presentación ni especificación formal. Comparte la URL o el flujo manual y respondo en ≤ 48 horas hábiles con un sí/no directo de encaje y alcance escrito.',
+    'Sin presentación ni especificación formal. Comparte la URL o el flujo manual y te respondo en menos de 48 horas hábiles confirmando si puedo tomarlo y el alcance por escrito.',
   checklistTitle: 'Con dos frases basta',
   checklist: [
     'La URL, herramienta o flujo manual actual.',
@@ -48,7 +48,7 @@ const es = {
   schedule: 'Agendar llamada de 15 min ↗',
   scheduleAria: 'Agendar una llamada inicial de 15 minutos en Calendly',
   templateLabel: 'Ver plantilla de alcance ↗',
-  replyNote: `Respuesta sí/no en ≤ 48 h hábiles · Piloto acotado de ${pricing.webHygiene.es.essentials} (50% inicio / 50% entrega) · Diagnóstico opcional de ${pricing.webHygiene.es.diagnostic} acreditable.`,
+  replyNote: `Respuesta en menos de 48 h hábiles · Corrección acotada desde ${pricing.webHygiene.es.essentials} (50% inicio / 50% entrega) · Diagnóstico previo opcional de ${pricing.webHygiene.es.diagnostic} acreditable.`,
 };
 
 const c = lang === 'en' ? en : es;

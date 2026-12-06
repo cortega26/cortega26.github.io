@@ -15,7 +15,7 @@ interface Props {
 const { lang, items, ctaHref, ctaLabel: customCtaLabel, switchHref } = Astro.props;
 const ctaLabel = customCtaLabel ?? (lang === 'en' ? 'Start a project' : 'Inicia un proyecto');
 const resolvedCtaHref = ctaHref ?? '#contact';
-const brandTag = lang === 'en' ? 'scoped engineering' : 'ingeniería acotada';
+const brandTag = lang === 'en' ? 'automation & web engineering' : 'automatización e ingeniería web';
 
 const switchLabel = lang === 'en' ? 'ES' : 'EN';
 const resolvedSwitchHref = switchHref ?? (lang === 'en' ? '/es/' : '/en/');

@@ -12,55 +12,39 @@ const canonical = `https://tooltician.com${group.paths.en}`;
 const alternates = alternatesFor('service:htw');
 
 const navItems = [
-  { href: '#problem', label: 'Problem' },
-  { href: '#scope', label: 'What I review' },
-  { href: '#process', label: 'Process' },
+  { href: '#scope', label: 'Scope' },
   { href: '#plans', label: 'Plans' },
+  { href: '#proof', label: 'Proof' },
   { href: '#faq', label: 'FAQ' },
-  { href: '#contact', label: 'Get started' },
 ];
 
 const pricingNote =
-  'Prices in USD for clients in the United States, Canada, the United Kingdom, Europe, and other international markets. All deliverables (reports, checklists, and documentation) are produced in English and structured for direct handoff to non-technical stakeholders. For clients in Chile and Latin America, this service is available in Spanish at local rates (UF/CLP): see the Spanish version.';
+  'Prices in USD for US, Canada, UK, EU, and international clients with deliverables in English. For Chile and Latin America, local UF/CLP rates are available on the Spanish version.';
 
-const reviewGroups = [
+const fixAreas = [
   {
-    title: 'Browser and transport security',
-    items: [
-      'Security headers: help browsers apply reasonable restrictions on external loads, iframes, permissions, and unnecessary information exposure.',
-      'HTTPS and redirects: avoid duplicate paths, domain inconsistencies, and technical signals that erode trust.',
-      'HSTS where applicable: enforces consistent HTTPS when the site configuration allows it without operational friction.',
-      'Header exposure and basic performance: identify server responses that add noise, expose more than needed, or make the site less predictable.',
-    ],
+    name: 'Forms & critical routes',
+    detail: 'End-to-end delivery checks, error handling verification, and fixing visible 404 or redirect paths that quietly drop leads.',
   },
   {
-    title: 'Email, DNS, and infrastructure',
-    items: [
-      'SPF, DKIM, and basic DMARC: reduces technical noise and avoidable misconfiguration signals, without replacing a full email strategy.',
-      'Basic DNS: delegation, critical records, and points where a small error can leave email or the site in a gray zone.',
-      'Backups and recovery points: verify whether a minimum reversibility baseline exists before touching anything important.',
-    ],
+    name: 'Corporate email & DNS',
+    detail: 'SPF, DKIM, DMARC, and critical DNS record cleanup to eliminate avoidable deliverability and domain trust failures.',
   },
   {
-    title: 'Content, forms, and ongoing operations',
-    items: [
-      'Critical forms: a site can look perfect while losing opportunities if the contact form fails quietly.',
-      'Search Console, sitemap, and robots.txt: detect indexing errors, coverage issues, and signals no one checks after launch.',
-      'Relevant 404 errors: fix or prioritize broken links that affect experience, trust, and capture of existing demand.',
-      'Visible dependencies and edge configuration: review server/CDN headers, public routes, and signs of technical neglect on static or custom sites.',
-      'Minimal operational documentation: leave it clear what was done, what remains pending, and where to look next time.',
-    ],
+    name: 'HTTPS, redirects & HTTP/TLS headers',
+    detail: 'Canonical domain routing (www/non-www), clean redirects, HSTS where appropriate, and practical security headers without breaking assets.',
+  },
+  {
+    name: 'Search Console, indexing & handoff',
+    detail: 'Sitemap, robots.txt, and coverage review, closed with verifiable before/after evidence and an operating checklist for the next owner.',
   },
 ];
 
-const processSteps = [
-  ['01', 'Initial external review', 'I surface visible signals without requesting access: headers, HTTPS, redirects, DNS, sitemap, robots.txt, visible forms, and public tools.'],
-  ['02', 'Prioritized findings', 'I sort findings by operational impact, correction difficulty, and reasonable urgency: avoiding dramatizing automated scores.'],
-  ['03', 'Correction with controlled access', 'When permissions are available, I apply agreed fixes in hosting, CMS, CDN, DNS, repository, or the relevant provider.'],
-  ['04', 'Before/after evidence', 'I leave screenshots, review date, checklist, and technical notes so the change is verifiable and transferable.'],
-  ['05', 'Close or monthly support', 'I recommend closing, implementing a second phase, or moving to monthly review based on what the site actually needs.'],
+const exclusions = [
+  'Internal WordPress/WooCommerce plugin maintenance or Shopify/Jumpseller theme edits (external layer only: DNS, email auth, HTTPS, CDN, and passive diagnostics).',
+  'Penetration testing, formal compliance audits, forensic incident response, or guarantees of "total security".',
+  'Full visual redesigns or new application features outside the written fixed scope.',
 ];
-
 
 const plans = [
   {
@@ -68,106 +52,76 @@ const plans = [
     priceLabel: pricing.webHygiene.en.diagnostic,
     priceApprox: 'one-time',
     priceValue: priceAmount(pricing.webHygiene.en.diagnostic),
-    note: 'Applied as a credit toward any implementation plan.',
-    intro: 'To know exactly what is technically neglected before paying for fixes.',
-    items: [
-      'External technical review of security headers, browser policies, and HTTP responses.',
-      'HTTPS, redirects, basic DNS, and email authentication check.',
-      'Sitemap, robots.txt, and visible form review.',
-      'Mini report with prioritized findings and a clear next step.',
-    ],
+    intro: 'External technical review with prioritized findings before paying for fixes; credited in full toward implementation.',
   },
   {
     name: 'Basic Web Hardening',
     priceLabel: `From ${pricing.webHygiene.en.essentials}`,
     priceApprox: 'one-time',
     priceValue: priceAmount(pricing.webHygiene.en.essentials),
-    note: 'For simple or corporate sites with no executive deliverable requirement.',
-    intro: 'To fix the obvious and leave the site technically cleaner, with a verifiable record for the administrator.',
-    items: [
-      'Security header corrections and a reasonable browser policy.',
-      'Canonical HTTPS, clean redirects, and HSTS where applicable.',
-      'Review and cleanup of unnecessary response headers.',
-      'Technical before/after report for the site administrator.',
-    ],
+    intro: 'Fixed-scope implementation in 5 business days: security headers, canonical HTTPS, clean redirects, and before/after technical evidence.',
+    recommended: true,
   },
   {
     name: 'Operational Review & Hardening',
     priceLabel: `From ${pricing.webHygiene.en.operational}`,
     priceApprox: 'one-time',
     priceValue: priceAmount(pricing.webHygiene.en.operational),
-    note: 'Covers the technical. No executive report or follow-up roadmap.',
-    intro: 'For sites that need full hardening and operational review, with no deliverable required for management.',
-    items: [
-      'Full web hardening: headers, canonical HTTPS, and HSTS.',
-      'Forms, Search Console, DNS, email auth, and visible error review.',
-      'Operational checklist for the next maintenance cycle.',
-      'Technical notes with prioritized pending items for the administrator.',
-    ],
+    intro: 'Full hardening plus operational review of forms, DNS, email authentication, and Search Console with admin handoff notes.',
   },
   {
     name: 'Full Review with Executive Report',
     priceLabel: `From ${pricing.webHygiene.en.integral}`,
     priceApprox: 'one-time',
     priceValue: priceAmount(pricing.webHygiene.en.integral),
-    note: 'Recommended for sites that drive leads, reputation, or sales.',
-    intro: 'When the result needs to be presentable to non-technical stakeholders without translation, with full evidence and a roadmap for the next month.',
-    recommended: true,
-    items: [
-      'Executive report in business language, presentable to management without a technical intermediary.',
-      'Full operational review and hardening: headers, HTTPS, DNS, forms, Search Console.',
-      'Before/after evidence with screenshots, dates, and verifiable notes.',
-      'Monthly monitoring roadmap: defines exactly what would be covered in recurring support.',
-    ],
+    intro: 'Full operational review and hardening with before/after screenshots, non-technical executive report, and monthly roadmap.',
   },
   {
     name: 'Monthly Technical Web Support',
     priceLabel: `From ${pricing.webHygiene.en.retainer}`,
     priceApprox: 'per month',
     priceValue: priceAmount(pricing.webHygiene.en.retainer),
-    note: 'Natural continuation of the Full Review. No in-house hiring needed.',
-    intro: 'To maintain what was fixed and have external technical judgment reviewing the basics regularly.',
-    items: [
-      'Monthly review based on the roadmap delivered in the initial review.',
-      'Light monitoring and reasonable alerts.',
-      'Review of visible dependencies with documented security alerts: flagging outdated versions with known vulnerabilities against public advisories.',
-      'Small fixes within an agreed block of hours.',
-      'Monthly brief report with status, applied changes, and next steps.',
-    ],
+    intro: 'Monthly technical review, lightweight monitoring, public advisory checks on visible dependencies, and agreed small fixes.',
   },
 ];
 
 const tableFeatures = [
-  ['External diagnostic', true, true, true, true, false],
-  ['Header hardening + canonical HTTPS', false, true, true, true, false],
-  ['Form, DNS & email auth review', false, false, true, true, false],
-  ['Technical report / notes for the admin', true, true, true, true, true],
+  ['External initial diagnostic', true, true, true, true, false],
+  ['Security header hardening + canonical HTTPS', false, true, true, true, false],
+  ['Forms, DNS & email auth review', false, false, true, true, false],
+  ['Technical notes & admin checklist', true, true, true, true, true],
   ['Before/after evidence with screenshots', false, false, false, true, false],
   ['Executive report in business language', false, false, false, true, false],
-  ['Monthly monitoring roadmap', false, false, false, true, true],
   ['Monthly monitoring + periodic fixes', false, false, false, false, true],
 ];
 
-const useCases = [
-  ['Custom or static SMB site', 'The site works, but no one is regularly checking forms, headers, DNS, HTTPS, backups, or Search Console.'],
-  ['Web agency', 'The agency designs and publishes sites but does not want to burden its team with low-margin recurring technical maintenance.'],
-  ['B2B company', 'The site receives leads. If the form fails or the technical signal degrades, the loss arrives before anyone notices.'],
-  ['Consultant, professional, or small e-commerce', 'The web presence is part of the reputation or sales channel. A visible technical lapse reduces trust without needing a major incident. Needs HTTPS, forms, errors, DNS, and basic signals checked without adding a full hire.'],
+const sampleRows = [
+  ['Contact form lacks delivery verification', 'Silent loss of inbound leads.', 'Controlled end-to-end test, target check, and before/after record.', 'Resolved'],
+  ['Corporate domain missing DKIM / DMARC', 'Quotes and replies routed to spam.', 'DNS authentication setup and propagation verification.', 'Resolved'],
+  ['Stale sitemap in Search Console', 'Excluded URLs and 404s unnoticed for weeks.', 'Sitemap/redirect cleanup and next-cycle checklist.', 'Documented'],
 ];
 
 const faqs = [
-  ['Is this cybersecurity?', "It's a layer of web hygiene and basic hardening. It does not replace pentesting, compliance, or a deep security audit."],
-  ['What does a low automated header grade mean?', 'It means some security headers expected by modern browsers are missing. It does not automatically mean the site is compromised or that every item is urgent.'],
-  ['Can you guarantee the site will be secure?', 'No. Anyone serious should not promise total security. I can fix visible configurations, document improvements, and reduce reasonable oversights.'],
-  ['Do you work with WordPress, WooCommerce, or Shopify?', 'Only at the external layer (DNS, email authentication, HTTPS, CDN, and passive diagnostics). I do not take on internal WordPress/WooCommerce plugin maintenance or Shopify/Jumpseller theme work; for static sites, Astro, Next, APIs, and custom web infrastructure I cover both diagnostics and implementation.'],
-  ['Do you work with static sites, Astro, Next, or similar?', 'Yes. In many cases hardening is resolved in hosting, CDN, server rules, or framework headers.'],
-  ['Do you need access to the site?', 'For external diagnostic, not necessarily. For corrections, controlled access to hosting, CMS, repository, DNS, or the relevant provider is required.'],
-  ['What if you find something serious?', 'I report it with priority, propose a course of action, and if it exceeds the scope, I recommend escalating to a specialist or a deeper audit.'],
-  ['What if the diagnostic finds nothing relevant?', 'It can happen, especially with well-maintained sites. In that case, the report confirms it with evidence. Knowing the basics are solid is valuable before changing hosting, launching a campaign or handing the site to someone else. The diagnostic fee applies regardless, but there are no surprises or additional charges.'],
-  ['Can the scope grow during the review?', 'No. The scope is defined by the contracted plan. If something beyond that scope appears during the review, it is documented in the report with a recommended next step, but not executed without prior agreement.'],
-  ['Why are you less expensive than a local consultant?', `A US or EU technical consultant typically bills $100–150/hour. The Full Review at ${pricing.webHygiene.en.integral} is the equivalent of 7–10 hours, with an executive-ready report delivered, not just a call. All deliverables are in English.`],
-  ['Why are the prices different from the Spanish version?', 'The Spanish-language version is calibrated for the Chilean and Latin American market: different currency, different purchasing power, and documentation delivered in Spanish. The international service is priced in USD, delivered entirely in English, and structured to meet the expectations of clients in the US, UK, and European markets, including executive-ready deliverables and formal documentation standards. The technical scope is equivalent; the context of delivery is not.'],
-  ['Can I hire you if I prefer to work in Spanish?', 'Yes. If your site is in English and you need deliverables in English, the international rates apply regardless of your language preference. If you prefer Spanish documentation and local pricing, the Spanish version of this service is the right entry point: same technical scope, calibrated for that market.'],
+  [
+    'Do you work with WordPress, WooCommerce, Shopify, or Jumpseller?',
+    'Only at the external layer (DNS, email authentication, HTTPS, CDN, and passive diagnostics). I do not take on internal WordPress/WooCommerce plugin maintenance or Shopify/Jumpseller theme work; for static sites, Astro, Next, APIs, and custom web infrastructure I cover full implementation.',
+  ],
+  [
+    'Is this cybersecurity, and can you guarantee the site will not be hacked?',
+    'No. This is practical web hygiene and verifiable baseline hardening. Anyone credible refuses to promise total security or market basic hygiene as a penetration test.',
+  ],
+  [
+    'Do you need access to the site up front?',
+    `Not for the optional ${pricing.webHygiene.en.diagnostic} external diagnostic. For implementation, least-privilege access to DNS, hosting, CDN, repository, or Search Console is requested only for items in written scope.`,
+  ],
+  [
+    'Do you work with digital agencies as external technical support?',
+    `Yes. Agencies use the fixed-scope ${pricing.webHygiene.en.essentials} pilot (5 business days) to offload edge hardening, DNS/email setup, or clean static deployments without adding headcount.`,
+  ],
+  [
+    'Why do USD rates differ from the Spanish UF rates?',
+    'The Spanish version is calibrated for Chile and Latin America in UF with Spanish deliverables. The international version is priced in USD with full English documentation and executive-ready handoff.',
+  ],
 ];
 
 const jsonLd = {
@@ -230,8 +184,8 @@ const breadcrumbJsonLd = {
 };
 ---
 <BaseLayout
-  title="Web Technical Maintenance | Tooltician"
-  description="Web technical maintenance for published websites: security headers, HTTPS, DNS, forms, Search Console, and monthly support."
+  title="Web Technical Hygiene & Fixed-Scope Fixes | Tooltician"
+  description="Fixed-scope web hygiene from $499 in 5 business days: DNS, email auth, HTTPS, headers, forms, and verifiable before/after handoff."
   lang="en"
   canonical={canonical}
   alternates={alternates}
@@ -243,180 +197,146 @@ const breadcrumbJsonLd = {
     <script type="application/ld+json" is:inline set:html={JSON.stringify(breadcrumbJsonLd)} />
   </Fragment>
 
-  <Navbar lang="en" items={navItems} ctaHref="#contact" switchHref={group.paths.es ?? '/es/'} />
+  <Navbar lang="en" items={navItems} ctaHref="#contact" ctaLabel="Request fix" switchHref={group.paths.es ?? '/es/'} />
 
   <main id="main" data-service-id="htw" data-service-category="hygiene">
-    <section class="service-hero" id="hero">
-      <div class="container service-hero__grid">
-        <div class="service-hero__main">
-          <span class="section-eyebrow reveal">Web Technical Hygiene · Tooltician</span>
-          <h1 class="section-title enter-now enter-now--delay-1">Web technical maintenance for companies that don't need to hire in-house</h1>
-          <p class="service-hero__lede reveal reveal-delay-2">
-            I review, fix, document, and monitor the basic technical points that are usually left unattended after a site goes live: security headers, HTTPS, DNS, forms, Search Console, visible errors, and small operational improvements.
+    <section class="htw-hero" id="hero">
+      <div class="container htw-hero__grid">
+        <div class="htw-hero__main">
+          <h1 class="htw-hero__title enter-now">Fix the silent technical issues on your live site.</h1>
+          <p class="htw-hero__lede enter-now enter-now--delay-1">
+            Fixed-scope implementation for static, Astro, Next, API, and custom sites with no internal technical owner: silent form failures, SPF/DKIM/DMARC, HTTPS, redirects, security headers, and Search Console — closed with verifiable before/after evidence.
           </p>
-          <p class="service-hero__subcopy reveal reveal-delay-2">
-            All deliverables are in English. You get the technical depth of a seasoned developer at a fraction of the cost of a local consultant.
-          </p>
-          <div class="service-hero__actions reveal reveal-delay-2">
-            <a class="btn btn-primary" href="#contact">Review my site: from {pricing.webHygiene.en.diagnostic}</a>
-            <a class="btn btn-ghost" href="#scope">See what's included</a>
+          <div class="htw-hero__actions enter-now enter-now--delay-2">
+            <a class="btn btn-primary" href="#contact" data-service-engage>
+              Request fix from {pricing.webHygiene.en.essentials}
+            </a>
+            <a class="btn btn-ghost" href="#plans">See plans & diagnostic</a>
           </div>
-          <p class="service-hero__microcopy reveal reveal-delay-2">
-            No scaremongering. No promises of total security. Just clear technical review, verifiable fixes, and a before/after report.
+          <p class="htw-hero__note enter-now enter-now--delay-2">
+            No scaremongering. No promises of total security. Direct yes/no reply within 24–48 business hours.
           </p>
         </div>
 
-        <aside class="service-summary card-glass reveal reveal-delay-2" aria-label="Service summary">
-          <p class="service-summary__eyebrow">Typical fit</p>
-          <ul class="service-summary__list">
-            <li>Companies with a live site and no internal technical owner.</li>
-            <li>Agencies that want external support for recurring maintenance.</li>
-            <li>Teams that need technical judgment without hiring a full-time role.</li>
-          </ul>
-          <div class="service-summary__proof">
-            <p class="service-summary__eyebrow">Initial signals</p>
-            <div class="service-summary__badges">
-              <span class="badge badge-accent">HTTP / TLS headers</span>
-              <span class="badge badge-accent">DNS & email auth</span>
-              <span class="badge badge-neutral">Before / after</span>
-              <span class="badge badge-neutral">Executive report</span>
+        <aside class="htw-spec enter-now enter-now--delay-1" aria-label="Commercial summary">
+          <div class="htw-spec__head">
+            <div>
+              <p class="htw-spec__title">Fixed-scope implementation</p>
+              <p class="htw-spec__meta">≤ 5 business days · English handoff</p>
             </div>
+            <p class="htw-spec__price">From {pricing.webHygiene.en.essentials}</p>
           </div>
-          <div class="service-summary__proof">
-            <p class="service-summary__eyebrow">Entry point</p>
-            <p class="service-summary__price">{pricing.webHygiene.en.diagnostic}</p>
-            <p class="service-summary__muted">Diagnostic. Applied as credit toward any implementation plan.</p>
-          </div>
-          <div class="service-summary__proof">
-            <p class="service-summary__eyebrow">Availability</p>
-            <p class="service-summary__muted">2–3 new diagnostics per month. Response within 24–48 business hours.</p>
-          </div>
+          <dl class="htw-spec__list">
+            <div class="htw-spec__row">
+              <dt>Terms</dt>
+              <dd>50% deposit to start · 50% on verified before/after handoff</dd>
+            </div>
+            <div class="htw-spec__row">
+              <dt>Best fit</dt>
+              <dd>SMBs without an in-house dev and agencies offloading technical hygiene</dd>
+            </div>
+            <div class="htw-spec__row">
+              <dt>Optional first</dt>
+              <dd>Diagnostic ({pricing.webHygiene.en.diagnostic}, credited toward implementation)</dd>
+            </div>
+            <div class="htw-spec__row">
+              <dt>Boundary</dt>
+              <dd>No internal WordPress/Woo plugins or Shopify/Jumpseller theme edits</dd>
+            </div>
+          </dl>
         </aside>
       </div>
     </section>
 
-    <section class="section section--alt" id="problem">
-      <div class="container section-stack">
-        <div class="section-header">
-          <span class="section-eyebrow reveal">Problem</span>
-          <h2 class="section-title reveal">Your site can be online and still be technically abandoned</h2>
-          <div class="divider reveal"></div>
-          <p class="section-subtitle reveal">
-            Many companies have a website, corporate email, forms, hosting, DNS, Analytics, Search Console, plugins, and landing pages. Once the site is published, no one is usually left checking whether any of that still works properly.
+    <section class="section section--alt" id="scope">
+      <div class="container">
+        <div class="htw-section-head">
+          <h2 class="section-title">What gets fixed — and what stays out of scope.</h2>
+          <p class="section-subtitle">
+            Automated scanners always manufacture noise. This service separates real operational risks from low-value warnings and delivers verified fixes your team can inspect.
           </p>
         </div>
-        <div class="grid-2">
-          <article class="card-glass brief-card reveal">
-            <h3 class="card-title">What typically happens</h3>
-            <p class="body-copy">
-              The certificate expires, a form stops sending emails, indexing errors appear, security headers go unconfigured, and the site starts showing signs of technical neglect. It doesn't always justify hiring someone internally to watch it, but leaving it completely unattended isn't a good option either.
+
+        <div class="scope-split">
+          <div class="scope-col">
+            <h3 class="scope-col__title">Included in scope</h3>
+            <dl class="scope-list">
+              {fixAreas.map((item) => (
+                <div class="scope-list__item">
+                  <dt>{item.name}</dt>
+                  <dd>{item.detail}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+
+          <div class="scope-col scope-col--excl">
+            <h3 class="scope-col__title">Explicitly out of scope</h3>
+            <ul class="excl-list">
+              {exclusions.map((item) => (
+                <li>{item}</li>
+              ))}
+            </ul>
+            <p class="scope-agency">
+              <strong>Running a web agency?</strong> Use the fixed-scope {pricing.webHygiene.en.essentials} pilot as external or white-label support before launching or stabilizing a custom client build.
             </p>
-          </article>
-          <article class="card-glass brief-card reveal reveal-delay-1">
-            <h3 class="card-title">The real asymmetry</h3>
-            <p class="body-copy">
-              Ignoring technical maintenance costs little until something fails. Reviewing it periodically costs far less than improvising under pressure, losing form submissions for weeks, or discovering late that a critical configuration was broken all along.
-            </p>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <section class="section" id="scope">
-      <div class="container section-stack">
-        <div class="section-header">
-          <span class="section-eyebrow reveal">Approach</span>
-          <h2 class="section-title reveal">External technical judgment, without the cost of an internal hire</h2>
-          <div class="divider reveal"></div>
-          <p class="section-subtitle reveal">
-            Tooltician offers a lightweight layer of review, hardening, documentation, and monitoring for companies that need to keep their site technically sound, but don't have enough volume to justify hiring a developer, web administrator, or internal specialist.
-          </p>
-        </div>
-
-        <div class="card-glass service-principle reveal">
-          <p class="service-principle__headline">No scaremongering. No promises of total security.</p>
-          <p>
-            Many automated tools generate low scores for reasonable configurations or deliberate trade-offs. Tooltician doesn't sell manufactured urgency: I review the basics, separate urgent issues from noise, fix what's reasonable, and document what was done with verifiable evidence.
-          </p>
-          <p>
-            Automated header checks serve as a visible starting point, not a final verdict. The reading considers context, available access, site criticality, and the real cost of correction.
-          </p>
-        </div>
-
-        <div class="tools-note reveal">
-          <p class="tools-note__label">Tools as evidence, not as a complete diagnosis</p>
-          <p>
-            I use direct HTTP/TLS header inspection, DNS queries, visible form checks, Search Console (when authorized), and hosting signals as starting points. The final reading accounts for context, available access, site criticality, and reasonable correction cost.
-          </p>
-        </div>
-
-        <div class="tools-note reveal">
-          <p class="tools-note__label">Want a quick first signal?</p>
-          <p>
-            If you already ran an automated header or speed check and got a low grade, share the URL in the brief below. The technical diagnostic contextualizes those signals alongside the rest of the site and separates real operational issues from automated noise.
-          </p>
-        </div>
-
-        <div class="review-groups">
-          {reviewGroups.map((group, i) => (
-            <article class={`card-glass reveal reveal-delay-${(i % 2) + 1}`}>
-              <h3 class="card-title">{group.title}</h3>
-              <ul class="review-group-list">
-                {group.items.map((item) => (
-                  <li>{item}</li>
-                ))}
-              </ul>
-            </article>
-          ))}
-        </div>
-      </div>
-    </section>
-
-    <section class="section section--alt" id="process">
-      <div class="container section-stack">
-        <div class="section-header">
-          <span class="section-eyebrow reveal">Process</span>
-          <h2 class="section-title reveal">How the technical diagnostic works</h2>
-          <div class="divider reveal"></div>
-          <p class="section-subtitle reveal">
-            The first step is designed to be lightweight and concrete: look at what's visible, separate useful signals from automated noise, and leave an understandable path to correction.
-          </p>
-        </div>
-        <div class="process-list">
-          {processSteps.map(([step, title, body], index) => (
-            <article class={`process-item reveal reveal-delay-${(index % 2) + 1}`}>
-              <span class="process-item__num">{step}</span>
-              <div>
-                <h3>{title}</h3>
-                <p>{body}</p>
-              </div>
-            </article>
-          ))}
+          </div>
         </div>
       </div>
     </section>
 
     <section class="section" id="plans">
-      <div class="container section-stack">
-        <div class="section-header">
-          <span class="section-eyebrow reveal">Plans & pricing</span>
-          <h2 class="section-title reveal">A simple entry point and a clear path to monthly support</h2>
-          <div class="divider reveal"></div>
-          <p class="section-subtitle reveal">
-            The natural entry point is the Diagnostic ({pricing.webHygiene.en.diagnostic}, credited toward implementation). Most simple sites scale to Basic Hardening. When the site drives leads, reputation, or sales, the Full Review closes better at just {pricing.webHygiene.en.executiveUpgrade} more than the operational plan, and delivers the executive report and roadmap that open the path to monthly support.
+      <div class="container">
+        <div class="htw-section-head">
+          <h2 class="section-title">Three clear paths, transparent USD pricing.</h2>
+          <p class="section-subtitle">
+            Start directly in implementation when the problem is known, pick Full Review when leadership needs an executive report, or begin with a Diagnostic ({pricing.webHygiene.en.diagnostic}, credited toward implementation).
           </p>
         </div>
-        <div class="pricing-compare-wrapper">
-          <div class="pricing-compare">
+
+        <div class="tier-strip">
+          <article class="tier-col tier-col--lead">
+            <h3 class="tier-col__name">Basic Web Hardening</h3>
+            <p class="tier-col__price">From {pricing.webHygiene.en.essentials}</p>
+            <p class="tier-col__cadence">Recommended entry · one-time · ≤ 5 business days</p>
+            <p class="tier-col__body">
+              Security headers, canonical HTTPS, clean redirects, and edge header cleanup, delivered with technical before/after evidence for your administrator.
+            </p>
+            <a class="btn btn-primary btn-sm" href="#contact" data-service-engage>Request {pricing.webHygiene.en.essentials} fix</a>
+          </article>
+
+          <article class="tier-col">
+            <h3 class="tier-col__name">Full Review & Executive Report</h3>
+            <p class="tier-col__price">From {pricing.webHygiene.en.integral}</p>
+            <p class="tier-col__cadence">Lead-critical sites · operational tier from {pricing.webHygiene.en.operational}</p>
+            <p class="tier-col__body">
+              Full hardening plus forms, DNS, SPF/DKIM/DMARC, Search Console, before/after screenshots, business-language executive report, and monthly roadmap.
+            </p>
+            <a class="btn btn-ghost btn-sm" href="#contact" data-service-engage>Request full review</a>
+          </article>
+
+          <article class="tier-col">
+            <h3 class="tier-col__name">Diagnostic or monthly support</h3>
+            <p class="tier-col__price">{pricing.webHygiene.en.diagnostic} / {pricing.webHygiene.en.retainer}</p>
+            <p class="tier-col__cadence">{pricing.webHygiene.en.diagnostic} credited · monthly with zero lock-in</p>
+            <p class="tier-col__body">
+              Start with an external diagnostic when scope is unclear, or continue with lightweight monthly monitoring and small fixes from {pricing.webHygiene.en.retainer}.
+            </p>
+            <a class="btn btn-ghost btn-sm" href="#contact" data-service-engage>Ask about this option</a>
+          </article>
+        </div>
+
+        <details class="matrix-disclosure">
+          <summary class="matrix-disclosure__summary">Compare all 5 scope tiers in full</summary>
+          <div class="pricing-compare-wrapper">
             <table class="pricing-compare__table">
               <thead>
                 <tr>
-                  <th class="pricing-compare__feature-col"></th>
+                  <th class="pricing-compare__feature-col">Scope</th>
                   {plans.map((plan) => (
                     <th class={plan.recommended ? 'pricing-compare__plan pricing-compare__plan--recommended' : 'pricing-compare__plan'}>
                       <span class="pricing-compare__plan-price">{plan.priceLabel}</span>
                       <span class="pricing-compare__plan-name">{plan.name}</span>
-                      {plan.recommended && <span class="pricing-compare__recommended-badge">Recommended</span>}
                     </th>
                   ))}
                 </tr>
@@ -427,7 +347,7 @@ const breadcrumbJsonLd = {
                     <td class="pricing-compare__feature">{feature}</td>
                     {checks.map((has) => (
                       <td class={has ? 'pricing-compare__check pricing-compare__check--yes' : 'pricing-compare__check pricing-compare__check--no'}>
-                        {has ? '✓' : '✕'}
+                        {has ? '✓' : '—'}
                       </td>
                     ))}
                   </tr>
@@ -435,173 +355,129 @@ const breadcrumbJsonLd = {
               </tbody>
             </table>
           </div>
+        </details>
+
+        <p class="pricing-footnote">{pricingNote}</p>
+      </div>
+    </section>
+
+    <section class="section section--alt" id="proof">
+      <div class="container">
+        <div class="htw-section-head">
+          <h2 class="section-title">Inspectable proof and exact handoff format.</h2>
+          <p class="section-subtitle">
+            Tooltician runs these practices on its own domain and owned production sites — no fabricated grade badges or unverified revenue claims.
+          </p>
         </div>
 
-        <div class="plans-grid">
-          {plans.map((plan, index) => (
-            <article class={`card-glass plan-card ${plan.recommended ? 'plan-card--accent' : ''} reveal reveal-delay-${(index % 2) + 1}`}>
-              {plan.recommended && <span class="plan-card__flag">Recommended</span>}
-              <p class="plan-card__price">{plan.priceLabel}</p>
-              <p class="plan-card__approx">{plan.priceApprox}</p>
-              <h3 class="card-title">{plan.name}</h3>
-              <p class="plan-card__intro">{plan.intro}</p>
-              <p class="plan-card__note">{plan.note}</p>
-              <ul class="checklist checklist--compact">
-                {plan.items.map((item) => (
-                  <li>{item}</li>
+        <div class="proof-strip" data-proof-click>
+          <div class="proof-item">
+            <h3>tooltician.com (public CSP & headers)</h3>
+            <p>Canonical HTTPS, CI-checked CSP script hashes, configured email authentication, and public auditable source.</p>
+            <a href="https://github.com/cortega26/cortega26.github.io/blob/master/docs/cloudflare-security-headers.md" target="_blank" rel="noopener noreferrer">
+              Inspect public headers &amp; CSP ↗
+            </a>
+          </div>
+          <div class="proof-item">
+            <h3>El Rincón de Ébano (owned live store)</h3>
+            <p>Production Astro storefront since June 2024 handling 100+ active SKUs with CI HTTP contracts and a tested rollback path.</p>
+            <a href="https://elrincondeebano.com" target="_blank" rel="noopener noreferrer">
+              Visit elrincondeebano.com ↗
+            </a>
+          </div>
+          <div class="proof-item">
+            <h3>DNSpect &amp; Monedario</h3>
+            <p>Percentile-based DNS benchmarking tool and a live Chilean personal-finance platform backed by 2,100+ CI tests.</p>
+            <a href="https://github.com/cortega26/DNSpect" target="_blank" rel="noopener noreferrer">
+              View DNSpect on GitHub ↗
+            </a>
+          </div>
+        </div>
+
+        <div class="sample-block">
+          <div class="sample-block__head">
+            <h3>Sample handoff format (illustrative)</h3>
+            <span>Before · Action · Verification</span>
+          </div>
+          <div class="sample-table-wrap">
+            <table class="sample-table">
+              <thead>
+                <tr>
+                  <th>Finding</th>
+                  <th>Operational risk</th>
+                  <th>Applied fix</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                {sampleRows.map(([finding, impact, action, status]) => (
+                  <tr>
+                    <td>{finding}</td>
+                    <td>{impact}</td>
+                    <td>{action}</td>
+                    <td class="sample-table__status">{status}</td>
+                  </tr>
                 ))}
-              </ul>
-            </article>
-          ))}
-        </div>
-        <p class="pricing-footnote reveal">{pricingNote}</p>
-      </div>
-    </section>
-
-    <section class="section section--alt" id="why-tooltician">
-      <div class="container section-stack">
-        <div class="section-header">
-          <span class="section-eyebrow reveal">Why Tooltician</span>
-          <h2 class="section-title reveal">Not the same as hiring someone on Upwork or Fiverr</h2>
-          <div class="divider reveal"></div>
-          <p class="section-subtitle reveal">
-            A platform freelancer can fix what you ask for. Tooltician reviews what you didn't know to ask about.
-          </p>
-        </div>
-        <div class="diff-grid">
-          <article class="card-glass brief-card reveal">
-            <p class="diff-grid__label diff-grid__label--alt">Generic freelancer</p>
-            <ul class="checklist checklist--compact">
-              <li>Executes the task you describe. If you don't describe it well, the result is incomplete.</li>
-              <li>Delivers what was promised. The broader technical context stays out of scope.</li>
-              <li>No operational documentation by default. No report of what was done or why.</li>
-              <li>No continuity. Each intervention is a new project with no history of the site.</li>
-            </ul>
-          </article>
-          <article class="card-glass brief-card reveal reveal-delay-1">
-            <p class="diff-grid__label diff-grid__label--accent">Tooltician</p>
-            <ul class="checklist checklist--compact">
-              <li>Reviews the full site, not just the symptom you reported.</li>
-              <li>Prioritizes findings by operational impact, not by what's easiest to fix.</li>
-              <li>Delivers verifiable before/after evidence and an executive report for management.</li>
-              <li>Builds a technical history of the site: each cycle starts where the previous one left off.</li>
-            </ul>
-          </article>
-        </div>
-        <div class="tools-note reveal">
-          <p class="tools-note__label">The real difference</p>
-          <p>
-            Tooltician already builds automations, internal APIs, ETL pipelines, and production sites with handoff-ready documentation. This service applies the same logic to the day-to-day technical operation of published sites: sound judgment, evidence and continuity, not just task execution.
-          </p>
-        </div>
-
-        <article class="card-glass reveal own-credential">
-          <p class="evidence-links__eyebrow">Own technical proof</p>
-          <p class="body-copy">
-            Tooltician applies these same practices to its own site: canonical HTTPS, fully configured email authentication (SPF, DKIM, DMARC), active security headers, and no uncontrolled external dependencies. The code is public and auditable.
-          </p>
-          <div class="evidence-links__items" data-proof-click>
-            <a class="badge badge-accent" href="https://github.com/cortega26/cortega26.github.io/blob/master/docs/cloudflare-security-headers.md" target="_blank" rel="noopener noreferrer">Public headers &amp; CSP</a>
-            <a class="badge badge-neutral" href="https://github.com/cortega26/cortega26.github.io" target="_blank" rel="noopener noreferrer">Public code</a>
-          </div>
-        </article>
-      </div>
-    </section>
-
-    <section class="section" id="use-cases">
-      <div class="container section-stack">
-        <div class="section-header">
-          <span class="section-eyebrow reveal">Use cases</span>
-          <h2 class="section-title reveal">Where this service fits best</h2>
-          <div class="divider reveal"></div>
-          <p class="section-subtitle reveal">
-            Built for production sites that matter commercially but were left without a technical owner after the initial launch.
-          </p>
-        </div>
-        <div class="service-review-grid service-review-grid--cases">
-          {useCases.map(([title, body], index) => (
-            <article class={`card-glass reveal reveal-delay-${(index % 2) + 1}`}>
-              <h3 class="card-title">{title}</h3>
-              <p class="body-copy">{body}</p>
-            </article>
-          ))}
-        </div>
-
-        <div class="card-glass evidence-links reveal">
-          <p class="evidence-links__eyebrow">Related projects</p>
-          <div class="evidence-links__items" data-proof-click>
-            <a class="badge badge-accent" href="https://github.com/cortega26/DNSpect" target="_blank" rel="noopener noreferrer">DNSpect</a>
-            <a class="badge badge-accent" href="https://monedario.cl" target="_blank" rel="noopener noreferrer">Monedario</a>
-            <a class="badge badge-accent" href="https://elrincondeebano.com" target="_blank" rel="noopener noreferrer">El Rincón de Ébano</a>
-            <a class="badge badge-neutral" href="/en/#portfolio">Portfolio</a>
+              </tbody>
+            </table>
           </div>
         </div>
       </div>
     </section>
 
-    <section class="section section--alt" id="faq">
-      <div class="container section-stack">
-        <div class="section-header">
-          <span class="section-eyebrow reveal">FAQ</span>
-          <h2 class="section-title reveal">Questions worth answering precisely</h2>
-          <div class="divider reveal"></div>
-        </div>
-        <div class="faq-accordion">
-          {faqs.map(([question, answer], index) => (
-            <details class={`faq-item reveal reveal-delay-${(index % 2) + 1}`}>
-              <summary class="faq-question">{question}</summary>
-              <p class="faq-answer body-copy">{answer}</p>
-            </details>
-          ))}
+    <section class="section" id="faq">
+      <div class="container">
+        <div class="htw-faq-layout">
+          <div>
+            <h2 class="section-title">Common questions</h2>
+          </div>
+          <div class="faq-accordion">
+            {faqs.map(([question, answer]) => (
+              <details class="faq-item" name="htw-faq">
+                <summary class="faq-question">{question}</summary>
+                <p class="faq-answer">{answer}</p>
+              </details>
+            ))}
+          </div>
         </div>
       </div>
     </section>
 
-    <section class="section" id="contact">
-      <div class="container section-stack">
-        <div class="section-header">
-          <span class="section-eyebrow reveal">Next step</span>
-          <h2 class="section-title reveal">Start with a reasonable diagnostic, not an inflated promise</h2>
-          <div class="divider reveal"></div>
-          <p class="section-subtitle reveal">
-            If your site is already live and you want to know what's technically neglected, the right entry point is a brief, verifiable diagnostic.
-          </p>
-        </div>
-        <div class="grid-2">
-          <article class="card-glass brief-card reveal">
-            <h3 class="card-title">Web technical diagnostic: {pricing.webHygiene.en.diagnostic}</h3>
-            <p class="body-copy">
-              Initial external review with a prioritized findings report and a clear next step. The cost is credited toward any implementation plan. No-commitment entry point.
+    <section class="section section--alt" id="contact">
+      <div class="container">
+        <div class="htw-contact-grid">
+          <div class="htw-contact-copy">
+            <h2 class="section-title">Share the URL and get a direct fit reply in 24–48 h.</h2>
+            <p class="htw-contact-lead">
+              Send the live URL, what needs fixing, or whether you are an agency looking for bounded external support. I reply by email with written scope, exclusions, and start date — or a direct no if it is not a fit.
             </p>
-            <div class="risk-note">
-              <p>If the diagnostic finds nothing actionable, the report confirms it with evidence, knowing the basics are solid is also valuable before changing hosting, launching a campaign, or delegating the site to a third party. The fee applies regardless, but there are no surprises or additional charges.</p>
+            <dl class="htw-terms">
+              <div>
+                <dt>Payment terms</dt>
+                <dd>50% deposit to start · 50% on verified before/after handoff</dd>
+              </div>
+              <div>
+                <dt>Delivery</dt>
+                <dd>Direct with Carlos Ortega · all documentation delivered in English</dd>
+              </div>
+            </dl>
+            <div class="htw-contact-links">
+              <a
+                class="btn btn-ghost btn-sm"
+                href="https://calendly.com/ciortega26"
+                target="_blank"
+                rel="noopener noreferrer"
+                data-track="cta_book_call"
+                data-track-loc="htw_brief"
+                data-book-call
+              >
+                Book 15-min call ↗
+              </a>
+              <a class="htw-back-link" href="/en/#portfolio">View full portfolio →</a>
             </div>
-            <div class="landing-cta-group">
-              <a class="btn btn-ghost" href="https://calendly.com/ciortega26" target="_blank" rel="noopener noreferrer" data-track="cta_book_call" data-track-loc="htw_brief" data-book-call>Schedule a call instead</a>
-            </div>
-          </article>
-          <IntakeForm lang="en" service="htw" formId="htw-brief" heading="Request your diagnostic" />
-        </div>
+          </div>
 
-        <div class="intent-grid">
-          <a class="intent-link reveal" href="#htw-brief-form" data-track="intent_select" data-track-loc="htw_diagnostic" data-service-engage>
-            <span>I want to review a live site</span>
-            <strong>Diagnostic from {pricing.webHygiene.en.diagnostic}, with a brief report and clear priorities.</strong>
-          </a>
-          <a class="intent-link reveal reveal-delay-1" href="#htw-brief-form" data-track="intent_select" data-track-loc="htw_agency" data-service-engage>
-            <span>I run an agency and need external support</span>
-            <strong>Recurring technical review without burdening the design or dev team with low-margin tasks.</strong>
-          </a>
-          <a class="intent-link reveal reveal-delay-2" href="#htw-brief-form" data-track="intent_select" data-track-loc="htw_monthly" data-service-engage>
-            <span>I want monthly support</span>
-            <strong>Light monitoring, small fixes, and operational documentation without an in-house hire.</strong>
-          </a>
-        </div>
-
-        <div class="outreach-note reveal">
-          <p>
-            If you arrived here from an observation about headers, forms, DNS, Search Console, or visible signs of incomplete maintenance: the scope is this: review, fix what's reasonable, and leave clear evidence. This is not a deep security audit or a promise of total security.
-          </p>
+          <IntakeForm lang="en" service="htw" formId="htw-brief" heading="Request scope or pilot" />
         </div>
       </div>
     </section>
@@ -612,287 +488,524 @@ const breadcrumbJsonLd = {
 </BaseLayout>
 
 <style>
-.service-hero {
-  padding-top: calc(var(--nav-height) + 5rem);
-  padding-bottom: 4rem;
+.htw-hero {
+  padding-top: calc(var(--nav-height) + clamp(2.5rem, 5vw, 4rem));
+  padding-bottom: clamp(3rem, 5vw, 4.25rem);
   border-bottom: 1px solid var(--clr-border);
 }
 
-.service-hero__grid {
+.htw-hero__grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.3fr) minmax(280px, 0.7fr);
-  gap: 2rem;
+  grid-template-columns: minmax(0, 1.2fr) minmax(310px, 0.85fr);
+  gap: clamp(2rem, 4vw, 3.5rem);
   align-items: start;
 }
 
-.service-hero__lede,
-.service-hero__subcopy,
-.body-copy {
+.htw-hero__title {
+  font-family: var(--ff-heading);
+  font-size: clamp(2.2rem, 4vw, 3.35rem);
+  font-weight: 700;
+  line-height: 1.04;
+  letter-spacing: -0.035em;
+  color: var(--clr-text);
+  margin-bottom: 1.15rem;
+  max-width: 18ch;
+  text-wrap: balance;
+}
+
+.htw-hero__lede {
+  font-size: clamp(1rem, 1.3vw, 1.1rem);
   color: var(--clr-text-muted);
-  line-height: 1.75;
+  line-height: 1.65;
+  max-width: 56ch;
+  margin-bottom: 1.65rem;
 }
 
-.service-hero__lede {
-  font-size: 1.05rem;
-  max-width: 60ch;
-  margin-bottom: 1rem;
-}
-
-.service-hero__subcopy {
-  max-width: 58ch;
-  margin-bottom: 1.5rem;
-}
-
-.service-hero__actions,
-.landing-cta-group {
+.htw-hero__actions {
   display: flex;
   flex-wrap: wrap;
   gap: 0.75rem;
+  margin-bottom: 1.1rem;
 }
 
-.service-hero__actions {
-  margin-bottom: 1rem;
-}
-
-.service-hero__microcopy {
-  color: var(--clr-text-faint);
-  font-size: 0.82rem;
-  line-height: 1.65;
-  max-width: 58ch;
-}
-
-.service-summary {
-  display: grid;
-  gap: 1rem;
-}
-
-.service-summary__eyebrow,
-.evidence-links__eyebrow,
-.sample-report__eyebrow,
-.tools-note__label {
-  font-family: var(--ff-label);
-  font-size: 0.7rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+.htw-hero__note {
+  font-size: 0.86rem;
   color: var(--clr-text-faint);
 }
 
-.service-summary__price {
-  font-family: var(--ff-heading);
-  font-size: 1.8rem;
-  font-weight: 700;
-  line-height: 1;
-  color: var(--clr-accent);
-  letter-spacing: -0.03em;
-}
-
-.service-summary__muted {
-  color: var(--clr-text-muted);
-  font-size: 0.84rem;
-  line-height: 1.55;
-}
-
-.service-summary__list,
-.checklist {
-  display: grid;
-  gap: 0.6rem;
-}
-
-.service-summary__list li,
-.checklist li {
-  position: relative;
-  padding-left: 1rem;
-  color: var(--clr-text-muted);
-  line-height: 1.65;
-}
-
-.service-summary__list li::before,
-.checklist li::before {
-  content: '›';
-  position: absolute;
-  left: 0;
-  color: var(--clr-accent);
-  font-weight: 700;
-}
-
-.service-summary__badges,
-.evidence-links__items {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-}
-
-.section-stack {
-  display: grid;
-  gap: 1.5rem;
-}
-
-.service-principle {
-  display: grid;
-  gap: 0.75rem;
-}
-
-.brief-card {
-  display: grid;
-  align-content: start;
-  gap: 1rem;
-}
-
-.brief-card > :where(.card-title, .body-copy, .risk-note, .landing-cta-group) {
-  margin: 0;
-}
-
-.brief-card .landing-cta-group {
-  padding-top: 0.35rem;
-}
-
-.service-principle p {
-  color: var(--clr-text-muted);
-  line-height: 1.75;
-}
-
-.service-principle__headline {
-  font-family: var(--ff-heading);
-  font-size: 1.1rem;
-  font-weight: 600;
-  color: var(--clr-accent);
-  line-height: 1.3;
-}
-
-.tools-note,
-.access-note,
-.outreach-note {
-  border: 1px solid rgba(196, 160, 74, 0.16);
+.htw-spec {
+  background: var(--clr-bg-elevated);
+  border: 1px solid var(--clr-border-strong);
   border-radius: var(--radius-md);
-  background: rgba(196, 160, 74, 0.04);
-  padding: var(--sp-6);
+  padding: 1.35rem 1.45rem;
 }
 
-.tools-note {
-  display: grid;
-  gap: 0.55rem;
-}
-
-.tools-note p,
-.access-note p,
-.outreach-note p {
-  color: var(--clr-text-muted);
-  line-height: 1.75;
-}
-
-.tools-note a {
-  color: var(--clr-accent);
-  text-decoration: underline;
-  text-underline-offset: 2px;
-}
-
-.process-list {
-  display: grid;
-  border-top: 1px solid var(--clr-border);
-}
-
-.process-item {
-  display: grid;
-  grid-template-columns: 4.5rem minmax(0, 1fr);
+.htw-spec__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
   gap: 1rem;
-  padding: 1.25rem 0;
+  padding-bottom: 0.95rem;
   border-bottom: 1px solid var(--clr-border);
 }
 
-.process-item__num {
+.htw-spec__title {
   font-family: var(--ff-heading);
-  font-size: 2rem;
+  font-size: 1.02rem;
   font-weight: 700;
-  letter-spacing: -0.04em;
+  color: var(--clr-text);
+}
+
+.htw-spec__meta {
+  font-family: var(--ff-label);
+  font-size: 0.72rem;
+  color: var(--clr-text-faint);
+  margin-top: 0.2rem;
+}
+
+.htw-spec__price {
+  font-family: var(--ff-label);
+  font-size: 1.35rem;
+  font-weight: 700;
   color: var(--clr-accent);
-  opacity: 0.35;
-  line-height: 1;
-  padding-top: 0.1rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
-.process-item h3 {
+.htw-spec__list {
+  margin: 0;
+  display: grid;
+}
+
+.htw-spec__row {
+  display: grid;
+  grid-template-columns: 7rem minmax(0, 1fr);
+  gap: 0.75rem;
+  padding-block: 0.78rem;
+  border-bottom: 1px solid var(--clr-border);
+  align-items: baseline;
+}
+
+.htw-spec__row:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.htw-spec__row dt {
+  font-family: var(--ff-label);
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--clr-text-faint);
+}
+
+.htw-spec__row dd {
+  font-size: 0.88rem;
+  line-height: 1.5;
+  color: var(--clr-text);
+}
+
+.htw-section-head {
+  margin-bottom: 2.25rem;
+}
+
+.scope-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.85fr);
+  gap: clamp(2rem, 4vw, 3.5rem);
+  border-top: 1px solid var(--clr-border-strong);
+  padding-top: 1.75rem;
+}
+
+.scope-col__title {
   font-family: var(--ff-heading);
-  font-size: 1rem;
-  margin-bottom: 0.3rem;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--clr-text);
+  margin-bottom: 1.1rem;
+  letter-spacing: -0.02em;
 }
 
-.process-item p {
+.scope-list {
+  margin: 0;
+  display: grid;
+}
+
+.scope-list__item {
+  padding-block: 0.9rem;
+  border-top: 1px solid var(--clr-border);
+}
+
+.scope-list__item dt {
+  font-weight: 700;
+  font-size: 0.96rem;
+  color: var(--clr-text);
+  margin-bottom: 0.25rem;
+}
+
+.scope-list__item dd {
+  font-size: 0.9rem;
+  line-height: 1.6;
   color: var(--clr-text-muted);
-  line-height: 1.7;
 }
 
-.review-groups {
+.scope-col--excl {
+  border-left: 1px solid var(--clr-border);
+  padding-left: 2rem;
+}
+
+.excl-list {
+  display: grid;
+  gap: 0.85rem;
+  margin-bottom: 1.5rem;
+}
+
+.excl-list li {
+  font-size: 0.9rem;
+  line-height: 1.6;
+  color: var(--clr-text-muted);
+  padding-left: 1.1rem;
+  position: relative;
+}
+
+.excl-list li::before {
+  content: '×';
+  position: absolute;
+  left: 0;
+  color: var(--clr-text-faint);
+  font-weight: 700;
+}
+
+.scope-agency {
+  padding-top: 1.1rem;
+  border-top: 1px solid var(--clr-border);
+  font-size: 0.9rem;
+  line-height: 1.6;
+  color: var(--clr-text-muted);
+}
+
+.scope-agency strong {
+  color: var(--clr-text);
+}
+
+.tier-strip {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--sp-6);
+  gap: 1.25rem;
 }
 
-.review-group-list {
+.tier-col {
   display: flex;
   flex-direction: column;
   gap: 0.65rem;
+  padding: 1.5rem;
+  background: var(--clr-bg-elevated);
+  border: 1px solid var(--clr-border);
+  border-radius: var(--radius-md);
 }
 
-.review-group-list li {
-  position: relative;
-  padding-left: 1rem;
+.tier-col--lead {
+  border-color: var(--clr-accent);
+  background: rgba(212, 174, 84, 0.055);
+}
+
+.tier-col__name {
+  font-family: var(--ff-heading);
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--clr-text);
+  letter-spacing: -0.02em;
+}
+
+.tier-col__price {
+  font-family: var(--ff-label);
+  font-size: 1.65rem;
+  font-weight: 700;
+  color: var(--clr-text);
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.tier-col__cadence {
+  font-family: var(--ff-label);
+  font-size: 0.74rem;
+  color: var(--clr-text-faint);
+  font-variant-numeric: tabular-nums;
+}
+
+.tier-col__body {
+  font-size: 0.9rem;
+  line-height: 1.6;
   color: var(--clr-text-muted);
-  line-height: 1.65;
-  font-size: 0.88rem;
+  flex: 1;
+  margin-bottom: 0.65rem;
 }
 
-.review-group-list li::before {
-  content: '›';
-  position: absolute;
-  left: 0;
+.tier-col .btn {
+  align-self: flex-start;
+}
+
+.matrix-disclosure {
+  margin-top: 1.75rem;
+  border-top: 1px solid var(--clr-border);
+  border-bottom: 1px solid var(--clr-border);
+}
+
+.matrix-disclosure__summary {
+  padding: 1rem 0;
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 0.92rem;
+  color: var(--clr-accent);
+  list-style: none;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.matrix-disclosure__summary::-webkit-details-marker {
+  display: none;
+}
+
+.matrix-disclosure__summary::after {
+  content: '+';
+  font-family: var(--ff-label);
+  font-size: 1.05rem;
+}
+
+.matrix-disclosure[open] .matrix-disclosure__summary::after {
+  content: '−';
+}
+
+.pricing-compare-wrapper {
+  overflow-x: auto;
+  margin-bottom: 1.25rem;
+  border: 1px solid var(--clr-border);
+  border-radius: var(--radius-sm);
+}
+
+.pricing-compare__table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 720px;
+}
+
+.pricing-compare__feature-col {
+  width: 30%;
+  text-align: left;
+  padding: 0.85rem 1rem;
+  font-family: var(--ff-label);
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--clr-text-faint);
+  border-bottom: 1px solid var(--clr-border);
+}
+
+.pricing-compare__plan {
+  text-align: center;
+  padding: 0.85rem 0.75rem;
+  border-bottom: 1px solid var(--clr-border);
+  border-left: 1px solid var(--clr-border);
+  vertical-align: top;
+}
+
+.pricing-compare__plan--recommended {
+  background: rgba(212, 174, 84, 0.06);
+}
+
+.pricing-compare__plan-price {
+  display: block;
+  font-family: var(--ff-label);
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--clr-accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.pricing-compare__plan-name {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--clr-text);
+  margin-top: 0.25rem;
+}
+
+.pricing-compare__feature {
+  padding: 0.75rem 1rem;
+  border-top: 1px solid var(--clr-border);
+  font-size: 0.86rem;
+  color: var(--clr-text-muted);
+}
+
+.pricing-compare__check {
+  text-align: center;
+  padding: 0.75rem;
+  border-top: 1px solid var(--clr-border);
+  border-left: 1px solid var(--clr-border);
+  font-family: var(--ff-label);
+  font-size: 0.86rem;
+}
+
+.pricing-compare__check--yes {
   color: var(--clr-accent);
   font-weight: 700;
 }
 
-.service-review-grid,
-.plans-grid,
-.faq-list {
+.pricing-compare__check--no {
+  color: var(--clr-text-faint);
+}
+
+.pricing-footnote {
+  margin-top: 1.25rem;
+  font-size: 0.84rem;
+  line-height: 1.6;
+  color: var(--clr-text-faint);
+  max-width: 72ch;
+}
+
+.proof-strip {
   display: grid;
-  gap: var(--sp-6);
-}
-
-.service-review-grid {
   grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-top: 1px solid var(--clr-border-strong);
+  border-bottom: 1px solid var(--clr-border-strong);
+  margin-bottom: 2.25rem;
 }
 
-.service-review-grid--cases {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+.proof-item {
+  padding: 1.4rem 1.5rem 1.4rem 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.proof-item + .proof-item {
+  padding: 1.4rem 0 1.4rem 1.5rem;
+  border-left: 1px solid var(--clr-border);
+}
+
+.proof-item h3 {
+  font-family: var(--ff-heading);
+  font-size: 1.02rem;
+  font-weight: 700;
+  color: var(--clr-text);
+}
+
+.proof-item p {
+  font-size: 0.88rem;
+  line-height: 1.6;
+  color: var(--clr-text-muted);
+  flex: 1;
+}
+
+.proof-item a {
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--clr-accent);
+  text-decoration: underline;
+}
+
+.sample-block {
+  background: var(--clr-bg);
+  border: 1px solid var(--clr-border-strong);
+  border-radius: var(--radius-md);
+  padding: 1.35rem 1.5rem;
+}
+
+.sample-block__head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.5rem 1rem;
+  margin-bottom: 1rem;
+}
+
+.sample-block__head h3 {
+  font-family: var(--ff-heading);
+  font-size: 1.02rem;
+  font-weight: 700;
+  color: var(--clr-text);
+}
+
+.sample-block__head span {
+  font-family: var(--ff-label);
+  font-size: 0.72rem;
+  color: var(--clr-text-faint);
+}
+
+.sample-table-wrap {
+  overflow-x: auto;
+}
+
+.sample-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 620px;
+}
+
+.sample-table th {
+  text-align: left;
+  padding: 0.65rem 0.75rem 0.65rem 0;
+  font-family: var(--ff-label);
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--clr-text-faint);
+  border-bottom: 1px solid var(--clr-border-strong);
+}
+
+.sample-table td {
+  padding: 0.8rem 0.75rem 0.8rem 0;
+  font-size: 0.88rem;
+  line-height: 1.55;
+  color: var(--clr-text-muted);
+  border-bottom: 1px solid var(--clr-border);
+  vertical-align: top;
+}
+
+.sample-table td:first-child {
+  color: var(--clr-text);
+  font-weight: 600;
+}
+
+.sample-table__status {
+  font-family: var(--ff-label);
+  font-size: 0.76rem;
+  color: var(--clr-accent);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.htw-faq-layout {
+  display: grid;
+  grid-template-columns: minmax(220px, 0.68fr) minmax(0, 1.32fr);
+  gap: clamp(1.5rem, 4vw, 3.5rem);
+  align-items: start;
 }
 
 .faq-accordion {
   display: grid;
-  gap: 0;
-  border-top: 1px solid var(--clr-border);
+  border-top: 1px solid var(--clr-border-strong);
 }
 
 .faq-item {
   border-bottom: 1px solid var(--clr-border);
 }
 
-.faq-item[open] {
-  background: rgba(255, 255, 255, 0.01);
-}
-
 .faq-question {
-  padding: 1rem var(--sp-4);
+  padding: 1.1rem 0.5rem 1.1rem 0;
   font-family: var(--ff-heading);
-  font-size: 0.95rem;
-  font-weight: 600;
+  font-size: 1rem;
+  font-weight: 700;
   color: var(--clr-text);
   cursor: pointer;
   list-style: none;
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
-  gap: 1rem;
-  letter-spacing: -0.02em;
-  transition: color 150ms;
+  gap: 1.25rem;
 }
 
 .faq-question:hover {
@@ -906,298 +1019,123 @@ const breadcrumbJsonLd = {
 .faq-question::after {
   content: '+';
   font-family: var(--ff-label);
-  font-size: 1rem;
+  font-size: 1.1rem;
   color: var(--clr-accent);
-  opacity: 0.5;
   flex-shrink: 0;
-  transition: transform 200ms, opacity 150ms;
 }
 
 .faq-item[open] .faq-question::after {
   content: '−';
-  opacity: 0.7;
 }
 
 .faq-answer {
-  padding: 0 var(--sp-4) 1.25rem;
-  font-size: 0.88rem;
-  line-height: 1.7;
-  color: var(--clr-text-muted);
-  max-width: 68ch;
-}
-
-.plans-grid {
-  display: none;
-}
-
-.pricing-compare-wrapper {
-  display: block;
-  overflow-x: auto;
-  border: 1px solid var(--clr-border);
-  border-radius: var(--radius-md);
-}
-
-.pricing-compare__table {
-  width: 100%;
-  border-collapse: collapse;
-  min-width: 720px;
-}
-
-.pricing-compare__feature-col {
-  width: 28%;
-}
-
-.pricing-compare__plan {
-  text-align: center;
-  padding: var(--sp-4) var(--sp-3);
-  border-bottom: 1px solid var(--clr-border);
-  border-left: 1px solid var(--clr-border);
-  vertical-align: top;
-}
-
-.pricing-compare__plan--recommended {
-  background: rgba(196, 160, 74, 0.05);
-  border-top: 2px solid var(--clr-accent);
-}
-
-.pricing-compare__plan-price {
-  display: block;
-  font-family: var(--ff-label);
-  font-size: 0.82rem;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--clr-accent);
-  margin-bottom: 0.3rem;
-}
-
-.pricing-compare__plan-name {
-  display: block;
-  font-family: var(--ff-heading);
-  font-size: 0.82rem;
-  font-weight: 600;
-  color: var(--clr-text);
-  line-height: 1.35;
-}
-
-.pricing-compare__recommended-badge {
-  display: inline-block;
-  margin-top: 0.4rem;
-  padding: 0.15rem 0.45rem;
-  border: 1px solid rgba(196, 160, 74, 0.26);
-  border-radius: var(--radius-sm);
-  background: rgba(196, 160, 74, 0.08);
-  color: var(--clr-accent);
-  font-family: var(--ff-label);
-  font-size: 0.6rem;
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
-}
-
-.pricing-compare__feature {
-  padding: var(--sp-3) var(--sp-4);
-  border-top: 1px solid var(--clr-border);
-  color: var(--clr-text-muted);
-  font-size: 0.84rem;
-  line-height: 1.5;
-}
-
-.pricing-compare__check {
-  text-align: center;
-  padding: var(--sp-3);
-  border-top: 1px solid var(--clr-border);
-  border-left: 1px solid var(--clr-border);
-  font-size: 0.88rem;
-}
-
-.pricing-compare__check--yes {
-  color: var(--clr-accent);
-  font-weight: 600;
-}
-
-.pricing-compare__check--no {
-  color: var(--clr-text-faint);
-}
-
-.pricing-compare__plan--recommended ~ .pricing-compare__check,
-td.pricing-compare__check:nth-child(5) {
-  background: rgba(196, 160, 74, 0.03);
-}
-
-.plan-card {
-  display: grid;
-  gap: 0.85rem;
-  position: relative;
-}
-
-.plan-card--accent {
-  border-color: rgba(196, 160, 74, 0.24);
-  background: linear-gradient(180deg, rgba(196, 160, 74, 0.06), rgba(255, 255, 255, 0.03));
-}
-
-.plan-card__flag {
-  position: absolute;
-  top: var(--sp-6);
-  right: var(--sp-6);
-  padding: 0.25rem 0.55rem;
-  border: 1px solid rgba(196, 160, 74, 0.26);
-  border-radius: var(--radius-sm);
-  background: rgba(196, 160, 74, 0.08);
-  color: var(--clr-accent);
-  font-family: var(--ff-label);
-  font-size: 0.64rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.plan-card__price {
-  font-family: var(--ff-label);
-  font-size: 0.88rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--clr-accent);
-}
-
-.plan-card__approx {
-  margin-top: -0.55rem;
-  color: var(--clr-text-faint);
-  font-size: 0.82rem;
-  line-height: 1.5;
-}
-
-.plan-card__intro,
-.plan-card__note {
-  color: var(--clr-text-muted);
-  line-height: 1.7;
-}
-
-.plan-card__note {
-  font-size: 0.82rem;
-  color: var(--clr-text-faint);
-}
-
-.diff-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--sp-6);
-}
-
-.diff-grid__label {
-  font-family: var(--ff-label);
-  font-size: 0.68rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  margin-bottom: 0.75rem;
-}
-
-.diff-grid__label--alt {
-  color: var(--clr-text-faint);
-}
-
-.diff-grid__label--accent {
-  color: var(--clr-accent);
-}
-
-.evidence-links,
-.own-credential {
-  display: grid;
-  gap: 0.85rem;
-}
-
-.risk-note {
-  border: 1px solid var(--clr-border);
-  border-radius: var(--radius-md);
-  background: rgba(255, 255, 255, 0.03);
-  padding: 1rem;
-}
-
-.risk-note p {
-  margin: 0;
-  color: var(--clr-text-faint);
-  font-size: 0.84rem;
-  line-height: 1.65;
-}
-
-.pricing-footnote {
-  max-width: 68rem;
-  color: var(--clr-text-faint);
-  font-size: 0.82rem;
-  line-height: 1.7;
-}
-
-.intent-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--sp-6);
-}
-
-.intent-link {
-  display: grid;
-  gap: 0.5rem;
-  padding: var(--sp-6);
-  border: 1px solid var(--clr-border);
-  border-radius: var(--radius-md);
-  background: rgba(255, 255, 255, 0.03);
-  transition: background var(--dur-fast), border-color var(--dur-fast);
-}
-
-.intent-link:hover {
-  background: rgba(255, 255, 255, 0.05);
-  border-color: rgba(196, 160, 74, 0.24);
-}
-
-.intent-link span {
-  color: var(--clr-accent);
-  font-family: var(--ff-label);
-  font-size: 0.72rem;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-
-.intent-link strong {
-  color: var(--clr-text);
+  padding: 0 1.25rem 1.2rem 0;
   font-size: 0.92rem;
-  line-height: 1.55;
+  line-height: 1.65;
+  color: var(--clr-text-muted);
+  max-width: 64ch;
 }
 
-@media (max-width: 980px) {
-  .service-hero__grid,
-  .review-groups,
-  .service-review-grid,
-  .service-review-grid--cases,
-  .intent-grid,
-  .diff-grid {
+.htw-contact-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: clamp(2rem, 4vw, 3.5rem);
+  align-items: start;
+}
+
+.htw-contact-lead {
+  font-size: 0.96rem;
+  line-height: 1.65;
+  color: var(--clr-text-muted);
+  max-width: 52ch;
+  margin-bottom: 1.5rem;
+}
+
+.htw-terms {
+  margin: 0 0 1.5rem;
+  border-top: 1px solid var(--clr-border);
+}
+
+.htw-terms div {
+  padding-block: 0.8rem;
+  border-bottom: 1px solid var(--clr-border);
+}
+
+.htw-terms dt {
+  font-family: var(--ff-label);
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--clr-text-faint);
+  margin-bottom: 0.2rem;
+}
+
+.htw-terms dd {
+  font-size: 0.9rem;
+  color: var(--clr-text);
+}
+
+.htw-contact-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.9rem 1.4rem;
+}
+
+.htw-back-link {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--clr-accent);
+  text-decoration: underline;
+}
+
+@media (max-width: 960px) {
+  .htw-hero__grid,
+  .scope-split,
+  .tier-strip,
+  .proof-strip,
+  .htw-faq-layout,
+  .htw-contact-grid {
     grid-template-columns: 1fr;
   }
 
-  .pricing-compare-wrapper {
-    display: none;
+  .scope-col--excl {
+    border-left: 0;
+    border-top: 1px solid var(--clr-border);
+    padding-left: 0;
+    padding-top: 1.5rem;
   }
 
-  .plans-grid {
-    display: flex;
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    gap: var(--sp-4);
-    padding-bottom: var(--sp-3);
-    -webkit-overflow-scrolling: touch;
+  .proof-item {
+    padding: 1.25rem 0;
   }
 
-  .plans-grid .plan-card {
-    flex: 0 0 85vw;
-    scroll-snap-align: start;
+  .proof-item + .proof-item {
+    padding: 1.25rem 0;
+    border-left: 0;
+    border-top: 1px solid var(--clr-border);
   }
 }
 
-@media (max-width: 720px) {
-  .service-hero {
-    padding-top: calc(var(--nav-height) + 4rem);
+@media (max-width: 640px) {
+  .htw-hero {
+    padding-top: calc(var(--nav-height) + 1.6rem);
+    padding-bottom: 2.5rem;
   }
 
-  .process-item {
+  .htw-hero__actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .htw-hero__actions .btn {
+    width: 100%;
+  }
+
+  .htw-spec__row {
     grid-template-columns: 1fr;
-    gap: 0.4rem;
+    gap: 0.2rem;
   }
 }
 </style>

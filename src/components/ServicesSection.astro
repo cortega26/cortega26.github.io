@@ -1,456 +1,461 @@
 ---
-import { engagementCompact, engagementStages, retainerLine } from '../data/pricing';
+import { engagementCompact, engagementStages, pricing, retainerLine } from '../data/pricing';
 import serviceRegistry from '../data/service-registry.json';
 import { routeGroup } from '../data/routes';
 
-interface Props { lang: 'en' | 'es'; }
+interface Props {
+  lang: 'en' | 'es';
+}
 const { lang } = Astro.props;
 
 const serviceHref = (id: string) =>
   serviceRegistry.services.find((s) => s.service_id === id)?.[lang === 'en' ? 'route_en' : 'route_es'] ?? '/';
 
-const SVG_REFRESH  = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 2v6h-6"/><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M3 22v-6h6"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/></svg>';
-const SVG_SEARCH   = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>';
-const SVG_LAYERS   = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/></svg>';
-const SVG_GLOBE    = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>';
-const SVG_SHIELD   = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>';
-const en = {
-  eyebrow: 'Services', title: 'Start with the bottleneck, not the technology.',
-  subtitle: 'Tooltician is primarily for operations, finance, and small technical teams with recurring work that is manual, fragile, or owned by one person. The web services remain available, but they are secondary to that core.',
-  coreTitle: 'Operational systems: primary focus',
-  coreSubtitle: 'Automation, recurring data, internal tools, and financial controls for workflows already affecting day-to-day work.',
-  adjacentTitle: 'Web surfaces: when the bottleneck is public-facing',
-  adjacentSubtitle: 'Focused sites and technical hygiene when the business problem is clarity, reliability, or ownership of a live web surface.',
-  fitLabel: 'Best when:',
-  scopeLabel: 'Scope:',
-  moreLabel: 'Scope & evidence',
-  ctaLabel: 'View service',
-  termsLabel: 'Engagement terms →',
-  termsHref: routeGroup('doc:engagement').paths.en ?? '/',
-  services: [
-    { serviceId: 'automation', icon: SVG_REFRESH, desc: 'Turn recurring reports, ETL steps, and manual data delivery into scheduled, reproducible workflows.', fit: 'Inputs, outputs, owner, cadence, and success criteria can be named.', scope: 'One defined workflow or a coordinated multi-source system; excludes full data-platform programs and ML model development.', examples: [{ name: 'chile-hub', href: 'https://github.com/cortega26/chile-hub' }, { name: 'Jackpot Pipeline', href: 'https://github.com/cortega26/polla' }], href: serviceHref('automation') },
-    { serviceId: 'recurring-data', icon: SVG_SEARCH, desc: 'Collect public or authorized data repeatedly through resilient scraping and acquisition flows that fail loudly instead of drifting silently.', fit: 'A recurring source feeds operations, analysis, or publishing.', scope: 'Public or authorized sources with a repeatable collection need; excludes access-control bypasses and one-off lead harvesting.', examples: [{ name: 'Jackpot Pipeline', href: 'https://github.com/cortega26/polla' }, { name: 'Noticiencias', href: 'https://github.com/cortega26/noticiencias' }], href: serviceHref('recurring-data') },
-    { serviceId: 'internal-tools', icon: SVG_LAYERS, desc: 'Turn scripts and brittle operator steps into a CLI, internal API, or guided interface a team can use and hand off.', fit: 'Several people touch the workflow, or the original author has become a bottleneck.', scope: 'One known internal workflow; excludes full SaaS products, mobile apps, and open-ended staff augmentation.', examples: [{ name: 'Rutificador', href: 'https://github.com/cortega26/rutificador' }, { name: 'DNSpect', href: 'https://github.com/cortega26/DNSpect' }], href: serviceHref('internal-tools') },
-    { serviceId: 'financial', icon: SVG_SHIELD, desc: 'Build reconciliation and control workflows that stop on mismatches, preserve audit trails, and make review easier.', fit: 'A wrong answer costs more than a slower, explicit check.', scope: 'One defined control flow or coordinated multi-source system; excludes certified audits, tax advice, and full ERP replacement.', examples: [{ name: 'Conciliador Bancario', href: 'https://github.com/cortega26/conciliador_bancario' }, { name: 'Portfolio Manager', href: 'https://github.com/cortega26/portfolio-manager-server' }], href: serviceHref('financial') },
-    { serviceId: 'web', icon: SVG_GLOBE, desc: 'Build fast, maintainable public surfaces that explain the work clearly, convert the right lead, and survive handoff.', fit: 'Clarity, performance, and maintainability matter more than decorative marketing.', scope: 'Informational sites, landing pages, bilingual surfaces, and focused front ends; excludes complex SaaS and e-commerce backends.', examples: [{ name: 'Monedario', href: 'https://monedario.cl' }, { name: 'El Rincón de Ébano', href: 'https://elrincondeebano.com' }], href: serviceHref('web') },
-    { serviceId: 'htw', icon: SVG_SHIELD, desc: 'Review and improve security headers, HTTPS, DNS, forms, Search Console, and lightweight monitoring on an existing live site.', fit: 'The site matters commercially, but nobody owns its technical basics.', scope: 'Review, basic hardening, verified fixes, and light monitoring; excludes penetration tests and guarantees of total security.', examples: [{ name: 'DNSpect', href: 'https://github.com/cortega26/DNSpect' }, { name: 'Monedario', href: 'https://monedario.cl' }], href: serviceHref('htw') },
-  ],
-  examplesLabel: 'Evidence:',
-  notFitTitle: 'Not the right fit',
-  notFitItems: [
-    'Open-ended discovery with no concrete workflow already in use.',
-    'One-off analysis with no repeating delivery or operational need.',
-    'Engagements where the workflow owner has not been identified internally.',
-    'Cases where a full-time junior hire is a better economic fit than a scoped contractor.',
-  ],
-  shapesLabel: 'Engagement shapes',
-  shapes: [
-    { serviceId: 'automation', name: 'Scoped automation', range: engagementCompact('en', 'automation'), note: 'international delivery', href: serviceHref('automation') },
-    { serviceId: 'automation', name: 'Stabilization retainer', range: retainerLine('en', 'automation'), note: 'optional, no lock-in', href: serviceHref('automation') + '#plans' },
-    { serviceId: 'htw', name: 'Web hygiene', range: `Diagnostic ${engagementStages('en', 'webHygiene').diagnostic}`, note: 'already priced', href: serviceHref('htw') },
-    { bookCall: true, name: 'Diagnostic call', range: 'free', note: '15 min', href: 'https://calendly.com/ciortega26' },
-  ],
-};
-
-const es = {
-  eyebrow: 'Servicios', title: 'Empieza por el cuello de botella, no por la tecnología.',
-  subtitle: 'Tooltician está enfocado primero en equipos de operaciones, finanzas y negocios con trabajo recurrente que sigue siendo manual, frágil o dependiente de una sola persona. Los servicios web siguen disponibles, pero son secundarios a ese foco.',
-  coreTitle: 'Sistemas operativos: foco principal',
-  coreSubtitle: 'Automatización, recolección recurrente, herramientas internas y controles financieros para flujos que ya afectan el trabajo diario.',
-  adjacentTitle: 'Web: cuando el cuello de botella está en la superficie pública',
-  adjacentSubtitle: 'Sitios acotados e higiene técnica cuando el problema comercial es claridad, confiabilidad o ownership de una web activa.',
-  fitLabel: 'Encaja cuando:',
-  scopeLabel: 'Alcance:',
-  moreLabel: 'Alcance y evidencia',
-  ctaLabel: 'Ver servicio',
-  services: [
-    { serviceId: 'automation', icon: SVG_REFRESH, desc: 'Convierto reportes recurrentes, pasos ETL y entregas manuales de datos en flujos programados y reproducibles.', fit: 'Se pueden nombrar entradas, salidas, responsable, frecuencia y criterios de éxito.', scope: 'Un flujo definido o un sistema coordinado de varias fuentes; no incluye levantar una plataforma de datos completa ni desarrollar modelos de ML.', examples: [{ name: 'chile-hub', href: 'https://github.com/cortega26/chile-hub' }, { name: 'Pipeline de Lotería', href: 'https://github.com/cortega26/polla' }], href: serviceHref('automation') },
-    { serviceId: 'recurring-data', icon: SVG_SEARCH, desc: 'Recolecto datos públicos o autorizados mediante scraping y flujos de adquisición resilientes que fallan de forma visible en vez de degradarse en silencio.', fit: 'Una fuente recurrente alimenta operaciones, análisis o publicación.', scope: 'Fuentes públicas o autorizadas con una necesidad repetible; no incluye evadir controles de acceso ni recolectar leads por única vez.', examples: [{ name: 'Pipeline de Lotería', href: 'https://github.com/cortega26/polla' }, { name: 'Noticiencias', href: 'https://github.com/cortega26/noticiencias' }], href: serviceHref('recurring-data') },
-    { serviceId: 'internal-tools', icon: SVG_LAYERS, desc: 'Convierto scripts y pasos operativos frágiles en una CLI, API interna o interfaz guiada que un equipo puede usar y traspasar.', fit: 'Varias personas tocan el flujo o el autor original se volvió un cuello de botella.', scope: 'Un flujo interno conocido; no incluye productos SaaS completos, apps móviles ni asignación de personal sin responsabilidades definidas.', examples: [{ name: 'Rutificador', href: 'https://github.com/cortega26/rutificador' }, { name: 'DNSpect', href: 'https://github.com/cortega26/DNSpect' }], href: serviceHref('internal-tools') },
-    { serviceId: 'financial', icon: SVG_SHIELD, desc: 'Construyo flujos de conciliación y control que se detienen ante diferencias, preservan trazas de auditoría y facilitan la revisión.', fit: 'Una respuesta equivocada cuesta más que una verificación explícita un poco más lenta.', scope: 'Un control definido o un sistema coordinado de varias fuentes; no incluye auditoría certificada, asesoría tributaria ni reemplazar un ERP completo.', examples: [{ name: 'Conciliador Bancario', href: 'https://github.com/cortega26/conciliador_bancario' }, { name: 'Portfolio Manager', href: 'https://github.com/cortega26/portfolio-manager-server' }], href: serviceHref('financial') },
-    { serviceId: 'web', icon: SVG_GLOBE, desc: 'Construyo superficies públicas rápidas y mantenibles que explican el trabajo con claridad, convierten al lead correcto y sobreviven al traspaso.', fit: 'La claridad, el rendimiento y la mantenibilidad importan más que el marketing decorativo.', scope: 'Sitios informativos, landings, superficies bilingües y frontends enfocados; no incluye backends SaaS o e-commerce complejos.', examples: [{ name: 'Monedario', href: 'https://monedario.cl' }, { name: 'El Rincón de Ébano', href: 'https://elrincondeebano.com' }], href: serviceHref('web') },
-    { serviceId: 'htw', icon: SVG_SHIELD, desc: 'Reviso y mejoro headers de seguridad, HTTPS, DNS, formularios, Search Console y monitoreo liviano en un sitio que ya está publicado.', fit: 'El sitio importa comercialmente, pero nadie es responsable de sus fundamentos técnicos.', scope: 'Revisión, hardening básico, correcciones verificadas y monitoreo liviano; no incluye pentesting ni promesas de seguridad total.', examples: [{ name: 'DNSpect', href: 'https://github.com/cortega26/DNSpect' }, { name: 'Monedario', href: 'https://monedario.cl' }], href: serviceHref('htw') },
-  ],
-  examplesLabel: 'Evidencia:',
-  notFitTitle: 'No es el encaje correcto',
-  notFitItems: [
-    'Discovery abierto sin un flujo concreto ya en uso.',
-    'Análisis aislado sin necesidad de entrega recurrente u operacional.',
-    'Proyectos donde el dueño del flujo no está identificado internamente.',
-    'Casos donde contratar un junior de planta es mejor opción económica que un contratista acotado.',
-  ],
-  shapesLabel: 'Modalidades de trabajo',
-  shapes: [
-    { serviceId: 'automation', name: 'Automatización acotada', range: engagementCompact('es', 'automation'), note: 'tarifa Chile / LATAM', href: serviceHref('automation') },
-    { serviceId: 'automation', name: 'Retainer de estabilización', range: retainerLine('es', 'automation'), note: 'opcional, sin permanencia', href: serviceHref('automation') + '#plans' },
-    { serviceId: 'htw', name: 'Higiene técnica web', range: `Diagnóstico ${engagementStages('es', 'webHygiene').diagnostic}`, note: 'ya con precio', href: serviceHref('htw') },
-    { bookCall: true, name: 'Llamada de diagnóstico', range: 'gratis', note: '15 min', href: 'https://calendly.com/ciortega26' },
-  ],
-  termsLabel: 'Condiciones de trabajo →',
-  termsHref: routeGroup('doc:engagement').paths.es ?? '/',
-};
-
-const c = lang === 'en' ? en : es;
-
-// Card display names come from the canonical registry (single source).
 const displayName = (id: string) => {
   const service = serviceRegistry.services.find((candidate) => candidate.service_id === id);
   return service ? (lang === 'en' ? service.public_name : service.public_name_es) : id;
 };
 
-// Concrete deliverable per service: anchors perceived value to a tangible
-// outcome rather than an abstract capability. Keyed by registry service_id.
-const serviceResults: Record<string, string> = lang === 'en' ? {
-  'automation': 'A tested pipeline with a schedule, logging, alerts, structured outputs, README, and runbook.',
-  'recurring-data': 'A re-runnable collector with proper logs and repair notes.',
-  'internal-tools': 'A deployed CLI, API, or interface with validation, tests, operating docs, and handoff.',
-  'financial': 'A fail-closed control flow with deterministic outputs, validation rules, and audit-grade logs.',
-  'web': 'A deployed, fast, indexable surface with forms, analytics, and maintenance documentation.',
-  'htw': 'A before/after report with verified fixes, clear priorities, and an optional monitoring plan.',
-} : {
-  'automation': 'Un pipeline probado con programación, logs, alertas, salidas estructuradas, README y runbook.',
-  'recurring-data': 'Un colector reejecutable con logs adecuados y notas de reparación.',
-  'internal-tools': 'Una CLI, API o interfaz desplegada con validación, pruebas, documentación operativa y traspaso.',
-  'financial': 'Un flujo fail-closed con salidas deterministas, reglas de validación y logs aptos para auditoría.',
-  'web': 'Una superficie desplegada, rápida e indexable, con formularios, analítica y documentación de mantención.',
-  'htw': 'Un reporte antes/después con correcciones verificadas, prioridades claras y un plan opcional de monitoreo.',
+const SVG_ARROW =
+  '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>';
+
+const serviceResults: Record<string, string> =
+  lang === 'en'
+    ? {
+        automation: 'Scheduled Python pipelines with logging, alerts, and runbook handoff.',
+        'recurring-data': 'Resilient authorized data collectors that fail loudly on upstream drift.',
+        'internal-tools': 'Documented CLIs, internal APIs, or focused operator interfaces.',
+        financial: 'Fail-closed reconciliation and audit controls with deterministic logs.',
+        web: 'Fast static sites and focused front ends engineered to survive handoff.',
+        htw: 'DNS, SPF/DKIM/DMARC, HTTPS, headers, forms, and before/after verification.',
+      }
+    : {
+        automation: 'Pipelines Python programados con logs, alertas y runbook de traspaso.',
+        'recurring-data': 'Colectores autorizados que fallan de forma visible ante cambios de origen.',
+        'internal-tools': 'CLIs, APIs internas o interfaces guiadas listas para operar en equipo.',
+        financial: 'Conciliación y control fail-closed con salidas deterministas y auditoría.',
+        web: 'Sitios estáticos rápidos y frontends acotados construidos para durar.',
+        htw: 'DNS, SPF/DKIM/DMARC, HTTPS, headers, formularios y evidencia antes/después.',
+      };
+
+const serviceBand = (id: string) => {
+  if (id === 'htw') {
+    const stages = engagementStages(lang, 'webHygiene');
+    return lang === 'en'
+      ? `Build ${stages.build} · Diagnostic ${stages.diagnostic}`
+      : `Construcción ${stages.build} · Diagnóstico ${stages.diagnostic}`;
+  }
+  if (id === 'internal-tools') return engagementCompact(lang, 'internalTools');
+  if (id === 'financial') return engagementCompact(lang, 'financial');
+  if (id === 'web') return engagementCompact(lang, 'staticSites');
+  return engagementCompact(lang, 'automation');
 };
-const resultLabel = lang === 'en' ? 'Deliverable:' : 'Entregable:';
-const serviceGroups = [
-  { title: c.coreTitle, subtitle: c.coreSubtitle, services: c.services.slice(0, 4) },
-  { title: c.adjacentTitle, subtitle: c.adjacentSubtitle, services: c.services.slice(4) },
-];
+
+const en = {
+  title: 'Two clear buyer paths. Fixed technical scope.',
+  subtitle:
+    'Start with a bounded fix when the bottleneck is already obvious, or pick a dedicated scoped service for larger operational builds.',
+  paths: [
+    {
+      role: 'For SMBs & operations teams',
+      headline: 'Remove one manual bottleneck or silent web failure.',
+      body: 'Automate recurring Excel/CSV reports, fix broken forms or email authentication (SPF/DKIM/DMARC), clean up DNS/HTTPS/headers, or stabilize a brittle Python script so work stops depending on one person.',
+      cta: `Start a ${pricing.webHygiene.en.essentials} bounded fix`,
+      href: '#contact',
+    },
+    {
+      role: 'For digital & creative agencies',
+      headline: 'Offload the technical tranche without hiring headcount.',
+      body: 'Use a fixed-scope technical pilot (5 business days) for client edge hardening, DNS/email setup, Python/API integrations, or clean static deployments. Direct handoff to your team, white-label friendly, no retainers required.',
+      cta: 'Discuss an agency pilot',
+      href: '#contact',
+    },
+  ],
+  exclusionLabel: 'Explicitly out of scope:',
+  exclusionCopy:
+    'Internal WordPress/WooCommerce plugin maintenance, Shopify or Jumpseller theme editing, penetration testing, guarantees of total security, and open-ended discovery without an internal workflow owner.',
+  catalogTitle: 'All six scoped services',
+  catalogLead: 'Each dedicated page details boundaries, deliverables, pricing stages, and public code.',
+  ctaLabel: 'View service',
+  services: [
+    { serviceId: 'htw', example: { name: 'DNSpect', href: 'https://github.com/cortega26/DNSpect' }, href: serviceHref('htw') },
+    { serviceId: 'automation', example: { name: 'chile-hub', href: 'https://github.com/cortega26/chile-hub' }, href: serviceHref('automation') },
+    { serviceId: 'recurring-data', example: { name: 'Jackpot Pipeline', href: 'https://github.com/cortega26/polla' }, href: serviceHref('recurring-data') },
+    { serviceId: 'internal-tools', example: { name: 'Rutificador', href: 'https://github.com/cortega26/rutificador' }, href: serviceHref('internal-tools') },
+    { serviceId: 'financial', example: { name: 'Conciliador Bancario', href: 'https://github.com/cortega26/conciliador_bancario' }, href: serviceHref('financial') },
+    { serviceId: 'web', example: { name: 'Monedario', href: 'https://monedario.cl' }, href: serviceHref('web') },
+  ],
+  retainerNote: `Optional stabilization retainer after delivery (${retainerLine('en', 'webHygiene')} web · ${retainerLine('en', 'automation')} automation), zero lock-in.`,
+  callChip: { label: 'Book a free 15-min scope check', href: 'https://calendly.com/ciortega26' },
+  termsLabel: 'Engagement terms →',
+  termsHref: routeGroup('doc:engagement').paths.en ?? '/',
+};
+
+const es = {
+  title: 'Dos compradores claros. Alcance técnico sin zonas grises.',
+  subtitle:
+    'Parte con un piloto acotado de 7 UF cuando el problema ya está claro, o revisa cada servicio dedicado para implementaciones operacionales mayores.',
+  paths: [
+    {
+      role: 'Para pymes y equipos operativos',
+      headline: 'Resuelve un cuello de botella manual o una falla técnica visible.',
+      body: 'Automatiza reportes Excel/CSV recurrentes, corrige formularios que fallan en silencio, configura SPF/DKIM/DMARC, limpia DNS/HTTPS/headers o estabiliza un script Python frágil para dejar de depender de una sola persona.',
+      cta: `Solicitar piloto de ${pricing.webHygiene.es.essentials}`,
+      href: '#contact',
+    },
+    {
+      role: 'Para agencias digitales en Chile y LATAM',
+      headline: 'Delega el tramo técnico sin sumar nómina ni distraer a tu equipo.',
+      body: 'Piloto acotado de 7 UF en 5 días hábiles para hardening de borde, DNS/correo, integraciones Python/API o despliegues estáticos limpios. Entrega directa a tu equipo, compatible con marca blanca y sin amarres.',
+      cta: 'Evaluar piloto para agencia',
+      href: '#contact',
+    },
+  ],
+  exclusionLabel: 'Fuera de alcance:',
+  exclusionCopy:
+    'Mantención interna de plugins WordPress/WooCommerce, edición de temas Shopify o Jumpseller, pentesting, promesas de seguridad total y discovery abierto sin responsable interno.',
+  catalogTitle: 'Los seis servicios con alcance y tarifa pública',
+  catalogLead: 'Cada página detalla límites, entregables, diagnóstico/construcción y evidencia verificable.',
+  ctaLabel: 'Ver servicio',
+  services: [
+    { serviceId: 'htw', example: { name: 'DNSpect', href: 'https://github.com/cortega26/DNSpect' }, href: serviceHref('htw') },
+    { serviceId: 'automation', example: { name: 'chile-hub', href: 'https://github.com/cortega26/chile-hub' }, href: serviceHref('automation') },
+    { serviceId: 'recurring-data', example: { name: 'Pipeline de Lotería', href: 'https://github.com/cortega26/polla' }, href: serviceHref('recurring-data') },
+    { serviceId: 'internal-tools', example: { name: 'Rutificador', href: 'https://github.com/cortega26/rutificador' }, href: serviceHref('internal-tools') },
+    { serviceId: 'financial', example: { name: 'Conciliador Bancario', href: 'https://github.com/cortega26/conciliador_bancario' }, href: serviceHref('financial') },
+    { serviceId: 'web', example: { name: 'Monedario', href: 'https://monedario.cl' }, href: serviceHref('web') },
+  ],
+  retainerNote: `Retainer opcional tras la entrega (${retainerLine('es', 'webHygiene')} web · ${retainerLine('es', 'automation')} automatización), sin permanencia.`,
+  callChip: { label: 'Agendar revisión de 15 min gratis', href: 'https://calendly.com/ciortega26' },
+  termsLabel: 'Condiciones de trabajo →',
+  termsHref: routeGroup('doc:engagement').paths.es ?? '/',
+};
+
+const c = lang === 'en' ? en : es;
 ---
-<section class="section" id="services">
+<section class="section section--alt" id="services">
   <div class="container">
-    <div class="section-header section-header--center">
-      <span class="section-eyebrow reveal">{c.eyebrow}</span>
-      <h2 class="section-title reveal">{c.title}</h2>
-      <div class="divider reveal"></div>
-      <p class="section-subtitle reveal">{c.subtitle}</p>
-    </div>
-    {serviceGroups.map((group, groupIndex) => (
-      <div class={`service-group ${groupIndex === 1 ? 'service-group--secondary' : ''}`}>
-        <div class="service-group__header reveal">
-          <h3>{group.title}</h3>
-          <p>{group.subtitle}</p>
-        </div>
-        <div class="services-grid">
-          {group.services.map((svc, i) => (
-            <article data-service-id={svc.serviceId} class={`card-glass svc-card ${svc.href ? 'svc-card--linked' : ''} reveal reveal-delay-${(i % 2) + 1}`}>
-              <div class="component-icon" set:html={svc.icon}></div>
-              <h3 class="card-title">{displayName(svc.serviceId)}</h3>
-              <p class="svc-desc">{svc.desc}</p>
-              <p class="svc-fit"><span>{c.fitLabel}</span> {svc.fit}</p>
-              <p class="svc-scope svc-desktop-detail"><span>{c.scopeLabel}</span> {svc.scope}</p>
-              {serviceResults[svc.serviceId] && (
-                <p class="svc-result"><span>{resultLabel}</span> {serviceResults[svc.serviceId]}</p>
-              )}
-              {svc.href && (
-                <a class="btn btn-ghost btn-sm svc-inline-cta" data-service-engage href={svc.href}>
-                  {c.ctaLabel}<span class="visually-hidden">: {displayName(svc.serviceId)}</span>
-                </a>
-              )}
-              <p class="svc-examples-label svc-desktop-detail">{c.examplesLabel}</p>
-              <div class="svc-examples svc-desktop-detail">
-                {svc.examples.map(ex => (
-                  <a class="badge badge-accent" data-portfolio-click href={ex.href} target="_blank" rel="noopener noreferrer">{ex.name}</a>
-                ))}
-              </div>
-              <details class="svc-mobile-detail">
-                <summary>{c.moreLabel}</summary>
-                <p class="svc-scope"><span>{c.scopeLabel}</span> {svc.scope}</p>
-                <p class="svc-examples-label">{c.examplesLabel}</p>
-                <div class="svc-examples">
-                  {svc.examples.map(ex => (
-                    <a class="badge badge-accent" data-portfolio-click href={ex.href} target="_blank" rel="noopener noreferrer">{ex.name}</a>
-                  ))}
-                </div>
-              </details>
-            </article>
-          ))}
-        </div>
-      </div>
-    ))}
-
-    <div class="not-fit-strip reveal">
-      <p class="not-fit-title">{c.notFitTitle}</p>
-      <ul class="not-fit-list">
-        {c.notFitItems.map(item => (
-          <li>{item}</li>
-        ))}
-      </ul>
+    <div class="svc-head">
+      <h2 class="section-title">{c.title}</h2>
+      <p class="section-subtitle">{c.subtitle}</p>
     </div>
 
-    <div class="shapes-strip reveal">
-      <span class="shapes-label">{c.shapesLabel}</span>
-      <div class="shapes-list">
-        {c.shapes.map(s => (
-          <a class="shape-chip" data-service-id={s.serviceId} data-service-engage={s.serviceId ? '' : undefined} data-book-call={s.bookCall ? '' : undefined} data-track-loc={s.bookCall ? 'services_shapes' : undefined} href={s.href}>
-            <span class="shape-name">{s.name}</span>
-            <span class="shape-range">{s.range}</span>
-            <span class="shape-note">{s.note}</span>
+    <div class="buyer-tracks">
+      {c.paths.map((track) => (
+        <div class="buyer-track">
+          <h3 class="buyer-track__headline">{track.role}</h3>
+          <p class="buyer-track__lead">{track.headline}</p>
+          <p class="buyer-track__body">{track.body}</p>
+          <a class="buyer-track__link" href={track.href} data-contact-intent="send_brief" data-track-loc="services_track">
+            <span>{track.cta}</span>
+            <span class="svc-arrow" set:html={SVG_ARROW} />
           </a>
-        ))}
-      </div>
+        </div>
+      ))}
     </div>
 
-    <div class="terms-link-row reveal">
-      <a class="terms-link" href={c.termsHref}>{c.termsLabel}</a>
+    <p class="exclusion-bar">
+      <strong>{c.exclusionLabel}</strong>{' '}
+      <span>{c.exclusionCopy}</span>
+    </p>
+
+    <div class="catalog-block">
+      <div class="catalog-head">
+        <h3>{c.catalogTitle}</h3>
+        <p>{c.catalogLead}</p>
+      </div>
+
+      <div class="catalog-ledger">
+        {c.services.map((svc) => (
+          <div class="catalog-row" data-service-id={svc.serviceId}>
+            <div class="catalog-row__main">
+              <p class="catalog-row__name">{displayName(svc.serviceId)}</p>
+              <p class="catalog-row__desc">{serviceResults[svc.serviceId]}</p>
+            </div>
+            <p class="catalog-row__price">{serviceBand(svc.serviceId)}</p>
+            <div class="catalog-row__actions">
+              <a
+                class="catalog-row__proof"
+                data-portfolio-click
+                href={svc.example.href}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {svc.example.name} ↗
+              </a>
+              <a class="svc-inline-cta" data-service-engage href={svc.href}>
+                {c.ctaLabel}<span class="visually-hidden">: {displayName(svc.serviceId)}</span>
+                <span class="svc-arrow" set:html={SVG_ARROW} />
+              </a>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <div class="catalog-foot">
+        <p class="catalog-foot__note">{c.retainerNote}</p>
+        <div class="catalog-foot__links">
+          <a
+            class="catalog-foot__link"
+            href={c.callChip.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            data-book-call
+            data-service-engage={undefined}
+            data-track-loc="services_shapes"
+          >
+            {c.callChip.label} ↗
+          </a>
+          <a class="catalog-foot__link" href={c.termsHref}>{c.termsLabel}</a>
+        </div>
+      </div>
     </div>
   </div>
 </section>
 
 <style>
-.service-group + .service-group {
-  margin-top: 2.75rem;
+.svc-head {
+  margin-bottom: 2.5rem;
 }
-.service-group__header {
-  max-width: 66ch;
-  margin-bottom: 1.1rem;
+
+.buyer-tracks {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-top: 1px solid var(--clr-border-strong);
+  border-bottom: 1px solid var(--clr-border-strong);
 }
-.service-group__header h3 {
+
+.buyer-track {
+  padding: 1.75rem 2rem 1.75rem 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.buyer-track + .buyer-track {
+  padding: 1.75rem 0 1.75rem 2.25rem;
+  border-left: 1px solid var(--clr-border);
+}
+
+.buyer-track__headline {
   font-family: var(--ff-heading);
-  font-size: clamp(1.15rem, 2vw, 1.45rem);
-  letter-spacing: -0.02em;
-  margin-bottom: 0.35rem;
+  font-size: clamp(1.2rem, 2vw, 1.45rem);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+  color: var(--clr-text);
 }
-.service-group__header p {
-  font-size: 0.88rem;
+
+.buyer-track__lead {
+  font-size: 0.98rem;
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--clr-accent);
+}
+
+.buyer-track__body {
+  font-size: 0.94rem;
   line-height: 1.65;
   color: var(--clr-text-muted);
+  flex: 1;
 }
-.service-group--secondary {
-  padding-top: 1.75rem;
-  border-top: 1px solid var(--clr-border);
+
+.buyer-track__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-top: 0.25rem;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--clr-accent);
+  align-self: flex-start;
+  transition: color var(--dur-fast);
 }
-.services-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--sp-6);
+
+.buyer-track__link:hover {
+  color: var(--clr-accent-hover);
 }
-.svc-desc { font-size: 0.87rem; color: var(--clr-text-muted); line-height: 1.55; margin-bottom: 1rem; flex: 1; }
-.svc-fit {
-  font-size: 0.78rem;
-  line-height: 1.6;
-  color: var(--clr-text-faint);
-  margin-bottom: 0.85rem;
+
+.svc-arrow {
+  display: inline-flex;
+  align-items: center;
 }
-.svc-fit span {
-  color: var(--clr-text);
-  font-weight: 600;
-}
-.svc-scope {
-  font-size: 0.77rem;
-  line-height: 1.6;
-  color: var(--clr-text-faint);
-  margin-bottom: 0.85rem;
-  padding: 0.6rem 0.75rem;
+
+.exclusion-bar {
+  margin-top: 1.5rem;
+  padding: 0.95rem 1.15rem;
   border: 1px solid var(--clr-border);
   border-radius: var(--radius-sm);
-  background: rgba(255, 255, 255, 0.015);
-}
-.svc-scope span {
-  color: var(--clr-text-muted);
-  font-weight: 600;
-}
-.svc-result {
-  font-size: 0.78rem;
+  background: var(--clr-bg);
+  font-size: 0.88rem;
   line-height: 1.6;
   color: var(--clr-text-muted);
-  margin-bottom: 0.85rem;
-  padding: 0.6rem 0.75rem;
-  border-left: 2px solid var(--clr-accent);
-  background: rgba(196, 160, 74, 0.05);
-  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
 }
-.svc-result span {
-  color: var(--clr-accent);
-  font-family: var(--ff-label);
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  font-size: 0.68rem;
-  margin-right: 0.25rem;
+
+.exclusion-bar strong {
+  color: var(--clr-text);
+  font-weight: 700;
 }
-.svc-examples-label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--clr-text-faint); margin-bottom: 0.5rem; }
-.svc-examples { display: flex; flex-wrap: wrap; gap: 0.4rem; }
-.svc-card { display: flex; flex-direction: column; }
-.svc-card--linked {
-  border-color: rgba(196, 160, 74, 0.18);
-  background: linear-gradient(180deg, rgba(196, 160, 74, 0.05), rgba(255, 255, 255, 0.03));
+
+.catalog-block {
+  margin-top: 3rem;
 }
-.svc-inline-cta {
-  align-self: flex-start;
+
+.catalog-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.5rem 2rem;
   margin-bottom: 1rem;
 }
-.svc-mobile-detail { display: none; }
 
-.not-fit-strip {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.75rem 1.5rem;
-  margin-top: 2rem;
-  padding: 1rem 1.25rem;
-  border: 1px solid var(--clr-border);
-  border-radius: var(--radius-md);
-  background: rgba(255, 255, 255, 0.015);
-}
-
-.not-fit-title {
-  font-family: var(--ff-label);
-  font-size: 0.68rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--clr-text-faint);
-  white-space: nowrap;
-}
-
-.not-fit-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.45rem 1.5rem;
-  flex: 1;
-  list-style: none;
-  padding: 0;
-  margin: 0;
-}
-
-.not-fit-list li {
-  position: relative;
-  padding-left: 0.85rem;
-  font-size: 0.83rem;
-  color: var(--clr-text-faint);
-  line-height: 1.55;
-}
-
-.not-fit-list li::before {
-  content: '×';
-  position: absolute;
-  left: 0;
-  color: var(--clr-text-faint);
-  opacity: 0.5;
+.catalog-head h3 {
+  font-family: var(--ff-heading);
+  font-size: 1.2rem;
   font-weight: 700;
-  font-size: 0.72rem;
-}
-
-.shapes-strip {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.75rem 1.5rem;
-  margin-top: 2rem;
-  padding: 1rem 1.25rem;
-  border: 1px solid var(--clr-border);
-  border-radius: var(--radius-md);
-  background: rgba(255, 255, 255, 0.02);
-}
-
-.shapes-label {
-  font-family: var(--ff-label);
-  font-size: 0.68rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--clr-text-faint);
-  white-space: nowrap;
-}
-
-.shapes-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  flex: 1;
-}
-
-.shape-chip {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 0.4rem;
-  padding: 0.35rem 0.75rem;
-  border: 1px solid var(--clr-border);
-  border-radius: var(--radius-sm);
-  background: var(--clr-surface);
-  transition: border-color 150ms, background 150ms;
-  text-decoration: none;
-}
-
-.shape-chip:hover {
-  border-color: rgba(196, 160, 74, 0.3);
-  background: rgba(196, 160, 74, 0.05);
-}
-
-.shape-name {
-  font-size: 0.84rem;
-  font-weight: 600;
+  letter-spacing: -0.02em;
   color: var(--clr-text);
 }
 
-.shape-range {
-  font-family: var(--ff-label);
-  font-size: 0.72rem;
-  font-weight: 600;
-  color: var(--clr-accent);
-  letter-spacing: 0.02em;
-}
-
-.shape-note {
-  font-size: 0.72rem;
+.catalog-head p {
+  font-size: 0.88rem;
   color: var(--clr-text-faint);
 }
 
-.terms-link-row {
-  margin-top: 1.25rem;
+.catalog-ledger {
+  border-top: 1px solid var(--clr-border-strong);
+}
+
+.catalog-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(245px, 0.95fr) auto;
+  gap: 0.75rem 1.5rem;
+  align-items: center;
+  padding-block: 1rem;
+  border-bottom: 1px solid var(--clr-border);
+}
+
+.catalog-row__main {
+  display: grid;
+  gap: 0.2rem;
+}
+
+.catalog-row__name {
+  font-family: var(--ff-heading);
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--clr-text);
+  letter-spacing: -0.015em;
+}
+
+.catalog-row__desc {
+  font-size: 0.88rem;
+  line-height: 1.5;
+  color: var(--clr-text-muted);
+}
+
+.catalog-row__price {
+  font-family: var(--ff-label);
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--clr-accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.catalog-row__actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 1.1rem;
+  white-space: nowrap;
+}
+
+.catalog-row__proof {
+  font-family: var(--ff-label);
+  font-size: 0.74rem;
+  color: var(--clr-text-faint);
+  transition: color var(--dur-fast);
+}
+
+.catalog-row__proof:hover {
+  color: var(--clr-text);
+}
+
+.svc-inline-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--clr-text);
+  padding: 0.4rem 0.75rem;
+  border: 1px solid var(--clr-border-strong);
+  border-radius: var(--radius-sm);
+  transition: border-color var(--dur-fast), color var(--dur-fast), background var(--dur-fast);
+}
+
+.svc-inline-cta:hover {
+  border-color: var(--clr-accent);
+  color: var(--clr-accent);
+  background: var(--clr-accent-tint);
+}
+
+.catalog-foot {
   display: flex;
-  justify-content: flex-end;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem 1.5rem;
+  padding-top: 1.25rem;
 }
 
-.terms-link {
-  font-family: var(--ff-label);
-  font-size: 0.72rem;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+.catalog-foot__note {
+  font-size: 0.86rem;
   color: var(--clr-text-faint);
-  text-decoration: none;
-  transition: color 150ms;
+  font-variant-numeric: tabular-nums;
 }
 
-.terms-link:hover {
+.catalog-foot__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+}
+
+.catalog-foot__link {
+  font-size: 0.86rem;
+  font-weight: 600;
   color: var(--clr-accent);
+  text-decoration: underline;
 }
 
-@media (max-width: 980px) {
-  .services-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
+.catalog-foot__link:hover {
+  color: var(--clr-accent-hover);
 }
 
-@media (max-width: 720px) {
-  .services-grid {
+@media (max-width: 960px) {
+  .buyer-tracks {
     grid-template-columns: 1fr;
   }
-  .svc-card { padding: 1.15rem; }
-  .svc-desc { font-size: 0.9rem; margin-bottom: 0.75rem; }
-  .svc-fit, .svc-result { font-size: 0.84rem; }
-  .svc-desktop-detail { display: none; }
-  .svc-mobile-detail {
-    display: block;
-    margin-top: 0.1rem;
-    padding-top: 0.75rem;
+
+  .buyer-track {
+    padding: 1.5rem 0;
+  }
+
+  .buyer-track + .buyer-track {
+    padding: 1.5rem 0;
+    border-left: 0;
     border-top: 1px solid var(--clr-border);
   }
-  .svc-mobile-detail summary {
-    color: var(--clr-accent);
-    cursor: pointer;
-    font-family: var(--ff-label);
-    font-size: 0.74rem;
-    font-weight: 600;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
+
+  .catalog-row {
+    grid-template-columns: 1fr;
+    gap: 0.5rem;
+    padding-block: 1.15rem;
   }
-  .svc-mobile-detail .svc-scope { margin: 0.75rem 0; font-size: 0.82rem; }
+
+  .catalog-row__actions {
+    justify-content: space-between;
+    margin-top: 0.25rem;
+  }
 }
 </style>

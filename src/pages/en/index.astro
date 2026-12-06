@@ -4,21 +4,18 @@ import Navbar from '../../components/Navbar.astro';
 import Footer from '../../components/Footer.astro';
 import HeroSection from '../../components/HeroSection.astro';
 import ServicesSection from '../../components/ServicesSection.astro';
-import PortfolioSection from '../../components/PortfolioSection.astro';
-import AboutSection from '../../components/AboutSection.astro';
-import ContactSection from '../../components/ContactSection.astro';
-import FaqSection from '../../components/FaqSection.astro';
 import ResultsBand from '../../components/ResultsBand.astro';
+import AboutSection from '../../components/AboutSection.astro';
+import FaqSection from '../../components/FaqSection.astro';
+import ContactSection from '../../components/ContactSection.astro';
 import { buildBreadcrumb, buildPortfolioItemList, buildProfessionalService } from '../../data/jsonld';
 import '../../styles/global.css';
 
 const navItems = [
-  { href: '#overview',     label: 'Overview' },
-  { href: '#proof',        label: 'Proof' },
-  { href: '#services',     label: 'Services' },
-  { href: '#portfolio',    label: 'Work' },
-  { href: '#about',        label: 'About' },
-  { href: '#contact',      label: 'Brief' },
+  { href: '#services', label: 'Scope' },
+  { href: '#proof',    label: 'Proof' },
+  { href: '#about',    label: 'Process' },
+  { href: '#faq',      label: 'FAQ' },
 ];
 
 const jsonLd = buildProfessionalService('en');
@@ -29,8 +26,8 @@ const breadcrumbJsonLd = buildBreadcrumb([
 ]);
 ---
 <BaseLayout
-  title="Python Automation & Internal Tools | Tooltician"
-  description="Scoped Python automation, data pipelines, internal tools, financial controls, focused front ends, and web technical hygiene with documented handoff."
+  title="Scoped Python Automation & Technical Fixes | Tooltician"
+  description="Scoped Python automation, APIs, DNS/HTTPS hygiene, and custom static web fixes delivered in 5 business days with documented handoff."
   lang="en"
   canonical="https://tooltician.com/en/"
   hasForm
@@ -41,13 +38,12 @@ const breadcrumbJsonLd = buildBreadcrumb([
     <script type="application/ld+json" is:inline set:html={JSON.stringify(breadcrumbJsonLd)} />
   </Fragment>
 
-  <Navbar lang="en" items={navItems} />
+  <Navbar lang="en" items={navItems} ctaLabel="Send brief" />
 
   <main id="main">
     <HeroSection lang="en" />
-    <ResultsBand lang="en" />
     <ServicesSection lang="en" />
-    <PortfolioSection lang="en" />
+    <ResultsBand lang="en" />
     <AboutSection lang="en" />
     <FaqSection lang="en" />
     <ContactSection lang="en" />

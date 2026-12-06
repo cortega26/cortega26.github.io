@@ -42,8 +42,8 @@ const SVG_ALERT_TRIANGLE = '<svg width="18" height="18" viewBox="0 0 24 24" fill
 const en = {
   heading: heading === undefined ? 'Project brief' : heading,
   intro: {
-    general: 'You do not need to know the solution, stack, or budget yet. In one or two sentences, tell me what you do manually today, what keeps breaking, or what you wish would disappear from the workflow.',
-    htw: 'Tell me about the live site you want reviewed. No email client needed: fill this in and I reply by email within 24–48 business hours.',
+    general: 'Describe the bottleneck, URL, or recurring task in two sentences. I reply within 48 business hours with a direct yes/no on fit and a fixed-scope quote.',
+    htw: 'Share your live URL and what needs fixing. I reply within 24–48 business hours with written scope, exclusions, and start availability.',
     automation: 'A short, structured note is enough. The clearer the scope, the faster and more precise the reply: a direct yes/no on fit within two business days.',
     'recurring-data': 'A short, structured note is enough. The clearer the scope, the faster and more precise the reply: a direct yes/no on fit within two business days.',
     'internal-tools': 'A short, structured note is enough. The clearer the scope, the faster and more precise the reply: a direct yes/no on fit within two business days.',
@@ -59,7 +59,7 @@ const en = {
   goalLabel: 'What do you need?',
   goalOptions: {
     general: ['Python automation & data pipelines', 'Recurring data collection', 'Internal tools & APIs', 'Financial & audit systems', 'Static sites & focused front ends', 'Web technical hygiene', 'Other'],
-    htw: ['Diagnose a live site', 'Monthly technical support', 'Agency / external support', 'Implement fixes', 'Other'],
+    htw: ['Fixed-scope implementation (from $499)', 'Agency / external technical pilot', 'Initial diagnostic ($69)', 'Monthly technical support', 'Other'],
     automation: ['Python automation & data pipelines', 'Recurring data collection', 'Internal tools & APIs', 'Financial & audit systems', 'Static sites & focused front ends', 'Web technical hygiene', 'Other'],
     'recurring-data': ['Python automation & data pipelines', 'Recurring data collection', 'Internal tools & APIs', 'Financial & audit systems', 'Static sites & focused front ends', 'Web technical hygiene', 'Other'],
     'internal-tools': ['Python automation & data pipelines', 'Recurring data collection', 'Internal tools & APIs', 'Financial & audit systems', 'Static sites & focused front ends', 'Web technical hygiene', 'Other'],
@@ -69,7 +69,7 @@ const en = {
   budgetLabel: 'Budget band (optional)',
   budgetOptions: {
     general: ['Still defining', 'Under $1,000', '$1,000–$3,000', '$3,000–$8,000', '$8,000+'],
-    htw: ['Still defining', `Diagnostic (${pricing.webHygiene.en.diagnostic})`, `Implementation (from ${pricing.webHygiene.en.essentials})`, `Monthly support (from ${pricing.webHygiene.en.retainer})`],
+    htw: ['Still defining', `Implementation (from ${pricing.webHygiene.en.essentials})`, `Full review (${pricing.webHygiene.en.integral})`, `Diagnostic (${pricing.webHygiene.en.diagnostic})`, `Monthly support (from ${pricing.webHygiene.en.retainer})`],
     automation: ['Still defining', 'Under $1,000', '$1,000–$3,000', '$3,000–$8,000', '$8,000+'],
     'recurring-data': ['Still defining', 'Under $1,000', '$1,000–$3,000', '$3,000–$8,000', '$8,000+'],
     'internal-tools': ['Still defining', 'Under $1,000', '$1,000–$3,000', '$3,000–$8,000', '$8,000+'],
@@ -117,8 +117,8 @@ const en = {
 const es = {
   heading: heading === undefined ? 'Brief del proyecto' : heading,
   intro: {
-    general: 'No necesitas saber todavía la solución, el stack ni el presupuesto. En una o dos frases, cuéntame qué haces manualmente hoy, qué se rompe seguido o qué parte del flujo te gustaría que desapareciera.',
-    htw: 'Cuéntame del sitio publicado que quieres revisar. Sin abrir tu cliente de correo: completa esto y respondo por email en 24–48 horas hábiles.',
+    general: 'Cuéntame en dos frases el cuello de botella, la URL o el proceso que falla. Respondo en menos de 48 horas hábiles con sí/no directo de encaje y alcance escrito.',
+    htw: 'Comparte la URL del sitio y lo que necesitas corregir o delegar. Respondo por correo en 24–48 horas hábiles con alcance cerrado y disponibilidad.',
     automation: 'Una nota corta y estructurada basta. Mientras más claro el alcance, más rápida y precisa la respuesta: un sí/no directo de encaje en dos días hábiles.',
     'recurring-data': 'Una nota corta y estructurada basta. Mientras más claro el alcance, más rápida y precisa la respuesta: un sí/no directo de encaje en dos días hábiles.',
     'internal-tools': 'Una nota corta y estructurada basta. Mientras más claro el alcance, más rápida y precisa la respuesta: un sí/no directo de encaje en dos días hábiles.',
@@ -134,7 +134,7 @@ const es = {
   goalLabel: '¿Qué necesitas?',
   goalOptions: {
     general: ['Automatización Python y pipelines de datos', 'Recolección recurrente de datos', 'Herramientas internas y APIs', 'Sistemas financieros y de auditoría', 'Sitios estáticos y frontends acotados', 'Higiene técnica web', 'Otro'],
-    htw: ['Diagnosticar un sitio publicado', 'Soporte técnico mensual', 'Soy agencia / soporte externo', 'Implementar correcciones', 'Otro'],
+    htw: ['Corrección acotada (desde 7 UF)', 'Soy agencia / piloto técnico externo', 'Diagnóstico previo (1 UF)', 'Soporte técnico mensual', 'Otro'],
     automation: ['Automatización Python y pipelines de datos', 'Recolección recurrente de datos', 'Herramientas internas y APIs', 'Sistemas financieros y de auditoría', 'Sitios estáticos y frontends acotados', 'Higiene técnica web', 'Otro'],
     'recurring-data': ['Automatización Python y pipelines de datos', 'Recolección recurrente de datos', 'Herramientas internas y APIs', 'Sistemas financieros y de auditoría', 'Sitios estáticos y frontends acotados', 'Higiene técnica web', 'Otro'],
     'internal-tools': ['Automatización Python y pipelines de datos', 'Recolección recurrente de datos', 'Herramientas internas y APIs', 'Sistemas financieros y de auditoría', 'Sitios estáticos y frontends acotados', 'Higiene técnica web', 'Otro'],
@@ -144,7 +144,7 @@ const es = {
   budgetLabel: 'Banda de presupuesto (opcional)',
   budgetOptions: {
     general: ['Por definir', 'Menos de 15 UF', '15–40 UF', '40–80 UF', '80+ UF'],
-    htw: ['Por definir', `Diagnóstico (${pricing.webHygiene.es.diagnostic})`, `Implementación (desde ${pricing.webHygiene.es.essentials})`, `Soporte mensual (desde ${pricing.webHygiene.es.retainer})`],
+    htw: ['Por definir', `Implementación (desde ${pricing.webHygiene.es.essentials})`, `Revisión Integral (${pricing.webHygiene.es.integral})`, `Diagnóstico (${pricing.webHygiene.es.diagnostic})`, `Soporte mensual (desde ${pricing.webHygiene.es.retainer})`],
     automation: ['Por definir', 'Menos de 15 UF', '15–40 UF', '40–80 UF', '80+ UF'],
     'recurring-data': ['Por definir', 'Menos de 15 UF', '15–40 UF', '40–80 UF', '80+ UF'],
     'internal-tools': ['Por definir', 'Menos de 15 UF', '15–40 UF', '40–80 UF', '80+ UF'],
@@ -326,21 +326,21 @@ const submitLabel = isGeneral ? c.generalSubmit : c.submit;
   .intake-form {
     display: flex;
     flex-direction: column;
-    gap: 0.85rem;
-    padding: 1.25rem;
-    border: 1px solid var(--clr-border);
+    gap: 1rem;
+    padding: 1.5rem;
+    border: 1px solid var(--clr-border-strong);
     border-radius: var(--radius-md);
-    background: var(--clr-surface);
+    background: var(--clr-bg-card);
   }
 
   .intake-form__heading {
-    padding-bottom: 0.75rem;
+    padding-bottom: 0.85rem;
     border-bottom: 1px solid var(--clr-border);
   }
 
   .intake-form__heading h3 {
     font-family: var(--ff-heading);
-    font-size: 1.05rem;
+    font-size: 1.15rem;
     font-weight: 700;
     letter-spacing: -0.02em;
     margin-bottom: 0.35rem;
@@ -348,7 +348,7 @@ const submitLabel = isGeneral ? c.generalSubmit : c.submit;
   }
 
   .intake-form__heading p {
-    font-size: 0.88rem;
+    font-size: 0.9rem;
     color: var(--clr-text-muted);
     line-height: 1.6;
   }
@@ -356,7 +356,7 @@ const submitLabel = isGeneral ? c.generalSubmit : c.submit;
   .intake-form__row {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 0.85rem;
+    gap: 0.9rem;
   }
 
   .form-group {
@@ -366,23 +366,23 @@ const submitLabel = isGeneral ? c.generalSubmit : c.submit;
   }
 
   .form-group label {
-    font-family: var(--ff-label);
-    font-size: 0.72rem;
+    font-family: var(--ff-body);
+    font-size: 0.82rem;
     font-weight: 600;
-    color: var(--clr-text-faint);
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    color: var(--clr-text);
+    letter-spacing: 0;
   }
 
   .form-group input,
   .form-group select,
   .form-group textarea {
-    background: rgba(255, 255, 255, 0.04);
-    border: 1px solid var(--clr-border);
+    background: var(--clr-bg);
+    border: 1px solid var(--clr-border-strong);
     border-radius: var(--radius-sm);
-    padding: 0.7rem 0.85rem;
+    min-height: 46px;
+    padding: 0.72rem 0.9rem;
     font-family: var(--ff-body);
-    font-size: 0.9rem;
+    font-size: 0.94rem;
     color: var(--clr-text);
     transition: border-color 150ms, box-shadow 150ms;
     resize: vertical;
@@ -392,10 +392,10 @@ const submitLabel = isGeneral ? c.generalSubmit : c.submit;
   .form-group select {
     appearance: none;
     cursor: pointer;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238a8a8a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23b8c4d6' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
     background-repeat: no-repeat;
-    background-position: right 0.8rem center;
-    padding-right: 2rem;
+    background-position: right 0.85rem center;
+    padding-right: 2.2rem;
   }
 
   .form-group input:focus,
@@ -403,7 +403,7 @@ const submitLabel = isGeneral ? c.generalSubmit : c.submit;
   .form-group textarea:focus {
     outline: none;
     border-color: var(--clr-accent);
-    box-shadow: 0 0 0 3px rgba(196, 160, 74, 0.1);
+    box-shadow: 0 0 0 3px rgba(212, 174, 84, 0.16);
   }
 
   /* Native option list needs a solid background + readable text: the
@@ -447,12 +447,11 @@ const submitLabel = isGeneral ? c.generalSubmit : c.submit;
     font-size: 0.88rem;
     font-weight: 600;
     line-height: 1.5;
-    padding: 0.7rem 0.9rem;
+    padding: 0.75rem 0.95rem;
     border-radius: var(--radius-sm);
-    color: #f87171;
+    color: #fca5a5;
     background: rgba(248, 113, 113, 0.12);
-    border: 1px solid rgba(248, 113, 113, 0.2);
-    border-left: 3px solid #f87171;
+    border: 1px solid rgba(248, 113, 113, 0.35);
   }
 
   .intake-form__summary[hidden] {
@@ -530,15 +529,13 @@ const submitLabel = isGeneral ? c.generalSubmit : c.submit;
   .intake-form__success {
     color: var(--clr-success);
     background: rgba(74, 222, 128, 0.12);
-    border: 1px solid rgba(74, 222, 128, 0.2);
-    border-left: 3px solid var(--clr-success);
+    border: 1px solid rgba(74, 222, 128, 0.35);
   }
 
   .intake-form__error {
-    color: #f87171;
+    color: #fca5a5;
     background: rgba(248, 113, 113, 0.12);
-    border: 1px solid rgba(248, 113, 113, 0.2);
-    border-left: 3px solid #f87171;
+    border: 1px solid rgba(248, 113, 113, 0.35);
   }
 
   .intake-form__success.show,

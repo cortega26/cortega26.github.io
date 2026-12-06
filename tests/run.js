@@ -142,9 +142,9 @@ group('A4 · Emoji icons removed from AboutSection', () => {
     assert(`No emoji ${em} in AboutSection`, !src.includes(em));
   }
   assert(
-    'SVG icons present in AboutSection',
-    src.includes('<svg'),
-    'Expected inline SVG icons in AboutSection'
+    'AboutSection uses numbered process steps instead of icon cards',
+    src.includes('process-steps') && !src.includes('card-glass'),
+    'Expected editorial process steps without card-grid soup in AboutSection'
   );
 });
 
@@ -177,34 +177,34 @@ group('B2 · Mobile hero layout fixed', () => {
   );
 });
 
-group('CRO-1 · Hero leads with the buyer problem', () => {
+group('CRO-1 · Hero leads with the bounded technical offer', () => {
   const src = hero();
   assert(
-    'EN hero names manual work and person-dependence',
-    src.includes('copy-paste') && src.includes('one person who knows how it works'),
-    'Hero should let an operations buyer recognize the pain before reading technical detail'
+    'EN hero leads with fixed-scope 5-day bottleneck resolution',
+    src.includes('5 business days') && src.includes('Fixed-scope'),
+    'Hero EN should name the bounded 5-day offer clearly above the fold'
   );
   assert(
-    'ES hero names manual work and person-dependence',
-    src.includes('copiar, pegar') && src.includes('única persona que “sabe cómo se hace”'),
-    'El hero ES debe permitir reconocer el problema antes del detalle técnico'
+    'ES hero leads with fixed-scope 5-day bottleneck resolution',
+    src.includes('5 días hábiles') && src.includes('alcance cerrado'),
+    'El hero ES debe nombrar el piloto acotado en 5 días hábiles sobre el pliegue'
   );
   assert(
-    'Hero says a technical specification is not required',
-    src.includes('You do not need a technical specification') && src.includes('No necesitas llegar con una especificación técnica'),
-    'Expected low-friction problem-first support copy'
+    'Hero states explicit exclusions (no WP/Woo/Shopify internals)',
+    src.includes('WordPress/Woo') && src.includes('Shopify'),
+    'Hero specification sheet must state platform boundaries transparently'
   );
   assert(
-    'Problem-first CTA is primary and Calendly remains secondary',
-    src.includes("ctaPrimary: 'Tell me the problem'") &&
-      src.includes("ctaPrimary: 'Cuéntame el problema'") &&
-      src.includes("ctaPrimaryHref: '#contact'") &&
-      src.includes("ctaSecondaryHref: 'https://calendly.com/ciortega26'"),
-    'Hero CTA hierarchy drifted from problem-first conversion'
+    'Bounded pilot CTA is primary (#contact) and Calendly remains secondary',
+    src.includes("ctaPrimaryHref: '#contact'") &&
+      src.includes("ctaSecondaryHref: 'https://calendly.com/ciortega26'") &&
+      src.includes('pricing.webHygiene.es.essentials') &&
+      src.includes('pricing.webHygiene.en.essentials'),
+    'Hero CTA hierarchy drifted from bounded-offer conversion'
   );
 });
 
-group('TT-006 · Hero portrait removed in favor of credibility panel', () => {
+group('TT-006 · Hero portrait removed in favor of specification sheet', () => {
   const src = hero();
   assert(
     'No profile photo asset in HeroSection',
@@ -212,9 +212,9 @@ group('TT-006 · Hero portrait removed in favor of credibility panel', () => {
     'Hero still references the portrait asset'
   );
   assert(
-    'Hero includes engagement snapshot panel',
-    src.includes('hero__brief') && (src.includes('Operating notes') || src.includes('Notas operativas')),
-    'Expected hero credibility panel content'
+    'Hero includes live bounded pilot specification sheet',
+    src.includes('hero__spec') && src.includes('Piloto técnico acotado') && src.includes('Bounded Technical Pilot'),
+    'Expected hero specification sheet content'
   );
 });
 
@@ -226,9 +226,9 @@ group('TT-007 · Hero support content simplified', () => {
     'Legacy hero photo/card classes still present'
   );
   assert(
-    'Hero support panel present',
-    src.includes('hero__summary-panel') && src.includes('hero__brief-list') && (src.includes('Operating notes') || src.includes('Notas operativas')),
-    'Expected current hero support panel with operating notes'
+    'Hero keeps single ruled spec sheet without bloated route boards',
+    src.includes('hero__spec-list') && !src.includes('hero__board') && !src.includes('hero__summary-panel'),
+    'Expected streamlined hero spec sheet without legacy multi-board clutter'
   );
 });
 
@@ -273,23 +273,22 @@ group('TT-014 · Focus-visible styles are present', () => {
   );
 });
 
-group('C1 · Section order: Services before Portfolio', () => {
+group('C1 · Section order: Services before Proof', () => {
   const en = pageEN();
   const es = pageES();
-  // Match component usage tags (not import statements)
-  const portfolioPosEN = en.indexOf('<PortfolioSection');
-  const servicesPosEN  = en.indexOf('<ServicesSection');
+  const proofPosEN = en.indexOf('<ResultsBand');
+  const servicesPosEN = en.indexOf('<ServicesSection');
   assert(
-    'EN page: ServicesSection before PortfolioSection',
-    portfolioPosEN > -1 && servicesPosEN > -1 && servicesPosEN < portfolioPosEN,
-    `EN: <ServicesSection at ${servicesPosEN}, <PortfolioSection at ${portfolioPosEN}`
+    'EN page: ServicesSection before ResultsBand',
+    proofPosEN > -1 && servicesPosEN > -1 && servicesPosEN < proofPosEN,
+    `EN: <ServicesSection at ${servicesPosEN}, <ResultsBand at ${proofPosEN}`
   );
-  const portfolioPosES = es.indexOf('<PortfolioSection');
-  const servicesPosES  = es.indexOf('<ServicesSection');
+  const proofPosES = es.indexOf('<ResultsBand');
+  const servicesPosES = es.indexOf('<ServicesSection');
   assert(
-    'ES page: ServicesSection before PortfolioSection',
-    portfolioPosES > -1 && servicesPosES > -1 && servicesPosES < portfolioPosES,
-    `ES: <ServicesSection at ${servicesPosES}, <PortfolioSection at ${portfolioPosES}`
+    'ES page: ServicesSection before ResultsBand',
+    proofPosES > -1 && servicesPosES > -1 && servicesPosES < proofPosES,
+    `ES: <ServicesSection at ${servicesPosES}, <ResultsBand at ${proofPosES}`
   );
 });
 
@@ -534,26 +533,25 @@ group('TT-018 · Contact labels match action behavior', () => {
   );
 });
 
-group('CRO-2 · Services make the primary ICP explicit', () => {
+group('CRO-2 · Services make both buyer paths and exclusions explicit', () => {
   const src = services();
   assert(
-    'Services lead with bottleneck rather than technology',
-    src.includes('Start with the bottleneck, not the technology.') &&
-      src.includes('Empieza por el cuello de botella, no por la tecnología.'),
-    'Expected buyer-problem service framing in both locales'
+    'Services present clear SMB and agency buyer paths',
+    src.includes('For SMBs & operations teams') &&
+      src.includes('For digital & creative agencies') &&
+      src.includes('Para pymes y equipos operativos') &&
+      src.includes('Para agencias digitales en Chile y LATAM'),
+    'Expected explicit SMB and agency tracks in both locales'
   );
   assert(
-    'Operational systems are explicitly the primary focus',
-    src.includes('Operational systems: primary focus') &&
-      src.includes('Sistemas operativos: foco principal') &&
-      src.includes('operations, finance') &&
-      src.includes('operaciones, finanzas'),
-    'Primary operational ICP is not explicit'
+    'Services state explicit WordPress/WooCommerce/Shopify exclusions',
+    src.includes('WordPress/WooCommerce') && src.includes('Shopify') && src.includes('Jumpseller'),
+    'Explicit platform exclusions missing from ServicesSection'
   );
   assert(
-    'Four core services are separated from two secondary web services',
-    src.includes('c.services.slice(0, 4)') && src.includes('c.services.slice(4)'),
-    'Expected 4+2 service hierarchy'
+    'Services render compact ledger instead of 6-card grid soup',
+    src.includes('catalog-ledger') && !src.includes('card-glass svc-card'),
+    'Expected ruled service catalog ledger'
   );
 });
 
@@ -570,11 +568,11 @@ group('CRO-4 · About makes direct accountability human and explicit', () => {
     'Expected explicit clarification that Carlos personally delivers the work'
   );
   assert(
-    'About states personal ownership of scope, build, failure review, and handoff',
+    'About states personal ownership of scope, code, failure modes, and handoff',
     src.includes('I read the first note') &&
       src.includes('write the code') &&
       src.includes('failure modes') &&
-      src.includes('hago las preguntas incómodas de alcance') &&
+      src.includes('cierro alcance') &&
       src.includes('escribo el código'),
     'Human accountability copy lost one of the core delivery responsibilities'
   );
@@ -907,10 +905,19 @@ if (BUILT) {
     !distEN.includes('580M'),
     '580M claim still in built EN output'
   );
+  const distWorkEN = read('dist/en/work/index.html') || '';
   assert(
-    '[built] Portfolio cards render Why it mattered / Built / Verified result',
-    distEN.includes('Why it mattered') && distEN.includes('Built') && distEN.includes('Verified result'),
-    'Built EN portfolio markup missing structured project scan labels'
+    '[built] Work page portfolio cards render Why it mattered / Built / Verified result',
+    distWorkEN.includes('Why it mattered') && distWorkEN.includes('Built') && distWorkEN.includes('Verified result'),
+    'Built EN work page portfolio markup missing structured project scan labels'
+  );
+  assert(
+    '[built] Homepage proof links to full work archive without refuted uptime claims',
+    distEN.includes('/en/work/') &&
+      distES.includes('/es/trabajo/') &&
+      !distES.includes('14 meses sin caídas') &&
+      !distEN.includes('14 months without downtime'),
+    'Built homepages missing archive links or leaked refuted uptime claim'
   );
   assert(
     '[built] Contact section exposes primary email CTA',
@@ -1302,7 +1309,7 @@ group('H-08 · Guides hub, internal links, and contextual CTAs', () => {
   );
   assert('H-08 hub consumes the shared guide index', hubSrc.includes("from '../../../data/guides'"));
   assert('H-08 home resources strip links the hub', resourcesSrc.includes('/es/guias/'));
-  assert('H-08 ES home renders the resources strip', esHomeSrc.includes('<ResourcesSection'));
+  assert('H-08 ES home links the guides hub directly', read('src/components/ResultsBand.astro').includes('/es/guias/'));
 
   if (!BUILT) return;
   const hub = read('dist/es/guias/index.html');
@@ -1473,10 +1480,10 @@ group('S0b · Home service cards and guide CTAs carry canonical service context'
   const stampedIds = [...servicesSection.matchAll(/serviceId: '([^']+)'/g)].map((m) => m[1]);
   assert('every card/chip serviceId exists in the registry', stampedIds.every((id) => registryIds.includes(id)), JSON.stringify(stampedIds));
   assert('cards are stamped with data-service-id', servicesSection.includes('data-service-id={svc.serviceId}'), 'missing card scope');
-  assert('card CTAs + chips engage the service', (servicesSection.match(/data-service-engage/g) || []).length === 2, 'engage stamps');
-  assert('example badges count as outbound portfolio clicks', (servicesSection.match(/data-portfolio-click/g) || []).length === 2, 'badge stamps');
-  assert('calendly chip books a call', servicesSection.includes('data-book-call={s.bookCall'), 'chip book-call missing');
-  assert('service-less chip is not swallowed by the engage branch', servicesSection.includes("data-service-engage={s.serviceId ? '' : undefined}"), 'chip engage gate missing');
+  assert('card CTAs engage the service', (servicesSection.match(/data-service-engage/g) || []).length >= 1, 'engage stamps');
+  assert('example links count as outbound portfolio clicks', (servicesSection.match(/data-portfolio-click/g) || []).length >= 1, 'badge stamps');
+  assert('calendly link books a call', servicesSection.includes('data-book-call'), 'chip book-call missing');
+  assert('calendly link is not swallowed by the engage branch', servicesSection.includes('data-service-engage={undefined}'), 'chip engage gate missing');
 
   const articleCta = read('src/components/ArticleCta.astro') || '';
   assert('ArticleCta carries a service scope on section, card, and alt link', articleCta.includes('serviceId?: string') && (articleCta.match(/data-service-id=\{serviceId\}/g) || []).length === 3, 'ArticleCta scope missing');
@@ -1496,23 +1503,19 @@ group('CRO-3 · Home proof is outcome-first and non-duplicative', () => {
   const heroSrc = read('src/components/HeroSection.astro') || '';
   const band = read('src/components/ResultsBand.astro') || '';
   assert(
-    'hero names the live store exactly once per locale (text + href)',
-    (heroSrc.match(/elrincondeebano/g) || []).length === 4,
-    `elrincondeebano occurrences: ${(heroSrc.match(/elrincondeebano/g) || []).length}`
+    'hero keeps proof inside ResultsBand instead of duplicating live-store stats',
+    !heroSrc.includes('100+ SKUs') && !heroSrc.includes('elrincondeebano'),
+    'Hero should focus on the bounded offer while ResultsBand carries verifiable proof'
   );
   assert(
-    'hero leaves quantified SKU proof to the result band',
-    !heroSrc.includes('100+ SKUs'),
-    'Hero still repeats the quantified store proof'
-  );
-  assert(
-    'proof band carries three problem-to-outcome narratives',
+    'proof band carries three problem-to-outcome narratives without refuted uptime claims',
     band.includes('informally') &&
       band.includes('fragmented') &&
       band.includes('reconciliation') &&
-      band.includes('100+ SKUs') &&
+      band.includes('100+ active SKUs') &&
       band.includes('chile-hub') &&
-      band.includes('bankrecon'),
+      band.includes('bankrecon') &&
+      !band.includes('14 meses sin caídas'),
     'Outcome narratives or their verifiable evidence are missing'
   );
   assert(

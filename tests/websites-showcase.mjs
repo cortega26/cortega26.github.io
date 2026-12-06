@@ -1,6 +1,6 @@
 // Website showcase contract: inventory, ownership-safe links, localizations and routes.
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { websites, websiteGroups } from '../src/data/websites.ts';
 import { alternatesFor } from '../src/data/routes.ts';
 
@@ -55,4 +55,13 @@ assert.ok(visual.includes('shot-money__indicators') && visual.includes('shot-mon
 assert.ok(visual.includes('#1a4f8a'), 'Monedario identity uses its real blue brand color');
 assert.ok(visual.includes('Ciencia y tecnología para leer con criterio.') && visual.includes('Decisiones de <em>plata</em> en Chile.'), 'Previews reflect verified homepage headlines');
 assert.ok(visual.indexOf('.shot-news__feature') !== visual.indexOf('.shot-money__content'), 'Previews have separate, site-specific layouts');
+const imgSrcs = [...visual.matchAll(/<img\b[^>]*\bsrc="([^"]+)"/g)].map((m) => m[1]);
+assert.ok(imgSrcs.length >= 6, 'Expected at least 6 preview images');
+for (const src of imgSrcs) {
+  assert.ok(src.startsWith('/assets/images/sitios/'), `Preview image must be self-hosted (no external hotlink rot): ${src}`);
+  const diskPath = new URL(`../public${src}`, import.meta.url);
+  assert.ok(existsSync(diskPath), `Self-hosted preview image missing on disk: ${src}`);
+}
+assert.ok(!gallery.includes('top:43px'), 'External-link arrow must sit in the browser chrome, not over card navbars');
+assert.ok(visual.includes('.shot-bakery__body{') && visual.includes('overflow:hidden'), 'Bakery hero image must stay clipped inside body track');
 console.log('PASS: 8 bilingual website cases, visual previews, evidence-aware status, delivery proof and routes.');

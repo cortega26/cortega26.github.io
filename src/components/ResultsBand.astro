@@ -1,160 +1,255 @@
 ---
+import githubStats from '../data/github-stats.json';
+
 interface Props {
   lang: 'en' | 'es';
 }
 const { lang } = Astro.props;
 
+type GithubStat = { stars: number; forks: number };
+const stats = githubStats as Record<string, GithubStat>;
+const chileHubStars = stats['chile-hub']?.stars ?? 140;
+
 const en = {
-  label: 'What this looks like in practice',
-  caption: 'Proof should answer what changed for the operator, not only which stack was used.',
+  title: 'Three systems running in production, inspectable today.',
+  subtitle:
+    'Owned production systems and published packages — no mock client logos, no invented uplift metrics. Inspect the live site, CI pipeline, or package directly.',
   cases: [
     {
-      problem: 'Private ordering was being coordinated informally.',
-      outcome: 'A live storefront now handles 100+ SKUs and daily orders in production.',
-      proof: 'See the live business →',
-      href: 'https://elrincondeebano.com',
+      name: 'El Rincón de Ébano',
+      tag: 'Owned production store · live since June 2024',
+      problem: 'Private-community ordering was coordinated informally by chat with no reliable catalog or release checks.',
+      outcome: 'Astro storefront handling 100+ active SKUs and daily WhatsApp orders, guarded by CI HTTP contracts and a tested rollback path.',
+      links: [
+        { label: 'Visit elrincondeebano.com ↗', href: 'https://elrincondeebano.com', external: true },
+        { label: 'View repo ↗', href: 'https://github.com/cortega26/elrincondeebano', external: true },
+      ],
     },
     {
-      problem: 'Chilean public data arrives fragmented and can change upstream without warning.',
-      outcome: 'chile-hub turns it into reproducible, validated data builds with loud-failing checks.',
-      proof: 'Inspect the pipeline →',
-      href: 'https://github.com/cortega26/chile-hub',
+      name: 'chile-hub',
+      tag: `Open source · ★ ${chileHubStars} GitHub stars · Python + DuckDB`,
+      problem: 'Chilean public datasets arrive fragmented and change upstream without warning.',
+      outcome: 'Automated ETL pipeline exporting validated Parquet, DuckDB, and JSON builds with loud-failing CI invariants.',
+      links: [
+        { label: 'Read engineering case study →', href: '/en/work/chile-hub/', external: false },
+        { label: 'Inspect GitHub ↗', href: 'https://github.com/cortega26/chile-hub', external: true },
+      ],
     },
     {
-      problem: 'A reconciliation should never look correct when the underlying data does not match.',
-      outcome: 'bankrecon stops on mismatches and preserves a traceable record of every run.',
-      proof: 'Inspect the package →',
-      href: 'https://pypi.org/project/bankrecon/',
+      name: 'Monedario + bankrecon',
+      tag: 'Owned live product · 2,100+ CI tests · PyPI package',
+      problem: 'Financial guidance and reconciliation workflows often hide bad data or rely on fragile manual checks.',
+      outcome: 'Monedario runs live indicators and source-verified guides with zero ads; bankrecon stops on mismatches and keeps audit-grade logs.',
+      links: [
+        { label: 'Visit monedario.cl ↗', href: 'https://monedario.cl', external: true },
+        { label: 'Inspect bankrecon on PyPI ↗', href: 'https://pypi.org/project/bankrecon/', external: true },
+      ],
     },
+  ],
+  archiveLinks: [
+    { label: 'See all 10 production projects →', href: '/en/work/' },
+    { label: 'Browse live websites →', href: '/en/sites/' },
   ],
 };
 
 const es = {
-  label: 'Cómo se ve esto en la práctica',
-  caption: 'La prueba debería responder qué cambió para quien opera el proceso, no solo qué stack se usó.',
+  title: 'Tres sistemas en producción que puedes inspeccionar hoy.',
+  subtitle:
+    'Sistemas propios en operación y paquetes públicos — sin logos inventados ni promesas de ventas no comprobadas. Revisa el sitio, el repositorio o el paquete directo.',
   cases: [
     {
-      problem: 'Los pedidos privados se coordinaban de forma informal.',
-      outcome: 'Una tienda activa gestiona hoy más de 100 SKUs y pedidos diarios en producción.',
-      proof: 'Ver el negocio activo →',
-      href: 'https://elrincondeebano.com',
+      name: 'El Rincón de Ébano',
+      tag: 'Proyecto propio en producción · activo desde junio 2024',
+      problem: 'Los pedidos de una comunidad privada se coordinaban por chat informal, sin catálogo ordenado ni controles de despliegue.',
+      outcome: 'Tienda Astro en producción con más de 100 SKUs activos y pedidos diarios por WhatsApp, protegida con contratos HTTP en CI y rollback probado.',
+      links: [
+        { label: 'Ver elrincondeebano.com ↗', href: 'https://elrincondeebano.com', external: true },
+        { label: 'Ver repositorio ↗', href: 'https://github.com/cortega26/elrincondeebano', external: true },
+      ],
     },
     {
-      problem: 'Los datos públicos chilenos llegan fragmentados y pueden cambiar aguas arriba sin aviso.',
-      outcome: 'chile-hub los convierte en builds reproducibles y validados con controles que fallan de forma visible.',
-      proof: 'Inspeccionar el pipeline →',
-      href: 'https://github.com/cortega26/chile-hub',
+      name: 'chile-hub',
+      tag: `Open source · ★ ${chileHubStars} estrellas en GitHub · Python + DuckDB`,
+      problem: 'Los datos públicos chilenos llegan fragmentados y cambian aguas arriba sin aviso.',
+      outcome: 'Pipeline automatizado que exporta builds validados en Parquet, DuckDB y JSON con invariantes en CI que fallan de forma visible.',
+      links: [
+        { label: 'Leer caso técnico →', href: '/es/trabajo/chile-hub/', external: false },
+        { label: 'Ver GitHub ↗', href: 'https://github.com/cortega26/chile-hub', external: true },
+      ],
     },
     {
-      problem: 'Una conciliación nunca debería parecer correcta cuando los datos de origen no cuadran.',
-      outcome: 'bankrecon se detiene ante diferencias y conserva una traza verificable de cada ejecución.',
-      proof: 'Inspeccionar el paquete →',
-      href: 'https://pypi.org/project/bankrecon/',
+      name: 'Monedario + bankrecon',
+      tag: 'Producto propio activo · 2.100+ pruebas en CI · Paquete PyPI',
+      problem: 'Las guías financieras y las conciliaciones manuales suelen ocultar errores silenciosos o depender de criterio no documentado.',
+      outcome: 'Monedario opera con indicadores en vivo y pipeline verificado sin publicidad ni paywalls; bankrecon se detiene ante diferencias y guarda trazas de auditoría.',
+      links: [
+        { label: 'Ver monedario.cl ↗', href: 'https://monedario.cl', external: true },
+        { label: 'Ver bankrecon en PyPI ↗', href: 'https://pypi.org/project/bankrecon/', external: true },
+      ],
     },
+  ],
+  archiveLinks: [
+    { label: 'Ver los 10 proyectos con evidencia →', href: '/es/trabajo/' },
+    { label: 'Explorar sitios publicados →', href: '/es/sitios/' },
+    { label: 'Guías técnicas prácticas →', href: '/es/guias/' },
   ],
 };
 
 const c = lang === 'en' ? en : es;
 ---
-<section class="results-band" id="proof" aria-label={c.label}>
+<section class="section" id="proof">
   <div class="container">
-    <div class="results-band__inner reveal">
-      <p class="results-band__label">{c.label}</p>
-      <div class="results-band__grid">
-        {c.cases.map(item => (
-          <article class="results-band__case">
-            <p class="results-band__problem">{item.problem}</p>
-            <p class="results-band__outcome">{item.outcome}</p>
-            <a
-              class="results-band__verify"
-              href={item.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              data-track="proof_verify"
-              data-track-loc="results_band"
-              data-proof-click
-            >{item.proof}</a>
-          </article>
-        ))}
-      </div>
-      <p class="results-band__caption">{c.caption}</p>
+    <div class="proof-head" id="portfolio">
+      <h2 class="section-title">{c.title}</h2>
+      <p class="section-subtitle">{c.subtitle}</p>
+    </div>
+
+    <div class="proof-ledger">
+      {c.cases.map((item) => (
+        <article class="proof-row">
+          <div class="proof-row__id">
+            <h3 class="proof-row__name">{item.name}</h3>
+            <p class="proof-row__tag">{item.tag}</p>
+          </div>
+          <div class="proof-row__story">
+            <p class="proof-row__problem">{item.problem}</p>
+            <p class="proof-row__outcome">{item.outcome}</p>
+          </div>
+          <div class="proof-row__links">
+            {item.links.map((link) => (
+              <a
+                class="proof-row__link"
+                href={link.href}
+                target={link.external ? '_blank' : undefined}
+                rel={link.external ? 'noopener noreferrer' : undefined}
+                data-track="proof_verify"
+                data-track-loc="results_band"
+                data-proof-click={link.external ? '' : undefined}
+              >
+                {link.label}
+              </a>
+            ))}
+          </div>
+        </article>
+      ))}
+    </div>
+
+    <div class="proof-archive">
+      {c.archiveLinks.map((item) => (
+        <a class="proof-archive__link" href={item.href}>{item.label}</a>
+      ))}
     </div>
   </div>
 </section>
 
 <style>
-  .results-band {
-    padding: 2.75rem 0;
-    border-top: 1px solid var(--clr-border);
-    border-bottom: 1px solid var(--clr-border);
-    background:
-      linear-gradient(180deg, rgba(196, 160, 74, 0.05), rgba(255, 255, 255, 0.015));
+.proof-head {
+  margin-bottom: 2.25rem;
+  scroll-margin-top: calc(var(--nav-height) + 1rem);
+}
+
+.proof-ledger {
+  border-top: 1px solid var(--clr-border-strong);
+}
+
+.proof-row {
+  display: grid;
+  grid-template-columns: minmax(210px, 0.72fr) minmax(0, 1.45fr) minmax(185px, 0.65fr);
+  gap: 1rem 2rem;
+  padding-block: 1.65rem;
+  border-bottom: 1px solid var(--clr-border);
+  align-items: start;
+}
+
+.proof-row__name {
+  font-family: var(--ff-heading);
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--clr-text);
+  letter-spacing: -0.02em;
+  margin-bottom: 0.3rem;
+}
+
+.proof-row__tag {
+  font-family: var(--ff-label);
+  font-size: 0.72rem;
+  line-height: 1.5;
+  color: var(--clr-text-faint);
+  font-variant-numeric: tabular-nums;
+}
+
+.proof-row__story {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.proof-row__problem {
+  font-size: 0.9rem;
+  line-height: 1.6;
+  color: var(--clr-text-faint);
+}
+
+.proof-row__outcome {
+  font-size: 0.96rem;
+  line-height: 1.6;
+  color: var(--clr-text);
+  font-weight: 500;
+}
+
+.proof-row__links {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.5rem;
+}
+
+.proof-row__link {
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--clr-accent);
+  text-decoration: underline;
+  text-align: right;
+  transition: color var(--dur-fast);
+}
+
+.proof-row__link:hover {
+  color: var(--clr-accent-hover);
+}
+
+.proof-archive {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 2rem;
+  padding-top: 1.4rem;
+}
+
+.proof-archive__link {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--clr-text);
+  transition: color var(--dur-fast);
+}
+
+.proof-archive__link:hover {
+  color: var(--clr-accent);
+}
+
+@media (max-width: 960px) {
+  .proof-row {
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
   }
 
-  .results-band__label {
-    font-family: var(--ff-label);
-    font-size: 0.7rem;
-    font-weight: 600;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: var(--clr-accent);
-    text-align: center;
-    margin-bottom: 1.5rem;
+  .proof-row__links {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 0.75rem 1.5rem;
+    padding-top: 0.25rem;
   }
 
-  .results-band__grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 1rem;
+  .proof-row__link {
+    text-align: left;
   }
-
-  .results-band__case {
-    padding: 1.2rem 1.25rem;
-    border: 1px solid var(--clr-border);
-    border-radius: var(--radius-md);
-    background: rgba(255, 255, 255, 0.025);
-  }
-
-  .results-band__problem {
-    font-size: 0.82rem;
-    line-height: 1.55;
-    color: var(--clr-text-faint);
-    margin-bottom: 0.6rem;
-  }
-
-  .results-band__outcome {
-    font-size: 0.95rem;
-    line-height: 1.6;
-    color: var(--clr-text);
-    font-weight: 600;
-    margin-bottom: 0.9rem;
-  }
-
-  .results-band__verify {
-    font-family: var(--ff-label);
-    font-size: 0.68rem;
-    font-weight: 600;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    color: var(--clr-accent);
-    transition: color var(--dur-fast);
-  }
-
-  .results-band__verify:hover {
-    color: var(--clr-text);
-  }
-
-  .results-band__caption {
-    text-align: center;
-    font-size: 0.82rem;
-    color: var(--clr-text-faint);
-    line-height: 1.6;
-    margin-top: 1.4rem;
-  }
-
-  @media (max-width: 760px) {
-    .results-band__grid {
-      grid-template-columns: 1fr;
-    }
-  }
+}
 </style>

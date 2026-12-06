@@ -4,22 +4,18 @@ import Navbar from '../../components/Navbar.astro';
 import Footer from '../../components/Footer.astro';
 import HeroSection from '../../components/HeroSection.astro';
 import ServicesSection from '../../components/ServicesSection.astro';
-import PortfolioSection from '../../components/PortfolioSection.astro';
-import AboutSection from '../../components/AboutSection.astro';
-import ContactSection from '../../components/ContactSection.astro';
-import FaqSection from '../../components/FaqSection.astro';
-import ResourcesSection from '../../components/ResourcesSection.astro';
 import ResultsBand from '../../components/ResultsBand.astro';
+import AboutSection from '../../components/AboutSection.astro';
+import FaqSection from '../../components/FaqSection.astro';
+import ContactSection from '../../components/ContactSection.astro';
 import { buildBreadcrumb, buildPortfolioItemList, buildProfessionalService } from '../../data/jsonld';
 import '../../styles/global.css';
 
 const navItems = [
-  { href: '#overview',     label: 'Resumen' },
-  { href: '#proof',        label: 'Evidencia' },
-  { href: '#services',     label: 'Servicios' },
-  { href: '#portfolio',    label: 'Trabajo' },
-  { href: '#about',        label: 'Perfil' },
-  { href: '#contact',      label: 'Contacto' },
+  { href: '#services', label: 'Oferta' },
+  { href: '#proof',    label: 'Evidencia' },
+  { href: '#about',    label: 'Proceso' },
+  { href: '#faq',      label: 'FAQ' },
 ];
 
 const jsonLd = buildProfessionalService('es');
@@ -30,8 +26,8 @@ const breadcrumbJsonLd = buildBreadcrumb([
 ]);
 ---
 <BaseLayout
-  title="Automatización Python y Sistemas Internos | Tooltician"
-  description="Automatización Python, pipelines de datos, herramientas internas e higiene técnica web con alcance fijo, evidencia pública y documentación para traspaso."
+  title="Piloto Técnico Acotado y Automatización Python | Tooltician"
+  description="Piloto técnico acotado de 7 UF en 5 días hábiles: Python, APIs, DNS/HTTPS y sitios a medida con evidencia antes/después y traspaso."
   lang="es"
   canonical="https://tooltician.com/es/"
   hasForm
@@ -42,16 +38,14 @@ const breadcrumbJsonLd = buildBreadcrumb([
     <script type="application/ld+json" is:inline set:html={JSON.stringify(breadcrumbJsonLd)} />
   </Fragment>
 
-  <Navbar lang="es" items={navItems} />
+  <Navbar lang="es" items={navItems} ctaLabel="Solicitar piloto" />
 
   <main id="main">
     <HeroSection lang="es" />
-    <ResultsBand lang="es" />
     <ServicesSection lang="es" />
-    <PortfolioSection lang="es" />
+    <ResultsBand lang="es" />
     <AboutSection lang="es" />
     <FaqSection lang="es" />
-    <ResourcesSection />
     <ContactSection lang="es" />
   </main>
 

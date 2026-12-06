@@ -1,587 +1,306 @@
 ---
+import { pricing } from '../data/pricing';
+
 interface Props {
   lang: 'en' | 'es';
 }
 const { lang } = Astro.props;
 
 const en = {
-  availability: 'Automation and internal systems for operations-heavy teams · EN / ES',
-  meta: 'Tooltician · Carlos Ortega Gonzalez',
-  title: 'If your operation still depends on copy-paste, fragile spreadsheets, or the one person who knows how it works, that is the problem I solve.',
-  summary: 'I turn recurring manual workflows (reports, data collection, reconciliations, internal handoffs, and brittle scripts) into systems your team can run and trust.',
-  support: 'You do not need a technical specification. Tell me what you do today, what breaks, or what keeps consuming time; I will tell you whether it is worth automating and what a sensible scope looks like.',
-  routeTitle: 'Quick navigation',
-  routes: [
-    { label: 'Scoped services', description: 'Six defined offers with fit, boundaries, deliverables, and evidence.', href: '#services', },
-    { label: 'Production work', description: 'Selected builds with visible outcomes and operator context.', href: '#portfolio', },
-    { label: 'Project brief', description: 'Send the workflow, bottleneck, owner, and expected result.', href: '#contact', },
-  ],
-  highlightsTitle: 'What the work replaces',
-  highlights: [
-    'A recurring process still lives in copy-paste, spreadsheets, or manual handoffs.',
-    'A report, collector, reconciliation, or script breaks often enough that people work around it.',
-    'One person has become the operating manual because only they know the steps and failure modes.',
-  ],
-  ctaPrimary: 'Tell me the problem',
-  ctaSecondary: 'Book a 15-min call',
+  title: 'Fix one concrete technical bottleneck in 5 business days.',
+  summary:
+    'Fixed-scope engineering for operations teams and digital agencies: Python automation, APIs and data pipelines, DNS/HTTPS/email hygiene, or custom static web fixes. Written scope, observable before/after proof, documented handoff.',
+  ctaPrimary: `Request ${pricing.webHygiene.en.essentials} bounded fix`,
   ctaPrimaryHref: '#contact',
+  ctaSecondary: 'Book 15-min call',
   ctaSecondaryHref: 'https://calendly.com/ciortega26',
-  ctaNoteLink: 'Compare services first',
-  ctaNoteLinkHref: '#services',
-  featuredOutcome: {
-    text: 'elrincondeebano.com',
-    detail: 'real business · daily orders · live production',
-    href: 'https://elrincondeebano.com',
-  },
-  proofTitle: 'Visible proof',
-  proofItems: [
-    { value: 'monedario.cl', label: 'public finance product · updated 2026, no ads, no paywalls', href: 'https://monedario.cl' },
-    { value: 'bankrecon on PyPI', label: 'fail-closed reconciliation · audit-grade logs', href: 'https://pypi.org/project/bankrecon/' },
-    { value: 'EN / ES handoff', label: 'README + runbook, every engagement' },
+  meta: 'Carlos Ortega · Santiago, Chile · Direct yes/no reply within 48 business hours · Chile/LATAM rates in UF:',
+  altLangLabel: 'View ES version →',
+  altLangHref: '/es/',
+  specTitle: 'Bounded Technical Pilot',
+  specPrice: pricing.webHygiene.en.essentials,
+  specCadence: 'fixed scope · ≤ 5 business days',
+  specRows: [
+    { label: 'In scope', value: 'Python scripts/APIs, DNS/SPF/DKIM, HTTPS/headers, static or custom web fixes' },
+    { label: 'Terms', value: '50% deposit to start · 50% on verified delivery' },
+    { label: 'Handoff', value: 'Before/after verification + README & runbook in your repo' },
+    { label: 'Out of scope', value: 'WordPress/WooCommerce plugins · Shopify/Jumpseller themes' },
   ],
-  panelTitle: 'Operating notes',
-  panelItems: [
-    { label: 'Scope', value: 'Reporting automation, ETL reliability, scraping, internal data tools, and workflow stabilization.' },
-    { label: 'Delivery', value: 'Scoped implementation, direct communication, explicit assumptions, and handoff-ready docs.' },
-    { label: 'Availability', value: 'Open to new scoped engagements. Reply within 48 h with a direct fit or no. Free 15-min diagnostic call. You leave with clear scope direction, not a sales pitch.' },
-    { label: 'Location', value: 'Santiago, working EN/ES across LATAM and U.S.-friendly hours.' },
-  ],
-  serviceLine: 'International engagements are priced in USD. Chile and LATAM pricing is available in UF.',
-  serviceHref: '/es/#services',
-  serviceCta: 'View Chile / LATAM pricing',
+  specFootLead: 'Scope still uncertain?',
+  specFootLink: `Optional ${pricing.webHygiene.en.diagnostic} credited diagnostic →`,
+  specFootHref: '/en/services/web-technical-hygiene/',
 };
 
 const es = {
-  availability: 'Automatización y sistemas internos para equipos operativos · ES / EN',
-  meta: 'Tooltician · Carlos Ortega González · Consultor de Automatización Python',
-  title: 'Si tu operación depende de copiar, pegar o de la única persona que “sabe cómo se hace”, ese es el problema que resuelvo.',
-  summary: 'Convierto trabajo manual recurrente (reportes, recolección de datos, conciliaciones, traspasos internos y scripts frágiles) en sistemas que tu equipo puede operar con confianza.',
-  support: 'No necesitas llegar con una especificación técnica. Cuéntame qué haces hoy, qué se rompe o qué te consume tiempo; yo te digo si vale la pena automatizarlo y cuál sería un alcance sensato.',
-  serviceLine: 'Los proyectos para Chile y LATAM se cotizan en UF. La versión internacional se entrega en inglés y se cotiza en USD.',
-  serviceHref: '/en/#services',
-  serviceCta: 'Ver tarifas internacionales',
-  routeTitle: 'Navegación rápida',
-  routes: [
-    { label: 'Servicios acotados', description: 'Seis ofertas con encaje, límites, entregables y evidencia.', href: '#services', },
-    { label: 'Trabajo en producción', description: 'Builds con resultados visibles y contexto operativo.', href: '#portfolio', },
-    { label: 'Brief del proyecto', description: 'Envía flujo, cuello de botella, responsable y resultado esperado.', href: '#contact', },
-  ],
-  highlightsTitle: 'Qué reemplaza el trabajo',
-  highlights: [
-    'Un proceso recurrente todavía vive en copia-pega, hojas de cálculo o traspasos manuales.',
-    'Un reporte, colector, conciliación o script falla lo suficiente como para que la gente trabaje alrededor del problema.',
-    'Una persona se convirtió en el manual operativo porque solo ella conoce los pasos y los modos de falla.',
-  ],
-  ctaPrimary: 'Cuéntame el problema',
-  ctaSecondary: 'Agendar 15 min',
+  title: 'Resuelvo un cuello técnico concreto en 5 días hábiles.',
+  summary:
+    'Ejecución técnica de alcance cerrado para pymes y agencias digitales: automatización Python, APIs y datos, DNS/HTTPS/correo o sitios estáticos y a medida. Alcance escrito, evidencia antes/después y traspaso documentado.',
+  ctaPrimary: `Solicitar piloto de ${pricing.webHygiene.es.essentials}`,
   ctaPrimaryHref: '#contact',
+  ctaSecondary: 'Agendar 15 min',
   ctaSecondaryHref: 'https://calendly.com/ciortega26',
-  ctaNoteLink: 'Comparar servicios primero',
-  ctaNoteLinkHref: '#services',
-  featuredOutcome: {
-    text: 'elrincondeebano.com',
-    detail: 'negocio real · pedidos diarios · producción activa',
-    href: 'https://elrincondeebano.com',
-  },
-  proofTitle: 'Prueba visible',
-  proofItems: [
-    { value: 'monedario.cl', label: 'producto público de finanzas · actualizado 2026, sin publicidad ni paywalls', href: 'https://monedario.cl' },
-    { value: 'bankrecon en PyPI', label: 'conciliación fail-closed · logs de auditoría', href: 'https://pypi.org/project/bankrecon/' },
-    { value: 'Traspaso ES / EN', label: 'README + runbook, en cada proyecto' },
+  meta: 'Carlos Ortega · Santiago, Chile · Respuesta directa sí/no en ≤ 48 h hábiles · Tarifas internacionales en USD:',
+  altLangLabel: 'Ver versión EN →',
+  altLangHref: '/en/',
+  specTitle: 'Piloto técnico acotado',
+  specPrice: pricing.webHygiene.es.essentials,
+  specCadence: 'alcance fijo · ≤ 5 días hábiles · tope 4 h',
+  specRows: [
+    { label: 'Qué cubre', value: 'Python/APIs, DNS/SPF/DKIM/DMARC, HTTPS/headers, web estática o a medida' },
+    { label: 'Pago', value: '50% al iniciar (3,5 UF) · 50% contra verificación antes/después' },
+    { label: 'Traspaso', value: 'Código/configuración en tu cuenta + README y runbook' },
+    { label: 'Fuera de alcance', value: 'Plugins WordPress/Woo · temas Shopify o Jumpseller' },
   ],
-  panelTitle: 'Notas operativas',
-  panelItems: [
-    { label: 'Alcance', value: 'Automatización de reportes, confiabilidad ETL, scraping, herramientas internas de datos y estabilización de flujos.' },
-    { label: 'Entrega', value: 'Implementación acotada, comunicación directa, supuestos explícitos y docs para traspaso.' },
-    { label: 'Disponibilidad', value: 'Disponible para nuevos proyectos acotados. Respuesta en 48 h con encaje directo o no. Llamada de diagnóstico gratis de 15 min. Terminas la llamada con dirección de alcance clara, sin pitch de ventas.' },
-    { label: 'Ubicación', value: 'Santiago, trabajo ES/EN con LATAM y horarios compatibles con EE.UU.' },
-  ],
+  specFootLead: '¿Alcance aún incierto?',
+  specFootLink: `Diagnóstico previo opcional de ${pricing.webHygiene.es.diagnostic} acreditable →`,
+  specFootHref: '/es/servicios/higiene-tecnica-web/',
 };
 
 const c = lang === 'en' ? en : es;
 ---
 <header class="hero" id="overview">
   <div class="container">
-    <div class="hero__content">
+    <div class="hero__grid">
       <div class="hero__main">
-        <div class="hero__meta enter-now">
-          <span>{c.meta}</span>
-          <span class="hero__meta-divider" aria-hidden="true">·</span>
-          <span>{c.availability}</span>
-        </div>
-        <h1 class="hero__title enter-now enter-now--delay-1">{c.title}</h1>
-        <a class="hero__featured-outcome enter-now enter-now--delay-1" href={c.featuredOutcome.href} target="_blank" rel="noopener noreferrer">
-          <span class="hero__featured-name">{c.featuredOutcome.text}</span>
-          <span class="hero__featured-detail">{c.featuredOutcome.detail}</span>
-        </a>
-        <p class="hero__summary enter-now enter-now--delay-2">{c.summary}</p>
-        <p class="hero__support enter-now enter-now--delay-2">{c.support}</p>
-        {c.serviceLine && (
-          <p class="hero__service-note enter-now enter-now--delay-2">
-            <span>{c.serviceLine}</span>
-            <a href={c.serviceHref}>{c.serviceCta}</a>
-          </p>
-        )}
+        <h1 class="hero__title enter-now">{c.title}</h1>
+        <p class="hero__summary enter-now enter-now--delay-1">{c.summary}</p>
         <div class="hero__actions enter-now enter-now--delay-2">
-          <a class="btn btn-primary" href={c.ctaPrimaryHref} data-track="cta_send_brief" data-track-loc="hero" data-contact-intent="send_brief">{c.ctaPrimary}</a>
-          <a class="btn btn-ghost" href={c.ctaSecondaryHref} target="_blank" rel="noopener noreferrer" data-track="cta_book_call" data-track-loc="hero" data-book-call>{c.ctaSecondary}</a>
+          <a class="btn btn-primary" href={c.ctaPrimaryHref} data-track="cta_send_brief" data-track-loc="hero" data-contact-intent="send_brief">
+            {c.ctaPrimary}
+          </a>
+          <a class="btn btn-ghost" href={c.ctaSecondaryHref} target="_blank" rel="noopener noreferrer" data-track="cta_book_call" data-track-loc="hero" data-book-call>
+            {c.ctaSecondary}
+          </a>
         </div>
-        <p class="hero__cta-note enter-now enter-now--delay-2">
-          <a href={c.ctaNoteLinkHref}>{c.ctaNoteLink} →</a>
+        <p class="hero__meta enter-now enter-now--delay-2">
+          <span>{c.meta}</span>{' '}
+          <a href={c.altLangHref} data-language-preference={lang === 'en' ? 'es' : 'en'}>{c.altLangLabel}</a>
         </p>
       </div>
 
-    </div>
+      <aside class="hero__spec enter-now enter-now--delay-1" aria-label={c.specTitle}>
+        <div class="hero__spec-head">
+          <div>
+            <p class="hero__spec-name">{c.specTitle}</p>
+            <p class="hero__spec-cadence">{c.specCadence}</p>
+          </div>
+          <p class="hero__spec-price">{c.specPrice}</p>
+        </div>
 
-    <div class="hero__board reveal reveal-delay-2">
-      <div class="hero__board-col">
-        <p class="hero__board-heading">{c.highlightsTitle}</p>
-        <ul class="hero__highlights">
-          {c.highlights.map(h => (
-            <li>{h}</li>
-          ))}
-        </ul>
-      </div>
-      <div class="hero__board-col">
-        <p class="hero__board-heading">{c.panelTitle}</p>
-        <dl class="hero__brief-list">
-          {c.panelItems.map(item => (
-            <div class="hero__brief-row">
-              <dt>{item.label}</dt>
-              <dd>{item.value}</dd>
+        <dl class="hero__spec-list">
+          {c.specRows.map((row) => (
+            <div class="hero__spec-row">
+              <dt>{row.label}</dt>
+              <dd>{row.value}</dd>
             </div>
           ))}
         </dl>
-      </div>
-      <div class="hero__board-col">
-        <p class="hero__board-heading">{c.proofTitle}</p>
-        <div class="hero__proof-list">
-          {c.proofItems.map(item => (
-            item.href ? (
-              <a class="hero__proof-item hero__proof-item--link" href={item.href} target="_blank" rel="noopener noreferrer">
-                <span class="hero__proof-value">{item.value}</span>
-                <span class="hero__proof-label">{item.label}</span>
-              </a>
-            ) : (
-              <div class="hero__proof-item">
-                <span class="hero__proof-value">{item.value}</span>
-                <span class="hero__proof-label">{item.label}</span>
-              </div>
-            )
-          ))}
-        </div>
-      </div>
-    </div>
 
-    <aside class="hero__summary-panel reveal" aria-label={c.routeTitle}>
-      <div class="hero__routes">
-        {c.routes.map((route, i) => (
-          <a class="hero__route-link" href={route.href}>
-            <span class="hero__route-num">{String(i + 1).padStart(2, '0')}</span>
-            <span class="hero__route-body">
-              <span class="hero__route-label">{route.label}</span>
-              <span class="hero__route-desc">{route.description}</span>
-            </span>
-            <span class="hero__route-arrow" aria-hidden="true">→</span>
-          </a>
-        ))}
-      </div>
-    </aside>
+        <p class="hero__spec-foot">
+          <span>{c.specFootLead}</span>{' '}
+          <a href={c.specFootHref} data-service-id="htw" data-service-engage>{c.specFootLink}</a>
+        </p>
+      </aside>
+    </div>
   </div>
 </header>
 
 <style>
 .hero {
-  padding-top: calc(var(--nav-height) + 5rem);
-  padding-bottom: 4rem;
+  padding-top: calc(var(--nav-height) + clamp(2.5rem, 5vw, 4.25rem));
+  padding-bottom: clamp(3rem, 5vw, 4.5rem);
   border-bottom: 1px solid var(--clr-border);
-  position: relative;
 }
 
-.hero__content {
-  display: block;
-  max-width: 70ch;
+.hero__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(320px, 0.9fr);
+  gap: clamp(2rem, 4vw, 3.75rem);
+  align-items: start;
 }
 
-.hero__meta {
+.hero__main {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem 0.6rem;
-  margin-bottom: 1.25rem;
-  font-family: var(--ff-label);
-  font-size: 0.7rem;
-  letter-spacing: 0.04em;
-  color: var(--clr-text-faint);
-  align-items: center;
-}
-
-.hero__meta-divider {
-  opacity: 0.35;
+  flex-direction: column;
+  align-items: flex-start;
 }
 
 .hero__title {
   font-family: var(--ff-heading);
-  font-size: clamp(2.6rem, 5vw, 4.5rem);
+  font-size: clamp(2.25rem, 4.2vw, 3.55rem);
   font-weight: 700;
-  line-height: 0.92;
-  letter-spacing: -0.04em;
-  margin-bottom: 1rem;
+  line-height: 1.03;
+  letter-spacing: -0.035em;
+  color: var(--clr-text);
+  margin-bottom: 1.25rem;
+  max-width: 17ch;
   text-wrap: balance;
 }
 
-.hero__featured-outcome {
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.3rem 0.65rem;
-  margin-bottom: 1.25rem;
-  padding: 0.45rem 0.85rem;
-  border: 1px solid rgba(196, 160, 74, 0.2);
-  border-radius: var(--radius-sm);
-  background: rgba(196, 160, 74, 0.06);
-  text-decoration: none;
-  transition: border-color 150ms, background 150ms;
-}
-
-.hero__featured-outcome:hover {
-  border-color: rgba(196, 160, 74, 0.4);
-  background: rgba(196, 160, 74, 0.1);
-}
-
-.hero__featured-name {
-  font-family: var(--ff-label);
-  font-size: 0.78rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  color: var(--clr-accent);
-  text-transform: uppercase;
-}
-
-.hero__featured-detail {
-  font-size: 0.82rem;
-  color: var(--clr-text-muted);
-  line-height: 1.4;
-}
-
 .hero__summary {
-  font-size: clamp(1rem, 1.4vw, 1.12rem);
-  color: var(--clr-text);
-  line-height: 1.7;
-  margin-bottom: 1rem;
-  max-width: 60ch;
-}
-
-.hero__support {
-  font-size: 0.92rem;
+  font-size: clamp(1rem, 1.35vw, 1.12rem);
   color: var(--clr-text-muted);
   line-height: 1.65;
-  margin-bottom: 1rem;
-  max-width: 52ch;
-}
-
-.hero__service-note {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem 0.8rem;
-  align-items: center;
-  margin-bottom: 1.75rem;
   max-width: 56ch;
-  padding: 0.8rem 0.95rem;
-  border: 1px solid rgba(196, 160, 74, 0.18);
-  border-radius: var(--radius-sm);
-  background: rgba(196, 160, 74, 0.05);
-  font-size: 0.84rem;
-  line-height: 1.65;
-  color: var(--clr-text-muted);
-}
-
-.hero__service-note a {
-  color: var(--clr-accent);
-  font-family: var(--ff-label);
-  font-size: 0.72rem;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-}
-
-.hero__service-note a:hover {
-  color: var(--clr-text);
+  margin-bottom: 1.75rem;
 }
 
 .hero__actions {
   display: flex;
   flex-wrap: wrap;
   gap: 0.75rem;
-  margin-bottom: 0.6rem;
+  margin-bottom: 1.25rem;
 }
 
-.hero__cta-note {
-  font-size: 0.78rem;
+.hero__meta {
+  font-size: 0.86rem;
+  line-height: 1.6;
   color: var(--clr-text-faint);
-  margin-bottom: 1.75rem;
+  max-width: 56ch;
 }
 
-.hero__cta-note a {
+.hero__meta a {
   color: var(--clr-accent);
   font-weight: 600;
+  text-decoration: underline;
 }
 
-.hero__cta-note a:hover {
+.hero__meta a:hover {
   color: var(--clr-accent-hover);
 }
 
-/* Routes panel: below the fold */
-.hero__summary-panel {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  border: 1px solid var(--clr-border);
+/* Specification sheet — flat, ruled, zero nested cards */
+.hero__spec {
+  background: var(--clr-bg-elevated);
+  border: 1px solid var(--clr-border-strong);
   border-radius: var(--radius-md);
-  background: rgba(255, 255, 255, 0.02);
-  overflow: hidden;
-  margin-top: 1.5rem;
+  padding: 1.4rem 1.5rem;
 }
 
-.hero__routes {
-  display: contents;
-}
-
-.hero__route-link {
-  display: grid;
-  grid-template-columns: auto 1fr auto;
-  gap: 0.75rem;
-  align-items: center;
-  padding: 0.9rem 1rem;
-  border-right: 1px solid var(--clr-border);
-  transition: background var(--dur-fast);
-}
-
-.hero__route-link:last-child {
-  border-right: none;
-}
-
-.hero__route-link:hover {
-  background: rgba(255, 255, 255, 0.04);
-}
-
-.hero__route-num {
-  font-family: var(--ff-label);
-  font-size: 0.65rem;
-  color: var(--clr-accent);
-  opacity: 0.6;
-}
-
-.hero__route-body {
-  display: grid;
-  gap: 0.1rem;
-}
-
-.hero__route-label {
-  font-size: 0.9rem;
-  font-weight: 600;
-  color: var(--clr-text);
-  transition: color var(--dur-fast);
-}
-
-.hero__route-link:hover .hero__route-label {
-  color: var(--clr-accent);
-}
-
-.hero__route-desc {
-  font-size: 0.8rem;
-  line-height: 1.5;
-  color: var(--clr-text-muted);
-}
-
-.hero__route-arrow {
-  font-family: var(--ff-label);
-  font-size: 0.85rem;
-  color: var(--clr-text-faint);
-  opacity: 0;
-  transform: translateX(-4px);
-  transition: opacity var(--dur-fast), transform var(--dur-fast);
-}
-
-.hero__route-link:hover .hero__route-arrow {
-  opacity: 1;
-  transform: translateX(0);
-  color: var(--clr-accent);
-}
-
-/* Board */
-.hero__board {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  margin-top: 3rem;
-  border: 1px solid var(--clr-border);
-  border-radius: var(--radius-md);
-  background: rgba(255, 255, 255, 0.02);
-  overflow: hidden;
-}
-
-.hero__board-col {
-  padding: 1.25rem 1rem 1.5rem;
-}
-
-.hero__board-col:not(:last-child) {
-  border-right: 1px solid var(--clr-border);
-}
-
-.hero__board-heading {
-  font-family: var(--ff-label);
-  font-size: 0.7rem;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--clr-text-faint);
-  margin-bottom: 1rem;
-}
-
-.hero__highlights {
-  display: grid;
-  gap: 0.85rem;
-}
-
-.hero__highlights li {
-  position: relative;
-  padding-left: 0.85rem;
-  font-size: 0.87rem;
-  line-height: 1.6;
-  color: var(--clr-text-muted);
-}
-
-.hero__highlights li::before {
-  content: '';
-  position: absolute;
-  top: 0.7em;
-  left: 0;
-  width: 4px;
-  height: 4px;
-  background: var(--clr-accent);
-  opacity: 0.6;
-}
-
-.hero__brief-list {
-  display: grid;
-  gap: 0.75rem;
-}
-
-.hero__brief-row {
-  display: grid;
-  gap: 0.15rem;
-  padding-top: 0.65rem;
-  border-top: 1px solid var(--clr-border);
-}
-
-.hero__brief-row:first-child {
-  padding-top: 0;
-  border-top: 0;
-}
-
-.hero__brief-row dt {
-  font-family: var(--ff-label);
-  font-size: 0.65rem;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--clr-accent);
-  opacity: 0.8;
-}
-
-.hero__brief-row dd {
-  font-size: 0.85rem;
-  line-height: 1.55;
-  color: var(--clr-text-muted);
-}
-
-.hero__proof-list {
-  display: grid;
-  gap: 0.65rem;
-}
-
-.hero__proof-item {
+.hero__spec-head {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
   gap: 1rem;
-  padding-bottom: 0.6rem;
+  padding-bottom: 1rem;
   border-bottom: 1px solid var(--clr-border);
-  text-decoration: none;
 }
 
-.hero__proof-item--link:hover .hero__proof-value {
-  color: var(--clr-accent);
+.hero__spec-name {
+  font-family: var(--ff-heading);
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--clr-text);
+  letter-spacing: -0.02em;
 }
 
-.hero__proof-value {
+.hero__spec-cadence {
   font-family: var(--ff-label);
   font-size: 0.72rem;
-  font-weight: 600;
-  color: var(--clr-text);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  color: var(--clr-text-faint);
+  margin-top: 0.2rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.hero__spec-price {
+  font-family: var(--ff-label);
+  font-size: clamp(1.55rem, 2.4vw, 2rem);
+  font-weight: 700;
+  line-height: 1;
+  color: var(--clr-accent);
+  font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
-.hero__proof-label {
-  font-size: 0.82rem;
+.hero__spec-list {
+  display: grid;
+  margin: 0;
+}
+
+.hero__spec-row {
+  display: grid;
+  grid-template-columns: 7.5rem minmax(0, 1fr);
+  gap: 0.75rem;
+  padding-block: 0.8rem;
+  border-bottom: 1px solid var(--clr-border);
+  align-items: baseline;
+}
+
+.hero__spec-row dt {
+  font-family: var(--ff-label);
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--clr-text-faint);
+}
+
+.hero__spec-row dd {
+  font-size: 0.88rem;
   line-height: 1.5;
+  color: var(--clr-text);
+}
+
+.hero__spec-foot {
+  padding-top: 0.95rem;
+  font-size: 0.84rem;
+  line-height: 1.55;
   color: var(--clr-text-muted);
-  text-align: right;
 }
 
-@media (max-width: 1024px) {
-  .hero {
-    padding-top: calc(var(--nav-height) + 3rem);
-  }
-  .hero__board {
-    grid-template-columns: 1fr;
-  }
-  .hero__board-col:not(:last-child) {
-    border-right: 0;
-    border-bottom: 1px solid var(--clr-border);
-  }
-  .hero__summary-panel {
-    grid-template-columns: 1fr;
-  }
-  .hero__route-link {
-    border-right: 0;
-    border-bottom: 1px solid var(--clr-border);
-  }
-  .hero__route-link:last-child {
-    border-bottom: none;
-  }
+.hero__spec-foot a {
+  color: var(--clr-accent);
+  font-weight: 600;
+  text-decoration: underline;
 }
 
-@media (max-width: 768px) {
-  .hero {
-    padding-top: calc(var(--nav-height) + 2rem);
-    padding-bottom: 3rem;
+.hero__spec-foot a:hover {
+  color: var(--clr-accent-hover);
+}
+
+@media (max-width: 960px) {
+  .hero__grid {
+    grid-template-columns: 1fr;
+    gap: 2rem;
   }
-  .hero__board-col {
-    padding-inline: 0;
-  }
-  .hero__content {
-    max-width: 100%;
+
+  .hero__title {
+    max-width: 20ch;
   }
 }
 
 @media (max-width: 640px) {
+  .hero {
+    padding-top: calc(var(--nav-height) + 1.6rem);
+    padding-bottom: 2.5rem;
+  }
+
+  .hero__title {
+    font-size: clamp(2rem, 8.2vw, 2.55rem);
+    margin-bottom: 0.9rem;
+  }
+
+  .hero__summary {
+    font-size: 0.96rem;
+    margin-bottom: 1.25rem;
+  }
+
   .hero__actions {
     flex-direction: column;
     align-items: stretch;
+    width: 100%;
   }
+
   .hero__actions .btn {
-    justify-content: center;
+    width: 100%;
   }
-  .hero__proof-item {
-    flex-direction: column;
-    align-items: flex-start;
+
+  .hero__spec {
+    padding: 1.15rem 1.1rem;
   }
-  .hero__proof-label {
-    text-align: left;
-  }
-  .hero__featured-outcome {
-    display: flex;
-    flex-direction: column;
+
+  .hero__spec-row {
+    grid-template-columns: 1fr;
     gap: 0.2rem;
   }
 }

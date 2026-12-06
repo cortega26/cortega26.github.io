@@ -1,56 +1,45 @@
 {
-  "title": "Web Technical Maintenance | Tooltician",
+  "title": "Web Technical Hygiene & Fixed-Scope Fixes | Tooltician",
   "canonical": "https://tooltician.com/en/services/web-technical-hygiene/",
   "headings": [
-    "Web technical maintenance for companies that don't need to hire in-house",
-    "Your site can be online and still be technically abandoned",
-    "What typically happens",
-    "The real asymmetry",
-    "External technical judgment, without the cost of an internal hire",
-    "Browser and transport security",
-    "Email, DNS, and infrastructure",
-    "Content, forms, and ongoing operations",
-    "How the technical diagnostic works",
-    "Initial external review",
-    "Prioritized findings",
-    "Correction with controlled access",
-    "Before/after evidence",
-    "Close or monthly support",
-    "A simple entry point and a clear path to monthly support",
-    "Web Technical Diagnostic",
+    "Fix the silent technical issues on your live site.",
+    "What gets fixed — and what stays out of scope.",
+    "Included in scope",
+    "Explicitly out of scope",
+    "Three clear paths, transparent USD pricing.",
     "Basic Web Hardening",
-    "Operational Review & Hardening",
-    "Full Review with Executive Report",
-    "Monthly Technical Web Support",
-    "Not the same as hiring someone on Upwork or Fiverr",
-    "Where this service fits best",
-    "Custom or static SMB site",
-    "Web agency",
-    "B2B company",
-    "Consultant, professional, or small e-commerce",
-    "Questions worth answering precisely",
-    "Start with a reasonable diagnostic, not an inflated promise",
-    "Web technical diagnostic: $69",
-    "Request your diagnostic"
+    "Full Review & Executive Report",
+    "Diagnostic or monthly support",
+    "Inspectable proof and exact handoff format.",
+    "tooltician.com (public CSP & headers)",
+    "El Rincón de Ébano (owned live store)",
+    "DNSpect & Monedario",
+    "Sample handoff format (illustrative)",
+    "Common questions",
+    "Share the URL and get a direct fit reply in 24–48 h.",
+    "Request scope or pilot"
   ],
   "links": [
     "#contact",
-    "#scope",
+    "#plans",
+    "#contact",
+    "#contact",
+    "#contact",
     "https://github.com/cortega26/cortega26.github.io/blob/master/docs/cloudflare-security-headers.md",
-    "https://github.com/cortega26/cortega26.github.io",
-    "https://github.com/cortega26/DNSpect",
-    "https://monedario.cl",
     "https://elrincondeebano.com",
+    "https://github.com/cortega26/DNSpect",
+    "https://calendly.com/ciortega26",
     "/en/#portfolio",
     "https://calendly.com/ciortega26",
-    "https://calendly.com/ciortega26",
     "/en/privacy/",
-    "/en/cookies/",
-    "#htw-brief-form",
-    "#htw-brief-form",
-    "#htw-brief-form"
+    "/en/cookies/"
   ],
   "formFields": [
+    "htw-faq",
+    "htw-faq",
+    "htw-faq",
+    "htw-faq",
+    "htw-faq",
     "_subject",
     "service",
     "page",
@@ -101,7 +90,7 @@
             "name": "Web Technical Diagnostic",
             "priceCurrency": "USD",
             "price": "69",
-            "description": "$69 (one-time). To know exactly what is technically neglected before paying for fixes.",
+            "description": "$69 (one-time). External technical review with prioritized findings before paying for fixes; credited in full toward implementation.",
             "availability": "https://schema.org/InStock",
             "url": "https://tooltician.com/en/services/web-technical-hygiene/"
           },
@@ -110,7 +99,7 @@
             "name": "Basic Web Hardening",
             "priceCurrency": "USD",
             "price": "499",
-            "description": "From $499 (one-time). To fix the obvious and leave the site technically cleaner, with a verifiable record for the administrator.",
+            "description": "From $499 (one-time). Fixed-scope implementation in 5 business days: security headers, canonical HTTPS, clean redirects, and before/after technical evidence.",
             "availability": "https://schema.org/InStock",
             "url": "https://tooltician.com/en/services/web-technical-hygiene/"
           },
@@ -119,7 +108,7 @@
             "name": "Operational Review & Hardening",
             "priceCurrency": "USD",
             "price": "899",
-            "description": "From $899 (one-time). For sites that need full hardening and operational review, with no deliverable required for management.",
+            "description": "From $899 (one-time). Full hardening plus operational review of forms, DNS, email authentication, and Search Console with admin handoff notes.",
             "availability": "https://schema.org/InStock",
             "url": "https://tooltician.com/en/services/web-technical-hygiene/"
           },
@@ -128,7 +117,7 @@
             "name": "Full Review with Executive Report",
             "priceCurrency": "USD",
             "price": "999",
-            "description": "From $999 (one-time). When the result needs to be presentable to non-technical stakeholders without translation, with full evidence and a roadmap for the next month.",
+            "description": "From $999 (one-time). Full operational review and hardening with before/after screenshots, non-technical executive report, and monthly roadmap.",
             "availability": "https://schema.org/InStock",
             "url": "https://tooltician.com/en/services/web-technical-hygiene/"
           },
@@ -137,7 +126,7 @@
             "name": "Monthly Technical Web Support",
             "priceCurrency": "USD",
             "price": "279",
-            "description": "From $279/mo (per month). To maintain what was fixed and have external technical judgment reviewing the basics regularly.",
+            "description": "From $279/mo (per month). Monthly technical review, lightweight monitoring, public advisory checks on visible dependencies, and agreed small fixes.",
             "availability": "https://schema.org/InStock",
             "url": "https://tooltician.com/en/services/web-technical-hygiene/"
           }
@@ -150,98 +139,42 @@
       "mainEntity": [
         {
           "@type": "Question",
-          "name": "Is this cybersecurity?",
+          "name": "Do you work with WordPress, WooCommerce, Shopify, or Jumpseller?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "It's a layer of web hygiene and basic hardening. It does not replace pentesting, compliance, or a deep security audit."
+            "text": "Only at the external layer (DNS, email authentication, HTTPS, CDN, and passive diagnostics). I do not take on internal WordPress/WooCommerce plugin maintenance or Shopify/Jumpseller theme work; for static sites, Astro, Next, APIs, and custom web infrastructure I cover full implementation."
           }
         },
         {
           "@type": "Question",
-          "name": "What does a low automated header grade mean?",
+          "name": "Is this cybersecurity, and can you guarantee the site will not be hacked?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "It means some security headers expected by modern browsers are missing. It does not automatically mean the site is compromised or that every item is urgent."
+            "text": "No. This is practical web hygiene and verifiable baseline hardening. Anyone credible refuses to promise total security or market basic hygiene as a penetration test."
           }
         },
         {
           "@type": "Question",
-          "name": "Can you guarantee the site will be secure?",
+          "name": "Do you need access to the site up front?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "No. Anyone serious should not promise total security. I can fix visible configurations, document improvements, and reduce reasonable oversights."
+            "text": "Not for the optional $69 external diagnostic. For implementation, least-privilege access to DNS, hosting, CDN, repository, or Search Console is requested only for items in written scope."
           }
         },
         {
           "@type": "Question",
-          "name": "Do you work with WordPress, WooCommerce, or Shopify?",
+          "name": "Do you work with digital agencies as external technical support?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Only at the external layer (DNS, email authentication, HTTPS, CDN, and passive diagnostics). I do not take on internal WordPress/WooCommerce plugin maintenance or Shopify/Jumpseller theme work; for static sites, Astro, Next, APIs, and custom web infrastructure I cover both diagnostics and implementation."
+            "text": "Yes. Agencies use the fixed-scope $499 pilot (5 business days) to offload edge hardening, DNS/email setup, or clean static deployments without adding headcount."
           }
         },
         {
           "@type": "Question",
-          "name": "Do you work with static sites, Astro, Next, or similar?",
+          "name": "Why do USD rates differ from the Spanish UF rates?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Yes. In many cases hardening is resolved in hosting, CDN, server rules, or framework headers."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "Do you need access to the site?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "For external diagnostic, not necessarily. For corrections, controlled access to hosting, CMS, repository, DNS, or the relevant provider is required."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "What if you find something serious?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "I report it with priority, propose a course of action, and if it exceeds the scope, I recommend escalating to a specialist or a deeper audit."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "What if the diagnostic finds nothing relevant?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "It can happen, especially with well-maintained sites. In that case, the report confirms it with evidence. Knowing the basics are solid is valuable before changing hosting, launching a campaign or handing the site to someone else. The diagnostic fee applies regardless, but there are no surprises or additional charges."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "Can the scope grow during the review?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "No. The scope is defined by the contracted plan. If something beyond that scope appears during the review, it is documented in the report with a recommended next step, but not executed without prior agreement."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "Why are you less expensive than a local consultant?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "A US or EU technical consultant typically bills $100–150/hour. The Full Review at $999 is the equivalent of 7–10 hours, with an executive-ready report delivered, not just a call. All deliverables are in English."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "Why are the prices different from the Spanish version?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "The Spanish-language version is calibrated for the Chilean and Latin American market: different currency, different purchasing power, and documentation delivered in Spanish. The international service is priced in USD, delivered entirely in English, and structured to meet the expectations of clients in the US, UK, and European markets, including executive-ready deliverables and formal documentation standards. The technical scope is equivalent; the context of delivery is not."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "Can I hire you if I prefer to work in Spanish?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "Yes. If your site is in English and you need deliverables in English, the international rates apply regardless of your language preference. If you prefer Spanish documentation and local pricing, the Spanish version of this service is the right entry point: same technical scope, calibrated for that market."
+            "text": "The Spanish version is calibrated for Chile and Latin America in UF with Spanish deliverables. The international version is priced in USD with full English documentation and executive-ready handoff."
           }
         }
       ]

@@ -1,36 +1,52 @@
 ---
 import { pricing } from '../data/pricing';
 
-interface Props { lang: 'en' | 'es'; }
+interface Props {
+  lang: 'en' | 'es';
+}
 const { lang } = Astro.props;
 
 const en = {
-  eyebrow: 'FAQ',
-  title: 'Common questions before we start',
+  title: 'Questions before you send a brief',
   faqs: [
-    ['What exactly do you do?', 'Six scoped services: Python automation and data pipelines, recurring data collection, internal tools and APIs, financial and audit systems, static sites and focused front ends, and web technical hygiene. Each one has a stated fit, boundary, deliverable, and documented handoff.'],
-    ['How much does it cost?', `International automation builds start at ${pricing.automation.en.scoped}, with paid scoping from ${pricing.automation.en.scoping} credited toward the build. An optional stabilization retainer starts at ${pricing.automation.en.retainer}. Web technical hygiene starts with a ${pricing.webHygiene.en.diagnostic} diagnostic. Chile and LATAM pricing is available in UF on the Spanish version.`],
-    ['How does a project start?', 'With a free 15-minute diagnostic call to confirm fit. If there is a match, paid scoping locks the inputs, outputs, owner, failure modes, and success criteria in writing; that fee is credited toward the build.'],
-    ['Do you work in English or Spanish?', 'Both. Delivery, documentation, and communication are bilingual. The Spanish-language services are calibrated for the Chilean and Latin American market; the English-language services are priced and delivered for US, UK, and European clients.'],
-    ['Where are you based, and do you work remotely?', "I'm based in Santiago, Chile, and work remotely with clients worldwide. Engagements run async with visible progress in GitHub commits instead of status meetings."],
-    ['What happens after the project is delivered?', 'You get handoff materials (README, operating notes, setup steps, and the failure points worth watching) so the next person can run, debug, and extend the system without me on a call. An optional retainer is available if you want ongoing stabilization.'],
-    ['Is this a one-off build or an ongoing service?', 'Either. Most work is a scoped, fixed-outcome build. If the system needs continued upkeep, a monthly stabilization retainer is available, but it is optional, not a lock-in.'],
-    ['Can I see real examples of your work?', 'Yes. Live systems include El Rincón de Ébano (e-commerce) and Monedario (personal finance for Chile), plus published PyPI packages (bankrecon, rutificador) and open-source tools on GitHub. The work section links each one.'],
+    [
+      `What fits inside the ${pricing.webHygiene.en.essentials} bounded fix — and what stays out of scope?`,
+      `It covers one well-defined technical bottleneck delivered within 5 business days: Python/API automation fixes, DNS/SPF/DKIM/DMARC cleanup, HTTPS and security headers, form delivery fixes, or static/custom web repairs. Internal WordPress/WooCommerce plugins, Shopify/Jumpseller theme edits, and penetration testing are explicitly out of scope.`,
+    ],
+    [
+      `When should I start with the ${pricing.webHygiene.en.diagnostic} diagnostic instead?`,
+      `Use the optional ${pricing.webHygiene.en.diagnostic} external diagnostic only when you are not yet sure what is broken or worth fixing. You receive prioritized findings with evidence, and the full ${pricing.webHygiene.en.diagnostic} is credited if you move to implementation.`,
+    ],
+    [
+      'Do you work as external or white-label support for digital agencies?',
+      'Yes. Agencies use the bounded pilot to offload technical hygiene, DNS/email setup, Python integrations, or clean static deployments without hiring headcount. Deliverables go directly to your team with documented handoff.',
+    ],
+    [
+      'What happens after delivery — and how do larger automation builds work?',
+      `Every engagement ends with before/after verification, code or configuration in your own repository/infrastructure, and a README + runbook so you are never locked in. Larger scoped automation builds start at ${pricing.automation.en.scoped} (scoping from ${pricing.automation.en.scoping}, credited), with optional monthly stabilization from ${pricing.webHygiene.en.retainer}.`,
+    ],
   ],
 };
 
 const es = {
-  eyebrow: 'FAQ',
-  title: 'Preguntas frecuentes antes de empezar',
+  title: 'Preguntas frecuentes antes de escribir',
   faqs: [
-    ['¿Qué haces exactamente?', 'Seis servicios acotados: automatización Python y pipelines de datos, recolección recurrente de datos, herramientas internas y APIs, sistemas financieros y de auditoría, sitios estáticos y frontends acotados, e higiene técnica web. Cada uno declara su encaje, límites, entregable y traspaso documentado.'],
-    ['¿Cuánto cuesta?', `Para Chile y LATAM, una automatización acotada parte desde ${pricing.automation.es.scoped}, con scoping pagado desde ${pricing.automation.es.scoping} que se acredita a la implementación. El retainer opcional parte desde ${pricing.automation.es.retainer} y la higiene técnica web desde un diagnóstico de ${pricing.webHygiene.es.diagnostic}. La versión inglesa muestra las tarifas internacionales en USD.`],
-    ['¿Cómo empieza un proyecto?', 'Con una llamada de diagnóstico gratuita de 15 minutos para confirmar el encaje. Si lo hay, un scoping pagado fija por escrito entradas, salidas, responsable, modos de falla y criterios de éxito; ese valor se acredita a la implementación.'],
-    ['¿Trabajas en español o en inglés?', 'En ambos. La entrega, la documentación y la comunicación son bilingües. Los servicios en español están calibrados para el mercado chileno y latinoamericano; los servicios en inglés están cotizados y entregados para clientes de EE. UU., Reino Unido y Europa.'],
-    ['¿Dónde estás y trabajas de forma remota?', 'Estoy en Santiago de Chile y trabajo de forma remota con clientes de todo el mundo. Los proyectos se llevan de forma asíncrona, con progreso visible en commits de GitHub en lugar de reuniones de estado.'],
-    ['¿Qué pasa después de entregar el proyecto?', 'Recibes materiales de traspaso (README, notas operativas, pasos de setup y los puntos de falla que conviene vigilar) para que la siguiente persona pueda operar, depurar y extender el sistema sin necesitarme en una llamada. Si quieres mantención continua, hay un retainer opcional.'],
-    ['¿Es un trabajo puntual o un servicio continuo?', 'Cualquiera de los dos. La mayoría es una entrega acotada de resultado fijo. Si el sistema necesita mantención, hay un retainer mensual de estabilización disponible, pero es opcional, no un amarre.'],
-    ['¿Puedo ver ejemplos reales de tu trabajo?', 'Sí. Entre los sistemas en producción están El Rincón de Ébano (e-commerce) y Monedario (finanzas personales para Chile), además de paquetes publicados en PyPI (bankrecon, rutificador) y herramientas open source en GitHub. La sección de trabajo enlaza cada uno.'],
+    [
+      `¿Qué entra en el piloto de ${pricing.webHygiene.es.essentials} y qué queda fuera?`,
+      `Cubre un cuello de botella técnico acotado (tope 4 horas, entrega en ≤ 5 días hábiles): automatización Python o APIs, DNS y correo (SPF/DKIM/DMARC), HTTPS y cabeceras HTTP, formularios que fallan o sitios estáticos y a medida. Quedan fuera mantención interna de plugins WordPress/WooCommerce, temas Shopify/Jumpseller y pentesting.`,
+    ],
+    [
+      `¿Cuándo conviene partir con el diagnóstico de ${pricing.webHygiene.es.diagnostic}?`,
+      `Solo cuando todavía no está claro qué falla o si vale la pena intervenir. El diagnóstico externo de ${pricing.webHygiene.es.diagnostic} entrega evidencia priorizada y se descuenta completo si luego pasas a implementación.`,
+    ],
+    [
+      '¿Trabajas con agencias digitales en modalidad externa o marca blanca?',
+      `Sí. Agencias usan el piloto de ${pricing.webHygiene.es.essentials} para delegar hardening de borde, DNS/correo, integraciones Python o despliegues limpios sin sumar nómina. El entregable y la documentación van directo a tu equipo.`,
+    ],
+    [
+      '¿Qué recibo al cierre y cómo funcionan proyectos más grandes?',
+      `Recibes verificación observable antes/después, el código o configuración en tu propia cuenta/repositorio y README + runbook para operar sin dependencia. Proyectos mayores de automatización parten desde ${pricing.automation.es.scoped} (scoping desde ${pricing.automation.es.scoping}, acreditable), con soporte mensual opcional desde ${pricing.webHygiene.es.retainer}.`,
+    ],
   ],
 };
 
@@ -48,30 +64,34 @@ const faqJsonLd = {
 ---
 <section class="section" id="faq">
   <script type="application/ld+json" is:inline set:html={JSON.stringify(faqJsonLd)} />
-  <div class="container section-stack">
-    <div class="section-header section-header--center">
-      <span class="section-eyebrow reveal">{c.eyebrow}</span>
-      <h2 class="section-title reveal">{c.title}</h2>
-      <div class="divider reveal"></div>
-    </div>
-    <div class="faq-accordion">
-      {c.faqs.map(([question, answer], index) => (
-        <details class={`faq-item reveal reveal-delay-${(index % 2) + 1}`}>
-          <summary class="faq-question">{question}</summary>
-          <p class="faq-answer body-copy">{answer}</p>
-        </details>
-      ))}
+  <div class="container">
+    <div class="faq-layout">
+      <div class="faq-head">
+        <h2 class="section-title">{c.title}</h2>
+      </div>
+      <div class="faq-accordion">
+        {c.faqs.map(([question, answer]) => (
+          <details class="faq-item" name="home-faq">
+            <summary class="faq-question">{question}</summary>
+            <p class="faq-answer">{answer}</p>
+          </details>
+        ))}
+      </div>
     </div>
   </div>
 </section>
 
 <style>
+.faq-layout {
+  display: grid;
+  grid-template-columns: minmax(220px, 0.7fr) minmax(0, 1.3fr);
+  gap: clamp(1.5rem, 4vw, 3.5rem);
+  align-items: start;
+}
+
 .faq-accordion {
   display: grid;
-  gap: 0;
-  border-top: 1px solid var(--clr-border);
-  max-width: 820px;
-  margin-inline: auto;
+  border-top: 1px solid var(--clr-border-strong);
 }
 
 .faq-item {
@@ -79,23 +99,23 @@ const faqJsonLd = {
 }
 
 .faq-item[open] {
-  background: rgba(255, 255, 255, 0.01);
+  background: rgba(241, 245, 249, 0.02);
 }
 
 .faq-question {
-  padding: 1rem var(--sp-4);
+  padding: 1.15rem 0.5rem 1.15rem 0;
   font-family: var(--ff-heading);
-  font-size: 0.95rem;
-  font-weight: 600;
+  font-size: 1rem;
+  font-weight: 700;
   color: var(--clr-text);
   cursor: pointer;
   list-style: none;
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
-  gap: 1rem;
-  letter-spacing: -0.02em;
-  transition: color 150ms;
+  gap: 1.25rem;
+  letter-spacing: -0.015em;
+  transition: color var(--dur-fast);
 }
 
 .faq-question:hover {
@@ -109,23 +129,28 @@ const faqJsonLd = {
 .faq-question::after {
   content: '+';
   font-family: var(--ff-label);
-  font-size: 1rem;
+  font-size: 1.1rem;
   color: var(--clr-accent);
-  opacity: 0.5;
   flex-shrink: 0;
-  transition: transform 200ms, opacity 150ms;
+  line-height: 1.2;
 }
 
 .faq-item[open] .faq-question::after {
   content: '−';
-  opacity: 0.7;
 }
 
 .faq-answer {
-  padding: 0 var(--sp-4) 1.25rem;
-  font-size: 0.88rem;
-  line-height: 1.7;
+  padding: 0 1.5rem 1.25rem 0;
+  font-size: 0.92rem;
+  line-height: 1.65;
   color: var(--clr-text-muted);
-  max-width: 68ch;
+  max-width: 64ch;
+}
+
+@media (max-width: 860px) {
+  .faq-layout {
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+  }
 }
 </style>

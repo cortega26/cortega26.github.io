@@ -1,77 +1,45 @@
 {
-  "title": "Mantención Técnica Web | Tooltician",
+  "title": "Higiene Técnica Web y Corrección Acotada | Tooltician",
   "canonical": "https://tooltician.com/es/servicios/higiene-tecnica-web/",
   "headings": [
-    "Tu sitio funciona, pero nadie está cuidando lo técnico",
-    "Lo que no se mira, se vuelve invisible hasta que cuesta",
-    "Formulario que no avisa",
-    "Correos que caen en spam",
-    "Certificado o redirecciones descuidadas",
-    "Nadie mirando Search Console",
-    "Lo que suele pasar",
-    "La asimetría real",
-    "Elige según tu situación, no según una tabla",
-    "Solo quiero saber si hay algo mal",
-    "El sitio genera consultas o ventas",
-    "Nadie lo va a mirar después",
-    "Vengo de una alerta automática",
-    "Compra tranquilidad antes de comprar implementación",
-    "1 UF para saber qué corregir, qué ignorar y qué revisar después",
-    "Qué reviso cuando alguien tiene que mirar lo básico",
-    "No todo C es crisis",
-    "No todo hallazgo se corrige hoy",
-    "No todo acceso se pide de entrada",
-    "Seguridad de navegador y transporte",
-    "Correo, DNS e infraestructura",
-    "Contenido, formularios y operación continua",
-    "Sales con una decisión, no con una lista infinita",
-    "Lo que este servicio no promete",
-    "Registro ejecutivo de hallazgos",
-    "Resumen para dirección",
-    "Accesos y límites operativos",
-    "Tres decisiones, no cinco precios compitiendo",
-    "Diagnóstico Técnico Web",
-    "Hardening o Revisión Operativa",
-    "Soporte Técnico Web Mensual",
-    "Si el sitio influye en leads o reputación, la Integral suele ser la opción racional.",
-    "Detalle comparativo",
-    "Diagnóstico Técnico Web",
+    "Corrige lo técnico que falla en silencio en tu sitio.",
+    "Qué se corrige y qué queda explícitamente fuera.",
+    "Qué entra en alcance",
+    "Qué queda fuera (sin letra chica)",
+    "Tres decisiones claras, con tarifas públicas en UF.",
     "Hardening Web Básico",
-    "Revisión y Hardening Operativo",
-    "Revisión Integral con Reporte Ejecutivo",
-    "Soporte Técnico Web Mensual",
-    "No es lo mismo que contratar a alguien en Workana o Fiverr",
-    "Dónde encaja mejor",
-    "Sitio web corporativo o a medida de pyme",
-    "Agencia web",
-    "Empresa B2B",
-    "Profesional, consultora o e-commerce pequeño",
-    "Preguntas que conviene responder con precisión",
-    "Parte por saber qué pasa",
-    "Diagnóstico técnico web: 1 UF",
-    "Solicita tu diagnóstico"
+    "Revisión Integral",
+    "Diagnóstico o soporte",
+    "Evidencia pública y formato real de entrega.",
+    "tooltician.com (CSP + cabeceras públicas)",
+    "El Rincón de Ébano (operación propia)",
+    "DNSpect y Monedario",
+    "Ejemplo de formato de entrega (ilustrativo)",
+    "Preguntas frecuentes",
+    "Comparte la URL y te confirmo encaje en 24–48 h hábiles.",
+    "Solicitar alcance o piloto"
   ],
   "links": [
     "#brief",
-    "#diagnostico",
+    "#planes",
     "#brief",
-    "#brief",
-    "#planes-detalle",
     "#brief",
     "#brief",
     "https://github.com/cortega26/cortega26.github.io/blob/master/docs/cloudflare-security-headers.md",
-    "https://github.com/cortega26/cortega26.github.io",
-    "https://github.com/cortega26/DNSpect",
-    "https://monedario.cl",
     "https://elrincondeebano.com",
-    "/es/#portfolio",
-    "/es/guias/auditoria-tecnica-web-negocios-pequenos/",
+    "https://github.com/cortega26/DNSpect",
     "https://calendly.com/ciortega26",
+    "/es/#portfolio",
     "https://calendly.com/ciortega26",
     "/es/privacy/",
     "/es/cookies/"
   ],
   "formFields": [
+    "htw-faq",
+    "htw-faq",
+    "htw-faq",
+    "htw-faq",
+    "htw-faq",
     "_subject",
     "service",
     "page",
@@ -121,7 +89,7 @@
             "name": "Diagnóstico Técnico Web",
             "priceCurrency": "CLF",
             "price": "1",
-            "description": "1 UF (pago único). Para saber con certeza qué está técnicamente descuidado antes de pagar por correcciones.",
+            "description": "1 UF (pago único). Revisión externa inicial con reporte priorizado antes de pagar por correcciones; se descuenta si implementas.",
             "availability": "https://schema.org/InStock",
             "url": "https://tooltician.com/es/servicios/higiene-tecnica-web/"
           },
@@ -130,7 +98,7 @@
             "name": "Hardening Web Básico",
             "priceCurrency": "CLF",
             "price": "7",
-            "description": "Desde 7 UF (por implementación). Para corregir lo evidente y dejar el sitio técnicamente más sobrio, con registro verificable para el administrador.",
+            "description": "Desde 7 UF (por implementación). Corrección acotada en 5 días hábiles: cabeceras HTTP, HTTPS canónico, redirecciones y reporte técnico antes/después.",
             "availability": "https://schema.org/InStock",
             "url": "https://tooltician.com/es/servicios/higiene-tecnica-web/"
           },
@@ -139,7 +107,7 @@
             "name": "Revisión y Hardening Operativo",
             "priceCurrency": "CLF",
             "price": "13",
-            "description": "Desde 13 UF (por implementación). Para sitios que necesitan hardening y revisión operativa completa, sin requerimiento de entregable para dirección.",
+            "description": "Desde 13 UF (por implementación). Hardening completo más revisión operativa de formularios, DNS, correo y Search Console con notas para administrador.",
             "availability": "https://schema.org/InStock",
             "url": "https://tooltician.com/es/servicios/higiene-tecnica-web/"
           },
@@ -148,7 +116,7 @@
             "name": "Revisión Integral con Reporte Ejecutivo",
             "priceCurrency": "CLF",
             "price": "15",
-            "description": "Desde 15 UF (por implementación). Para cuando el resultado debe poder mostrarse a perfiles no técnicos sin traducción, con evidencia completa y hoja de ruta para el mes siguiente.",
+            "description": "Desde 15 UF (por implementación). Revisión y hardening operativo completo con evidencia antes/después, reporte ejecutivo para dirección y hoja de ruta mensual.",
             "availability": "https://schema.org/InStock",
             "url": "https://tooltician.com/es/servicios/higiene-tecnica-web/"
           },
@@ -157,7 +125,7 @@
             "name": "Soporte Técnico Web Mensual",
             "priceCurrency": "CLF",
             "price": "4",
-            "description": "Desde 4 UF/mes (mensual). Para mantener lo corregido y tener criterio técnico externo mirando lo básico con regularidad.",
+            "description": "Desde 4 UF/mes (mensual). Revisión periódica, monitoreo liviano, alertas de dependencias con advisories públicos y pequeñas correcciones acordadas.",
             "availability": "https://schema.org/InStock",
             "url": "https://tooltician.com/es/servicios/higiene-tecnica-web/"
           }
@@ -170,114 +138,42 @@
       "mainEntity": [
         {
           "@type": "Question",
-          "name": "¿Esto es ciberseguridad?",
+          "name": "¿Trabajas con WordPress, WooCommerce, Shopify o Jumpseller?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Es una capa de higiene técnica y hardening web básico. No reemplaza pentesting, compliance ni una auditoría profunda."
+            "text": "Solo en la capa externa (DNS, autenticación de correo, HTTPS, CDN y diagnóstico pasivo). No tomo mantención interna de plugins WordPress/WooCommerce ni edición de temas Shopify o Jumpseller; en sitios estáticos, Astro, Next, APIs o infraestructura propia sí cubro diagnóstico e implementación completa."
           }
         },
         {
           "@type": "Question",
-          "name": "¿Qué significa una mala nota en un verificador automático de headers?",
+          "name": "¿Esto es ciberseguridad o garantizas que el sitio no será hackeado?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Significa que faltan algunos headers de seguridad esperados por navegadores modernos. No significa automáticamente que el sitio esté comprometido ni que todo deba corregirse de inmediato."
+            "text": "No. Es higiene técnica web y hardening básico verificable. Nadie serio debería prometer seguridad total ni vender esto como sustituto de un pentest o auditoría de compliance."
           }
         },
         {
           "@type": "Question",
-          "name": "¿Puedes garantizar que el sitio será seguro?",
+          "name": "¿Necesitas acceso al sitio desde el inicio?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "No. Nadie serio debería prometer seguridad total. Sí puedo corregir configuraciones visibles, documentar mejoras y reducir descuidos razonables."
+            "text": "Para el diagnóstico externo de 1 UF no hace falta acceso. Para implementar correcciones sí se requiere acceso mínimo controlado a DNS, hosting, CDN, repositorio o Search Console según el alcance acordado."
           }
         },
         {
           "@type": "Question",
-          "name": "¿Trabajas con WordPress, WooCommerce o Shopify?",
+          "name": "¿Cómo funciona para agencias digitales?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Solo en la capa externa (DNS, correo, HTTPS, CDN y diagnóstico pasivo). No tomo mantención interna de plugins WordPress/WooCommerce ni temas de Shopify o Jumpseller; para sitios estáticos, Astro, Next, APIs o infraestructura propia sí cubro diagnóstico e implementación."
+            "text": "Agencias usan el piloto acotado de 7 UF en 5 días hábiles para delegar higiene técnica, DNS/correo o despliegues limpios de clientes sin cargar a su equipo creativo ni abrir nómina fija."
           }
         },
         {
           "@type": "Question",
-          "name": "¿Trabajas con sitios estáticos, Astro, Next o similares?",
+          "name": "¿Por qué los precios están en UF y qué pasa si el diagnóstico no halla nada urgente?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Sí. En muchos casos el hardening se resuelve en hosting, CDN, reglas del servidor o headers del framework."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "¿Necesitas acceso al sitio?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "Para diagnóstico externo, no necesariamente. Para corregir, sí se requiere acceso controlado al hosting, CMS, repositorio, DNS o proveedor correspondiente."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "¿Qué pasa si detectas algo grave?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "Lo informo con prioridad, propongo un curso de acción y, si excede el alcance, recomiendo derivar a un especialista o a una auditoría más profunda."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "¿Por qué los precios están en UF?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "Porque esta versión está orientada al mercado chileno y la UF mantiene mejor el valor de referencia frente a la inflación: expresa el costo del servicio sin que fluctúe semana a semana. La cotización final se emite en CLP según el valor de la UF el día de la propuesta. Para clientes fuera de Chile, la propuesta se cotiza en USD o moneda acordada."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "¿Qué pasa si el diagnóstico no encuentra nada relevante?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "Puede ocurrir, especialmente en sitios bien mantenidos. En ese caso el reporte lo confirma con evidencia: saber que lo básico está bien también tiene valor, especialmente antes de cambiar hosting, proveedor o lanzar una campaña. El valor del diagnóstico aplica igual."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "¿El alcance puede crecer durante la revisión?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "No. El alcance está definido por el plan contratado. Si durante la revisión aparece algo que excede ese alcance, queda documentado en el reporte con una recomendación de siguiente paso, pero no se ejecuta sin acuerdo previo."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "¿El precio es negociable?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "Los valores están fijados en UF para mantener una referencia estable. Para agencias con varios sitios o proyectos de mayor volumen, podemos acordar condiciones distintas. Escríbeme con el contexto y lo vemos."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "¿Los precios son los mismos en todos los países?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "No. Los planes en esta versión están cotizados en UF para el mercado chileno, con documentación en español adaptada a ese contexto. Para clientes fuera de Chile, la propuesta se emite en USD o moneda acordada, con ajuste de alcance según idioma de entrega, zona horaria y nivel de documentación requerido. La diferencia no es de calidad: es de contexto operativo."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "¿Puedo contratar desde Argentina, México o España aunque vea la página en español?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "Sí. La versión en español está pensada para el mercado hispanohablante en general, no solo para Chile. La propuesta se puede adaptar a tu moneda, zona horaria y contexto específico. Escríbeme con el detalle y lo vemos."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "¿El servicio es igual al de la versión en inglés?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "El nivel técnico aplicado es el mismo. Lo que difiere es el alcance del entregable: idioma de la documentación, estándar de presentación y calibración de precio al mercado local. No es una versión de menor calidad, sino una versión diseñada para un contexto de operación distinto."
+            "text": "La UF mantiene estable la referencia en Chile y la propuesta se emite en CLP al valor del día (para clientes internacionales existe la versión en USD). Si el diagnóstico confirma que lo básico está bien, el reporte lo deja documentado con evidencia antes de migrar hosting o lanzar campaña."
           }
         }
       ]

@@ -12,93 +12,38 @@ const canonical = `https://tooltician.com${group.paths.es}`;
 const alternates = alternatesFor('service:htw');
 
 const navItems = [
-  { href: '#problema', label: 'Problema' },
-  { href: '#diagnostico', label: 'Diagnóstico' },
-  { href: '#entregables', label: 'Entregables' },
+  { href: '#alcance', label: 'Alcance' },
   { href: '#planes', label: 'Planes' },
   { href: '#evidencia', label: 'Evidencia' },
   { href: '#faq', label: 'FAQ' },
-  { href: '#brief', label: 'Solicitar' },
 ];
 
 const pricingNote =
-  'Precios de referencia para Chile y LATAM expresados en UF. La cotización fija el alcance y la equivalencia de pago vigente al emitir la propuesta. La versión inglesa muestra la tarifa internacional en USD.';
+  'Precios de referencia para Chile y LATAM expresados en UF. La cotización fija el alcance y el equivalente en CLP según la UF del día. La versión inglesa muestra tarifas internacionales en USD.';
 
-// Primary CTAs now scroll to the in-page intake form (#brief) instead of
-// opening a mailto: lower friction, qualified capture, and tracked events.
-const diagnosticHref = '#brief';
-const diagnosticCta = `Solicitar diagnóstico de ${pricing.webHygiene.es.diagnostic}`;
-
-const symptoms = [
-  ['Formulario que no avisa', 'El sitio recibe visitas, pero nadie confirma si las consultas llegan, quedan registradas o se pierden en silencio.'],
-  ['Correos que caen en spam', 'SPF, DKIM o DMARC mal configurados pueden afectar cotizaciones, seguimiento comercial y confianza del dominio.'],
-  ['Certificado o redirecciones descuidadas', 'HTTPS, www/no-www y rutas duplicadas pueden verse menores hasta que rompen campañas, SEO o confianza.'],
-  ['Nadie mirando Search Console', 'Errores de cobertura, páginas excluidas o señales de indexación pueden pasar semanas sin que alguien los vea.'],
-];
-
-const diagnosticPromise = [
-  ['Precio', pricing.webHygiene.es.diagnostic, 'valor fijo en UF para Chile y LATAM'],
-  ['Respuesta', '24–48 h', 'hábiles para confirmar contexto y disponibilidad'],
-  ['Entrega', 'Reporte breve', 'hallazgos priorizados, evidencia y siguiente paso'],
-  ['Crédito', 'Descontable', 'si luego contratas implementación'],
-];
-
-const decisionTriggers = [
-  ['Solo quiero saber si hay algo mal', 'Parte con diagnóstico. Evitas pagar correcciones antes de saber cuáles importan.'],
-  ['El sitio genera consultas o ventas', 'La Revisión Integral suele ser la opción prudente: evidencia, reporte ejecutivo y hoja de ruta.'],
-  ['Nadie lo va a mirar después', 'El soporte mensual convierte la revisión en hábito operativo, no en evento aislado.'],
-  ['Vengo de una alerta automática', 'No todo puntaje bajo es urgente. Primero conviene separar señal real de ruido.'],
-];
-
-const judgmentExamples = [
-  ['No todo C es crisis', 'Una nota baja en una herramienta puede ser un pendiente real, una decisión razonable o una restricción del hosting. El diagnóstico explica cuál es cuál.'],
-  ['No todo hallazgo se corrige hoy', 'Si algo no afecta leads, reputación, correo o operación, puede quedar documentado para el siguiente ciclo en vez de inflar el alcance.'],
-  ['No todo acceso se pide de entrada', 'Primero miro lo visible. Solo pido hosting, DNS, CMS o Search Console cuando la corrección lo justifica.'],
-];
-
-const reviewGroups = [
+const fixAreas = [
   {
-    title: 'Seguridad de navegador y transporte',
-    items: [
-      'Headers de seguridad: ayudan a que el navegador aplique restricciones razonables frente a cargas externas, iframes, permisos y exposición innecesaria de información.',
-      'HTTPS y redirecciones: evitan rutas duplicadas, inconsistencias entre dominios y señales técnicas que erosionan confianza.',
-      'HSTS cuando corresponde: refuerza el uso consistente de HTTPS cuando la configuración y el contexto del sitio lo permiten sin fricción operativa.',
-      'Exposición de headers y rendimiento básico: identifico respuestas del servidor que añaden ruido, exponen más de la cuenta o vuelven el sitio menos predecible.',
-    ],
+    name: 'Formularios y rutas críticas',
+    detail: 'Pruebas reales de entrega, validación de destino, manejo de errores y corrección de enlaces 404 visibles que silencian consultas.',
   },
   {
-    title: 'Correo, DNS e infraestructura',
-    items: [
-      'SPF, DKIM y DMARC básico: ayudan a reducir desorden técnico y señales evitables de mala configuración, sin reemplazar una estrategia completa de correo.',
-      'DNS básico: reviso delegación, registros críticos y puntos donde un error pequeño puede dejar correo o sitio en una zona gris.',
-      'Backups y puntos de recuperación: verifico si existe una base mínima de reversibilidad antes de tocar algo importante.',
-    ],
+    name: 'Correo corporativo y DNS',
+    detail: 'Revisión y ajuste de SPF, DKIM, DMARC y registros DNS críticos para evitar rebotes, desorden técnico o correos comerciales cayendo en spam.',
   },
   {
-    title: 'Contenido, formularios y operación continua',
-    items: [
-      'Formularios críticos: un sitio puede verse perfecto y estar perdiendo oportunidades si el formulario de contacto falla en silencio.',
-      'Search Console, sitemap y robots.txt: detectan errores de indexación, cobertura y señalización técnica que nadie suele mirar después del lanzamiento.',
-      'Errores 404 relevantes: corrijo o priorizo enlaces rotos y rutas visibles que afectan experiencia, confianza y captura de demanda existente.',
-      'Dependencias visibles y configuración de borde: reviso cabeceras de servidor/CDN, rutas públicas y señales de abandono técnico en sitios estáticos o a medida.',
-      'Documentación operativa mínima: dejo claro qué se hizo, qué queda pendiente y dónde mirar la próxima vez.',
-    ],
+    name: 'HTTPS, redirecciones y cabeceras HTTP/TLS',
+    detail: 'Canonicalización de dominio (www/no-www), redirecciones limpias, HSTS cuando corresponde y cabeceras de navegador razonables sin romper recursos.',
+  },
+  {
+    name: 'Search Console, indexación y traspaso',
+    detail: 'Revisión de sitemap, robots.txt, cobertura y entrega de evidencia antes/después más checklist técnico para quien administre el sitio.',
   },
 ];
 
-const deliverables = [
-  'Lista priorizada de hallazgos: qué importa ahora, qué puede esperar y qué es ruido automático.',
-  'Correcciones aplicadas cuando entran en alcance y acceso disponible.',
-  'Evidencia antes/después con capturas y notas verificables.',
-  'Reporte ejecutivo entendible para perfiles no técnicos.',
-  'Notas técnicas y checklist operativo para el siguiente ciclo.',
-  'Recomendaciones futuras cuando algo excede el alcance razonable.',
-];
-
-const sampleRows = [
-  ['Formulario sin prueba reciente', 'Posible pérdida silenciosa de leads.', 'Enviar prueba controlada, revisar destino, respuesta y registro de entrega.', 'Prioridad alta'],
-  ['Correo corporativo sin DKIM activo', 'Mayor probabilidad de spam y menor confianza al responder cotizaciones.', 'Configurar firma digital y verificar propagación DNS.', 'Prioridad alta'],
-  ['Sitemap sin revisión en Search Console', 'Errores de cobertura pueden pasar semanas sin atención.', 'Validar sitemap, revisar páginas excluidas y documentar hallazgos.', 'Siguiente ciclo'],
+const exclusions = [
+  'Mantención interna de plugins WordPress/WooCommerce o edición de temas Shopify y Jumpseller (solo cubro la capa externa: DNS, correo, HTTPS, CDN y diagnóstico pasivo).',
+  'Pentesting, auditoría formal de compliance, respuesta forense a incidentes o promesas de “seguridad total”.',
+  'Rediseños visuales completos o desarrollo de funcionalidades de negocio nuevas fuera del alcance acordado.',
 ];
 
 const plans = [
@@ -107,135 +52,76 @@ const plans = [
     priceLabel: pricing.webHygiene.es.diagnostic,
     priceApprox: 'pago único',
     priceValue: priceAmount(pricing.webHygiene.es.diagnostic),
-    note: 'El valor se aplica como crédito al contratar cualquier plan de implementación.',
-    intro: 'Para saber con certeza qué está técnicamente descuidado antes de pagar por correcciones.',
-    items: [
-      'Revisión técnica externa de headers de seguridad, políticas del navegador y respuestas HTTP.',
-      'Chequeo de HTTPS, redirecciones, DNS básico y autenticación de correo.',
-      'Revisión de sitemap, robots.txt y formularios visibles.',
-      'Mini reporte con hallazgos priorizados y siguiente paso claro.',
-    ],
+    intro: 'Revisión externa inicial con reporte priorizado antes de pagar por correcciones; se descuenta si implementas.',
   },
   {
     name: 'Hardening Web Básico',
     priceLabel: `Desde ${pricing.webHygiene.es.essentials}`,
     priceApprox: 'por implementación',
     priceValue: priceAmount(pricing.webHygiene.es.essentials),
-    note: 'Para sitios simples o corporativos sin requerimiento de entregable ejecutivo.',
-    intro: 'Para corregir lo evidente y dejar el sitio técnicamente más sobrio, con registro verificable para el administrador.',
-    items: [
-      'Corrección de headers de seguridad y política de navegador razonable.',
-      'HTTPS canónico, redirecciones limpias y HSTS cuando corresponde.',
-      'Revisión y limpieza de headers de respuesta innecesarios.',
-      'Informe técnico antes/después para el administrador del sitio.',
-    ],
+    intro: 'Corrección acotada en 5 días hábiles: cabeceras HTTP, HTTPS canónico, redirecciones y reporte técnico antes/después.',
+    recommended: true,
   },
   {
     name: 'Revisión y Hardening Operativo',
     priceLabel: `Desde ${pricing.webHygiene.es.operational}`,
     priceApprox: 'por implementación',
     priceValue: priceAmount(pricing.webHygiene.es.operational),
-    note: `Opción útil si hay administrador técnico. Si debes mostrar resultados a gerencia, la Integral suele cerrar mejor por ${pricing.webHygiene.es.executiveUpgrade} más.`,
-    intro: 'Para sitios que necesitan hardening y revisión operativa completa, sin requerimiento de entregable para dirección.',
-    items: [
-      'Hardening web completo: headers, HTTPS canónico y HSTS.',
-      'Revisión de formularios, Search Console, DNS, email auth y errores visibles.',
-      'Checklist operativo para el próximo ciclo de mantención.',
-      'Notas técnicas con pendientes priorizados para el administrador.',
-    ],
+    intro: 'Hardening completo más revisión operativa de formularios, DNS, correo y Search Console con notas para administrador.',
   },
   {
     name: 'Revisión Integral con Reporte Ejecutivo',
     priceLabel: `Desde ${pricing.webHygiene.es.integral}`,
     priceApprox: 'por implementación',
     priceValue: priceAmount(pricing.webHygiene.es.integral),
-    note: 'Recomendado para sitios que influyen en leads, reputación o ventas.',
-    intro: 'Para cuando el resultado debe poder mostrarse a perfiles no técnicos sin traducción, con evidencia completa y hoja de ruta para el mes siguiente.',
-    recommended: true,
-    items: [
-      'Reporte ejecutivo en lenguaje de negocio, presentable a dirección sin intermediario técnico.',
-      'Revisión y hardening operativo completo: headers, HTTPS, DNS, formularios, Search Console.',
-      'Evidencia antes/después con capturas, fechas y notas verificables.',
-      'Hoja de ruta de monitoreo mensual: define exactamente qué entraría en el soporte recurrente.',
-    ],
+    intro: 'Revisión y hardening operativo completo con evidencia antes/después, reporte ejecutivo para dirección y hoja de ruta mensual.',
   },
   {
     name: 'Soporte Técnico Web Mensual',
     priceLabel: `Desde ${pricing.webHygiene.es.retainer}`,
     priceApprox: 'mensual',
     priceValue: priceAmount(pricing.webHygiene.es.retainer),
-    note: 'Continuación natural de la Revisión Integral. Sin contratación interna.',
-    intro: 'Para mantener lo corregido y tener criterio técnico externo mirando lo básico con regularidad.',
-    items: [
-      'Revisión mensual basada en la hoja de ruta entregada en la revisión inicial.',
-      'Monitoreo liviano y alertas razonables.',
-      'Revisión de dependencias visibles con alertas de seguridad documentadas: versiones desactualizadas con vulnerabilidades conocidas según advisories públicos.',
-      'Pequeñas correcciones dentro de un bloque de horas acordado.',
-      'Reporte breve mensual con estado, cambios aplicados y próximos pasos.',
-    ],
+    intro: 'Revisión periódica, monitoreo liviano, alertas de dependencias con advisories públicos y pequeñas correcciones acordadas.',
   },
-];
-
-const useCases = [
-  ['Sitio web corporativo o a medida de pyme', 'El sitio funciona, pero nadie revisa formularios, headers, DNS, HTTPS, respaldos ni Search Console con periodicidad.'],
-  ['Agencia web', 'La agencia diseña y publica sitios, pero no quiere cargar a su equipo con mantenimiento técnico recurrente de bajo margen.'],
-  ['Empresa B2B', 'El sitio recibe leads. Si el formulario falla o la señal técnica se degrada, la pérdida llega antes de que alguien la note.'],
-  ['Profesional, consultora o e-commerce pequeño', 'La presencia web es parte de la reputación o del canal de venta. Un descuido técnico visible reduce confianza sin necesidad de un incidente mayor. Necesita revisar HTTPS, formularios, errores, DNS y señales técnicas básicas sin sumar una contratación completa.'],
 ];
 
 const tableFeatures = [
   ['Diagnóstico externo inicial', true, true, true, true, false],
   ['Hardening de headers + HTTPS canónico', false, true, true, true, false],
   ['Revisión de formularios, DNS y email auth', false, false, true, true, false],
-  ['Reporte / notas técnicas para el administrador', true, true, true, true, true],
+  ['Notas técnicas y checklist para administrador', true, true, true, true, true],
   ['Evidencia antes/después con capturas', false, false, false, true, false],
   ['Reporte ejecutivo en lenguaje de negocio', false, false, false, true, false],
-  ['Hoja de ruta de monitoreo mensual', false, false, false, true, true],
   ['Monitoreo mensual + correcciones periódicas', false, false, false, false, true],
 ];
 
-const commercialPaths = [
-  {
-    label: 'Antes de corregir, entiende',
-    title: 'Diagnóstico Técnico Web',
-    price: pricing.webHygiene.es.diagnostic,
-    body: 'Para saber si el sitio tiene descuidos visibles antes de pagar por correcciones. Reduce el arrepentimiento: primero criterio, después implementación.',
-    cta: `Solicitar diagnóstico de ${pricing.webHygiene.es.diagnostic}`,
-    href: diagnosticHref,
-  },
-  {
-    label: 'Corregir sin sobreactuar',
-    title: 'Hardening o Revisión Operativa',
-    price: `desde ${pricing.webHygiene.es.essentials}`,
-    body: 'Para corregir lo que sí vale la pena tocar: headers, HTTPS, DNS, formularios, Search Console y evidencia antes/después.',
-    cta: 'Ver planes de corrección',
-    href: '#planes-detalle',
-  },
-  {
-    label: 'Dejar de acordarse tarde',
-    title: 'Soporte Técnico Web Mensual',
-    price: `desde ${pricing.webHygiene.es.retainer}`,
-    body: 'Para que alguien revise lo básico con regularidad sin contratar un perfil técnico interno.',
-    cta: 'Consultar soporte mensual',
-    href: '#brief',
-  },
+const sampleRows = [
+  ['Formulario sin confirmación de envío', 'Pérdida silenciosa de leads comerciales.', 'Prueba controlada, verificación de destino y registro antes/después.', 'Resuelto'],
+  ['Dominio sin DKIM ni DMARC activo', 'Cotizaciones y respuestas marcadas como spam.', 'Configuración de registros DNS y validación de propagación.', 'Resuelto'],
+  ['Sitemap desactualizado en Search Console', 'Rutas excluidas o 404 visibles por semanas.', 'Corrección de sitemap/redirecciones y checklist para el próximo ciclo.', 'Documentado'],
 ];
 
 const faqs = [
-  ['¿Esto es ciberseguridad?', 'Es una capa de higiene técnica y hardening web básico. No reemplaza pentesting, compliance ni una auditoría profunda.'],
-  ['¿Qué significa una mala nota en un verificador automático de headers?', 'Significa que faltan algunos headers de seguridad esperados por navegadores modernos. No significa automáticamente que el sitio esté comprometido ni que todo deba corregirse de inmediato.'],
-  ['¿Puedes garantizar que el sitio será seguro?', 'No. Nadie serio debería prometer seguridad total. Sí puedo corregir configuraciones visibles, documentar mejoras y reducir descuidos razonables.'],
-  ['¿Trabajas con WordPress, WooCommerce o Shopify?', 'Solo en la capa externa (DNS, correo, HTTPS, CDN y diagnóstico pasivo). No tomo mantención interna de plugins WordPress/WooCommerce ni temas de Shopify o Jumpseller; para sitios estáticos, Astro, Next, APIs o infraestructura propia sí cubro diagnóstico e implementación.'],
-  ['¿Trabajas con sitios estáticos, Astro, Next o similares?', 'Sí. En muchos casos el hardening se resuelve en hosting, CDN, reglas del servidor o headers del framework.'],
-  ['¿Necesitas acceso al sitio?', 'Para diagnóstico externo, no necesariamente. Para corregir, sí se requiere acceso controlado al hosting, CMS, repositorio, DNS o proveedor correspondiente.'],
-  ['¿Qué pasa si detectas algo grave?', 'Lo informo con prioridad, propongo un curso de acción y, si excede el alcance, recomiendo derivar a un especialista o a una auditoría más profunda.'],
-  ['¿Por qué los precios están en UF?', 'Porque esta versión está orientada al mercado chileno y la UF mantiene mejor el valor de referencia frente a la inflación: expresa el costo del servicio sin que fluctúe semana a semana. La cotización final se emite en CLP según el valor de la UF el día de la propuesta. Para clientes fuera de Chile, la propuesta se cotiza en USD o moneda acordada.'],
-  ['¿Qué pasa si el diagnóstico no encuentra nada relevante?', 'Puede ocurrir, especialmente en sitios bien mantenidos. En ese caso el reporte lo confirma con evidencia: saber que lo básico está bien también tiene valor, especialmente antes de cambiar hosting, proveedor o lanzar una campaña. El valor del diagnóstico aplica igual.'],
-  ['¿El alcance puede crecer durante la revisión?', 'No. El alcance está definido por el plan contratado. Si durante la revisión aparece algo que excede ese alcance, queda documentado en el reporte con una recomendación de siguiente paso, pero no se ejecuta sin acuerdo previo.'],
-  ['¿El precio es negociable?', 'Los valores están fijados en UF para mantener una referencia estable. Para agencias con varios sitios o proyectos de mayor volumen, podemos acordar condiciones distintas. Escríbeme con el contexto y lo vemos.'],
-  ['¿Los precios son los mismos en todos los países?', 'No. Los planes en esta versión están cotizados en UF para el mercado chileno, con documentación en español adaptada a ese contexto. Para clientes fuera de Chile, la propuesta se emite en USD o moneda acordada, con ajuste de alcance según idioma de entrega, zona horaria y nivel de documentación requerido. La diferencia no es de calidad: es de contexto operativo.'],
-  ['¿Puedo contratar desde Argentina, México o España aunque vea la página en español?', 'Sí. La versión en español está pensada para el mercado hispanohablante en general, no solo para Chile. La propuesta se puede adaptar a tu moneda, zona horaria y contexto específico. Escríbeme con el detalle y lo vemos.'],
-  ['¿El servicio es igual al de la versión en inglés?', 'El nivel técnico aplicado es el mismo. Lo que difiere es el alcance del entregable: idioma de la documentación, estándar de presentación y calibración de precio al mercado local. No es una versión de menor calidad, sino una versión diseñada para un contexto de operación distinto.'],
+  [
+    '¿Trabajas con WordPress, WooCommerce, Shopify o Jumpseller?',
+    'Solo en la capa externa (DNS, autenticación de correo, HTTPS, CDN y diagnóstico pasivo). No tomo mantención interna de plugins WordPress/WooCommerce ni edición de temas Shopify o Jumpseller; en sitios estáticos, Astro, Next, APIs o infraestructura propia sí cubro diagnóstico e implementación completa.',
+  ],
+  [
+    '¿Esto es ciberseguridad o garantizas que el sitio no será hackeado?',
+    'No. Es higiene técnica web y hardening básico verificable. Nadie serio debería prometer seguridad total ni vender esto como sustituto de un pentest o auditoría de compliance.',
+  ],
+  [
+    '¿Necesitas acceso al sitio desde el inicio?',
+    'Para el diagnóstico externo de 1 UF no hace falta acceso. Para implementar correcciones sí se requiere acceso mínimo controlado a DNS, hosting, CDN, repositorio o Search Console según el alcance acordado.',
+  ],
+  [
+    '¿Cómo funciona para agencias digitales?',
+    `Agencias usan el piloto acotado de ${pricing.webHygiene.es.essentials} en 5 días hábiles para delegar higiene técnica, DNS/correo o despliegues limpios de clientes sin cargar a su equipo creativo ni abrir nómina fija.`,
+  ],
+  [
+    '¿Por qué los precios están en UF y qué pasa si el diagnóstico no halla nada urgente?',
+    'La UF mantiene estable la referencia en Chile y la propuesta se emite en CLP al valor del día (para clientes internacionales existe la versión en USD). Si el diagnóstico confirma que lo básico está bien, el reporte lo deja documentado con evidencia antes de migrar hosting o lanzar campaña.',
+  ],
 ];
 
 const jsonLd = {
@@ -298,8 +184,8 @@ const breadcrumbJsonLd = {
 };
 ---
 <BaseLayout
-  title="Mantención Técnica Web | Tooltician"
-  description="Mantención técnica web para sitios sin equipo interno: headers, HTTPS, DNS, formularios, Search Console y soporte mensual."
+  title="Higiene Técnica Web y Corrección Acotada | Tooltician"
+  description="Corrección técnica web desde 7 UF en 5 días hábiles: DNS, correo, HTTPS, headers, formularios y evidencia antes/después sin equipo interno."
   lang="es"
   canonical={canonical}
   alternates={alternates}
@@ -311,356 +197,146 @@ const breadcrumbJsonLd = {
     <script type="application/ld+json" is:inline set:html={JSON.stringify(breadcrumbJsonLd)} />
   </Fragment>
 
-  <Navbar lang="es" items={navItems} ctaHref="#brief" switchHref={group.paths.en ?? '/en/'} />
+  <Navbar lang="es" items={navItems} ctaHref="#brief" ctaLabel="Solicitar corrección" switchHref={group.paths.en ?? '/en/'} />
 
   <main id="main" data-service-id="htw" data-service-category="hygiene">
-    <section class="service-hero" id="hero">
-      <div class="container service-hero__grid">
-        <div class="service-hero__main">
-          <span class="section-eyebrow reveal">Higiene Técnica Web · Tooltician</span>
-          <h1 class="section-title enter-now enter-now--delay-1">Tu sitio funciona, pero nadie está cuidando lo técnico</h1>
-          <p class="service-hero__lede reveal reveal-delay-2">
-            El riesgo no es que el sitio explote. Es que falle en silencio: formularios que no avisan, correos que caen en spam, errores SEO invisibles y señales técnicas que reducen confianza justo cuando alguien quiere contactarte.
+    <section class="htw-hero" id="hero">
+      <div class="container htw-hero__grid">
+        <div class="htw-hero__main">
+          <h1 class="htw-hero__title enter-now">Corrige lo técnico que falla en silencio en tu sitio.</h1>
+          <p class="htw-hero__lede enter-now enter-now--delay-1">
+            Implementación acotada para sitios estáticos, Astro, Next, APIs o web a medida sin dueño técnico interno: formularios que pierden consultas, SPF/DKIM/DMARC, HTTPS, redirecciones, cabeceras HTTP y Search Console, con evidencia antes y después.
           </p>
-          <p class="service-hero__subcopy reveal reveal-delay-2">
-            Antes de pagar por correcciones, confirma qué vale la pena corregir. Reviso lo básico, separo señales reales de ruido automático y te dejo evidencia con una recomendación clara de siguiente paso.
-          </p>
-          <div class="service-hero__actions reveal reveal-delay-2">
-            <a class="btn btn-primary" href={diagnosticHref}>{diagnosticCta}</a>
-            <a class="btn btn-ghost" href="#diagnostico">Ver cómo funciona</a>
+          <div class="htw-hero__actions enter-now enter-now--delay-2">
+            <a class="btn btn-primary" href="#brief" data-service-engage>
+              Solicitar corrección desde {pricing.webHygiene.es.essentials}
+            </a>
+            <a class="btn btn-ghost" href="#planes">Ver planes y diagnóstico</a>
           </div>
-          <p class="service-hero__microcopy reveal reveal-delay-2">
-            Sin alarmismo. Sin promesas de seguridad total. Solo revisión técnica clara, correcciones verificables y reporte breve antes/después.
+          <p class="htw-hero__note enter-now enter-now--delay-2">
+            Sin alarmismo ni promesas de seguridad total. Respuesta directa en 24–48 horas hábiles.
           </p>
         </div>
 
-        <aside class="service-summary card-glass reveal reveal-delay-2" aria-label="Resumen del servicio">
-          <p class="service-summary__eyebrow">Diagnóstico express</p>
-          <div class="diagnostic-strip diagnostic-strip--stacked">
-            {diagnosticPromise.map(([label, value, detail]) => (
-              <div class="diagnostic-strip__item">
-                <span>{label}</span>
-                <strong>{value}</strong>
-                <small>{detail}</small>
-              </div>
-            ))}
+        <aside class="htw-spec enter-now enter-now--delay-1" aria-label="Resumen comercial">
+          <div class="htw-spec__head">
+            <div>
+              <p class="htw-spec__title">Corrección acotada</p>
+              <p class="htw-spec__meta">≤ 5 días hábiles · alcance fijo</p>
+            </div>
+            <p class="htw-spec__price">Desde {pricing.webHygiene.es.essentials}</p>
           </div>
-          <p class="service-summary__muted">Ideal para pymes con sitio publicado, leads o reputación en juego, pero sin responsable técnico interno. Es una compra prudente: saber antes de gastar.</p>
+          <dl class="htw-spec__list">
+            <div class="htw-spec__row">
+              <dt>Pago</dt>
+              <dd>50% al iniciar · 50% con evidencia verificable antes/después</dd>
+            </div>
+            <div class="htw-spec__row">
+              <dt>Para quién</dt>
+              <dd>Pymes con sitio activo y agencias digitales que delegan higiene técnica</dd>
+            </div>
+            <div class="htw-spec__row">
+              <dt>Opción previa</dt>
+              <dd>Diagnóstico {pricing.webHygiene.es.diagnostic} (acreditable si luego implementas)</dd>
+            </div>
+            <div class="htw-spec__row">
+              <dt>Límite claro</dt>
+              <dd>Sin plugins WordPress/Woo ni temas Shopify o Jumpseller internos</dd>
+            </div>
+          </dl>
         </aside>
       </div>
     </section>
 
-    <section class="section section--alt" id="problema">
-      <div class="container section-stack">
-        <div class="section-header">
-          <span class="section-eyebrow reveal">Problema</span>
-          <h2 class="section-title reveal">Lo que no se mira, se vuelve invisible hasta que cuesta</h2>
-          <div class="divider reveal"></div>
-          <p class="section-subtitle reveal">
-            Muchas pymes tienen sitio web, correo corporativo, formularios, hosting, DNS, Analytics, Search Console, plugins y landing pages. Una vez publicado el sitio, nadie queda mirando si todo eso sigue funcionando bien.
+    <section class="section section--alt" id="alcance">
+      <div class="container">
+        <div class="htw-section-head">
+          <h2 class="section-title">Qué se corrige y qué queda explícitamente fuera.</h2>
+          <p class="section-subtitle">
+            Una herramienta automática siempre encuentra alertas. Aquí se separa el ruido de lo que realmente rompe leads, correo o confianza, y se corrige con verificación observable.
           </p>
         </div>
-        <div class="symptom-grid">
-          {symptoms.map(([title, body], index) => (
-            <article class={`symptom-card reveal reveal-delay-${(index % 2) + 1}`}>
-              <span class="symptom-card__num">0{index + 1}</span>
-              <h3>{title}</h3>
-              <p>{body}</p>
-            </article>
-          ))}
-        </div>
-        <div class="grid-2">
-          <article class="card-glass brief-card reveal">
-            <h3 class="card-title">Lo que suele pasar</h3>
-            <p class="body-copy">
-              El certificado vence, un formulario deja de enviar correos, aparecen errores de indexación, los headers quedan sin configurar y el sitio empieza a mostrar señales de descuido. No siempre se justifica contratar a alguien interno, pero dejarlo a la deriva también tiene costo.
-            </p>
-          </article>
-          <article class="card-glass brief-card reveal reveal-delay-1">
-            <h3 class="card-title">La asimetría real</h3>
-            <p class="body-copy">
-              Ignorar el mantenimiento técnico cuesta poco hasta que algo falla. Revisarlo periódicamente cuesta mucho menos que improvisar bajo presión, perder formularios por semanas o descubrir tarde que una configuración crítica estaba rota desde hace tiempo.
-            </p>
-          </article>
-        </div>
-      </div>
-    </section>
 
-    <section class="section" id="decision">
-      <div class="container section-stack">
-        <div class="section-header">
-          <span class="section-eyebrow reveal">Autodiagnóstico</span>
-          <h2 class="section-title reveal">Elige según tu situación, no según una tabla</h2>
-          <div class="divider reveal"></div>
-          <p class="section-subtitle reveal">
-            La mejor propuesta no es la más grande: es la que calza con el riesgo real del sitio. Si una de estas frases te suena conocida, ya tienes un punto de partida.
-          </p>
-        </div>
-        <div class="decision-grid">
-          {decisionTriggers.map(([trigger, response], index) => (
-            <article class={`decision-card reveal reveal-delay-${(index % 2) + 1}`}>
-              <p class="decision-card__prompt">Si estás pensando:</p>
-              <h3>{trigger}</h3>
-              <p>{response}</p>
-            </article>
-          ))}
-        </div>
-      </div>
-    </section>
-
-    <section class="section section--alt" id="diagnostico">
-      <div class="container section-stack">
-        <div class="section-header">
-          <span class="section-eyebrow reveal">Diagnóstico {pricing.webHygiene.es.diagnostic}</span>
-          <h2 class="section-title reveal">Compra tranquilidad antes de comprar implementación</h2>
-          <div class="divider reveal"></div>
-          <p class="section-subtitle reveal">
-            El diagnóstico separa señales reales de ruido automático. Sales con una lista priorizada, evidencia y una recomendación de siguiente paso: cerrar, corregir lo básico o pasar a soporte mensual.
-          </p>
-        </div>
-        <div class="diagnostic-band reveal">
-          <div class="diagnostic-band__copy">
-            <p class="diagnostic-band__eyebrow">Diagnóstico técnico web</p>
-            <h3>{pricing.webHygiene.es.diagnostic} para saber qué corregir, qué ignorar y qué revisar después</h3>
-            <p>Revisión externa inicial de dominio, HTTPS, formularios visibles, DNS básico, correo, sitemap, robots.txt, señales públicas y herramientas de referencia. Si luego implementamos, se descuenta.</p>
-          </div>
-          <div class="diagnostic-band__panel">
-            <div class="diagnostic-strip">
-              {diagnosticPromise.map(([label, value, detail]) => (
-                <div class="diagnostic-strip__item">
-                  <span>{label}</span>
-                  <strong>{value}</strong>
-                  <small>{detail}</small>
+        <div class="scope-split">
+          <div class="scope-col">
+            <h3 class="scope-col__title">Qué entra en alcance</h3>
+            <dl class="scope-list">
+              {fixAreas.map((item) => (
+                <div class="scope-list__item">
+                  <dt>{item.name}</dt>
+                  <dd>{item.detail}</dd>
                 </div>
               ))}
-            </div>
-            <a class="btn btn-primary diagnostic-band__cta" href={diagnosticHref}>{diagnosticCta}</a>
+            </dl>
           </div>
-        </div>
-      </div>
-    </section>
 
-    <section class="section" id="alcance">
-      <div class="container section-stack">
-        <div class="section-header">
-          <span class="section-eyebrow reveal">Detalle técnico</span>
-          <h2 class="section-title reveal">Qué reviso cuando alguien tiene que mirar lo básico</h2>
-          <div class="divider reveal"></div>
-          <p class="section-subtitle reveal">
-            Esta es la capa técnica para quien quiera profundizar. La propuesta comercial es simple: revisar, priorizar, corregir lo razonable y documentar lo hecho sin convertir cada hallazgo en una emergencia.
-          </p>
-        </div>
-
-        <div class="card-glass service-principle reveal">
-          <p class="service-principle__headline">Sin alarmismo. Sin promesas de seguridad total.</p>
-          <p>
-            Muchas herramientas automáticas generan notas bajas por configuraciones razonables o por trade-offs deliberados. Tooltician no vende urgencia fabricada: revisa lo básico, separa lo urgente del ruido, corrige lo razonable y documenta lo hecho con evidencia verificable.
-          </p>
-          <p>
-            Las verificaciones automáticas de cabeceras sirven como punto de partida visible, no como veredicto final. La lectura considera contexto, acceso disponible, criticidad del sitio y costo real de corrección.
-          </p>
-        </div>
-
-        <div class="judgment-grid">
-          {judgmentExamples.map(([title, body], index) => (
-            <article class={`judgment-card reveal reveal-delay-${(index % 2) + 1}`}>
-              <p class="judgment-card__label">Prueba de criterio</p>
-              <h3>{title}</h3>
-              <p>{body}</p>
-            </article>
-          ))}
-        </div>
-
-        <div class="tools-note reveal">
-          <p class="tools-note__label">Herramientas como evidencia, no como diagnóstico completo</p>
-          <p>
-            Uso inspección directa de cabeceras HTTP y TLS, consultas DNS, revisión de formularios visibles, Search Console (con autorización) y señales del hosting como puntos de partida. La lectura final considera contexto, acceso disponible, criticidad del sitio y costo razonable de corrección.
-          </p>
-        </div>
-
-        <div class="review-groups">
-          {reviewGroups.map((group, i) => (
-            <article class={`card-glass reveal reveal-delay-${(i % 2) + 1}`}>
-              <h3 class="card-title">{group.title}</h3>
-              <ul class="review-group-list">
-                {group.items.map((item) => (
-                  <li>{item}</li>
-                ))}
-              </ul>
-            </article>
-          ))}
-        </div>
-      </div>
-    </section>
-
-    <section class="section" id="entregables">
-      <div class="container section-stack">
-        <div class="section-header">
-          <span class="section-eyebrow reveal">Entregables</span>
-          <h2 class="section-title reveal">Sales con una decisión, no con una lista infinita</h2>
-          <div class="divider reveal"></div>
-          <p class="section-subtitle reveal">
-            El resultado no es una llamada llena de jerga ni un documento imposible de leer. La entrega debe permitir que una persona no técnica entienda qué estaba descuidado, qué se corrigió, qué queda pendiente y qué conviene hacer después.
-          </p>
-        </div>
-        <div class="grid-2">
-          <article class="card-glass brief-card reveal">
-            <ul class="checklist">
-              {deliverables.map((item) => (
+          <div class="scope-col scope-col--excl">
+            <h3 class="scope-col__title">Qué queda fuera (sin letra chica)</h3>
+            <ul class="excl-list">
+              {exclusions.map((item) => (
                 <li>{item}</li>
               ))}
             </ul>
-          </article>
-          <article class="card-glass brief-card reveal reveal-delay-1">
-            <h3 class="card-title">Lo que este servicio no promete</h3>
-            <p class="body-copy">
-              Este servicio no reemplaza un pentest, una auditoría de seguridad profunda, un proceso formal de compliance, una revisión forense ni respuesta a incidentes. Tampoco promete seguridad total, porque esa promesa sería irresponsable.
+            <p class="scope-agency">
+              <strong>¿Eres agencia web?</strong> Puedes usar la corrección acotada de {pricing.webHygiene.es.essentials} como soporte externo o marca blanca antes de entregar o estabilizar un sitio a medida.
             </p>
-            <p class="body-copy">
-              Lo que sí ofrece es una revisión práctica de higiene técnica web: configuraciones visibles, controles básicos, fallas operativas comunes, documentación y monitoreo liviano.
-            </p>
-          </article>
-        </div>
-
-        <div class="sample-report reveal">
-          <div class="sample-report__header">
-            <div>
-              <p class="sample-report__eyebrow">Muestra de entregable</p>
-              <h3>Registro ejecutivo de hallazgos</h3>
-            </div>
-            <span class="badge badge-neutral">Ejemplo</span>
           </div>
-          <div class="sample-report__table" role="table" aria-label="Muestra de registro de hallazgos">
-            <div class="sample-report__row sample-report__row--head" role="row">
-              <span role="columnheader">Hallazgo</span>
-              <span role="columnheader">Impacto</span>
-              <span role="columnheader">Acción recomendada</span>
-              <span role="columnheader">Estado</span>
-            </div>
-            {sampleRows.map(([finding, impact, action, status]) => (
-              <div class="sample-report__row" role="row">
-                <span role="cell">{finding}</span>
-                <span role="cell">{impact}</span>
-                <span role="cell">{action}</span>
-                <span role="cell">{status}</span>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        <div class="exec-report reveal">
-          <div class="exec-report__header">
-            <div>
-              <p class="exec-report__eyebrow">Muestra de reporte ejecutivo</p>
-              <h3 class="exec-report__title">Resumen para dirección</h3>
-            </div>
-            <div class="exec-report__header-right">
-              <span class="exec-report__date">Tooltician · Mayo 2026</span>
-              <span class="badge badge-neutral">Ejemplo</span>
-            </div>
-          </div>
-
-          <div class="exec-report__scores">
-            <div class="exec-report__score-item">
-              <span class="exec-report__score exec-report__score--before">C</span>
-              <span class="exec-report__score-label">Nota antes de revisión</span>
-            </div>
-            <span class="exec-report__arrow" aria-hidden="true">→</span>
-            <div class="exec-report__score-item">
-              <span class="exec-report__score exec-report__score--after">A</span>
-              <span class="exec-report__score-label">Nota tras correcciones</span>
-            </div>
-            <div class="exec-report__score-item exec-report__score-item--stat">
-              <span class="exec-report__stat">3 de 3</span>
-              <span class="exec-report__score-label">hallazgos críticos resueltos</span>
-            </div>
-          </div>
-
-          <div class="exec-report__findings">
-            <div class="exec-report__finding">
-              <span class="exec-report__status exec-report__status--resolved">Resuelto</span>
-              <div class="exec-report__finding-body">
-                <p class="exec-report__finding-title">Formulario de contacto sin confirmación verificable</p>
-                <p class="exec-report__finding-impact">Las solicitudes llegaban pero no quedaban registradas ni confirmadas. Una falla silenciosa en el formulario puede acumular semanas de leads perdidos antes de que alguien lo note.</p>
-              </div>
-            </div>
-            <div class="exec-report__finding">
-              <span class="exec-report__status exec-report__status--resolved">Resuelto</span>
-              <div class="exec-report__finding-body">
-                <p class="exec-report__finding-title">Correo corporativo sin firma digital configurada</p>
-                <p class="exec-report__finding-impact">Sin SPF y DKIM activos, los correos de la empresa tienen mayor probabilidad de llegar a spam. Afecta respuesta a propuestas, seguimiento comercial y credibilidad del dominio.</p>
-              </div>
-            </div>
-            <div class="exec-report__finding exec-report__finding--pending">
-              <span class="exec-report__status exec-report__status--pending">Próximo ciclo</span>
-              <div class="exec-report__finding-body">
-                <p class="exec-report__finding-title">Sin monitoreo activo del sitio</p>
-                <p class="exec-report__finding-impact">Si el sitio cae o vence el certificado, no hay alerta configurada. Conviene incorporarla al soporte mensual, sin exigir más trabajo del equipo interno.</p>
-              </div>
-            </div>
-          </div>
-
-          <div class="exec-report__footer">
-            <p>Este reporte está redactado en lenguaje de negocio para ser entregado directamente a gerencia o dirección, sin necesidad de intermediario técnico. El detalle técnico completo queda en documento separado para el administrador del sitio.</p>
-          </div>
-        </div>
-
-        <div class="access-note reveal">
-          <h3>Accesos y límites operativos</h3>
-          <p>
-            El diagnóstico externo no requiere acceso al sitio. Las correcciones sí requieren permisos controlados sobre hosting, DNS, CMS, repositorio, CDN o proveedor correspondiente. Si algo excede una mantención técnica razonable, queda documentado y se recomienda una ruta de especialización.
-          </p>
         </div>
       </div>
     </section>
 
-    <section class="section section--alt" id="planes">
-      <div class="container section-stack">
-        <div class="section-header">
-          <span class="section-eyebrow reveal">Planes y precios</span>
-          <h2 class="section-title reveal">Tres decisiones, no cinco precios compitiendo</h2>
-          <div class="divider reveal"></div>
-          <p class="section-subtitle reveal">
-            Para una pyme, la decisión no debería partir con una tabla enorme. Primero elige el nivel de tranquilidad que necesitas: entender qué pasa, corregir lo evidente o delegar una revisión periódica.
+    <section class="section" id="planes">
+      <div class="container">
+        <div class="htw-section-head">
+          <h2 class="section-title">Tres decisiones claras, con tarifas públicas en UF.</h2>
+          <p class="section-subtitle">
+            Parte directo en implementación si ya sabes qué falla, elige Revisión Integral si necesitas reporte para dirección, o usa el Diagnóstico {pricing.webHygiene.es.diagnostic} si primero prefieres confirmar.
           </p>
         </div>
-        <div class="commercial-paths">
-          {commercialPaths.map((path, index) => (
-            <article class={`commercial-path reveal reveal-delay-${(index % 2) + 1}`}>
-              <p class="commercial-path__label">{path.label}</p>
-              <h3>{path.title}</h3>
-              <p class="commercial-path__price">{path.price}</p>
-              <p>{path.body}</p>
-              <a class={index === 0 ? 'btn btn-primary btn-sm' : 'btn btn-ghost btn-sm'} href={path.href}>{path.cta}</a>
-            </article>
-          ))}
+
+        <div class="tier-strip">
+          <article class="tier-col tier-col--lead">
+            <h3 class="tier-col__name">Hardening Web Básico</h3>
+            <p class="tier-col__price">Desde {pricing.webHygiene.es.essentials}</p>
+            <p class="tier-col__cadence">Entrada recomendada · pago único · ≤ 5 días hábiles</p>
+            <p class="tier-col__body">
+              Corrige cabeceras HTTP, HTTPS canónico, redirecciones y limpieza básica de borde, con reporte técnico antes/después para el administrador.
+            </p>
+            <a class="btn btn-primary btn-sm" href="#brief" data-service-engage>Solicitar {pricing.webHygiene.es.essentials}</a>
+          </article>
+
+          <article class="tier-col">
+            <h3 class="tier-col__name">Revisión Integral</h3>
+            <p class="tier-col__price">Desde {pricing.webHygiene.es.integral}</p>
+            <p class="tier-col__cadence">Sitios con leads · operativa sin reporte ejecutivo desde {pricing.webHygiene.es.operational}</p>
+            <p class="tier-col__body">
+              Hardening completo más formularios, DNS, SPF/DKIM/DMARC, Search Console, evidencia con capturas, reporte ejecutivo y hoja de ruta mensual.
+            </p>
+            <a class="btn btn-ghost btn-sm" href="#brief" data-service-engage>Cotizar revisión integral</a>
+          </article>
+
+          <article class="tier-col">
+            <h3 class="tier-col__name">Diagnóstico o soporte</h3>
+            <p class="tier-col__price">{pricing.webHygiene.es.diagnostic} / {pricing.webHygiene.es.retainer}</p>
+            <p class="tier-col__cadence">Diagnóstico {pricing.webHygiene.es.diagnostic} acreditable · soporte mensual sin amarre</p>
+            <p class="tier-col__body">
+              Diagnóstico externo previo si aún no está claro qué intervenir, o soporte mensual continuo desde {pricing.webHygiene.es.retainer} para no olvidar lo técnico después del cierre.
+            </p>
+            <a class="btn btn-ghost btn-sm" href="#brief" data-service-engage>Consultar opción</a>
+          </article>
         </div>
-        <div class="decoy-note reveal">
-          <div>
-            <p class="decoy-note__label">Recomendación honesta</p>
-            <h3>Si el sitio influye en leads o reputación, la Integral suele ser la opción racional.</h3>
-          </div>
-          <p>
-            La Revisión Operativa cubre lo técnico desde {pricing.webHygiene.es.operational}. Por {pricing.webHygiene.es.executiveUpgrade} más, la Integral agrega reporte ejecutivo, evidencia completa y hoja de ruta para seguimiento. No es “más caro porque sí”: reduce traducción interna y deja una decisión presentable para dirección.
-          </p>
-        </div>
-        <div class="pricing-detail" id="planes-detalle">
-          <div class="section-subheader reveal">
-            <h3 class="section-subheader__title">Detalle comparativo</h3>
-            <p class="section-subtitle">La tabla queda como apoyo para comparar alcance, no como primer obstáculo de lectura.</p>
-          </div>
-        </div>
-        <div class="pricing-compare-wrapper">
-          <div class="pricing-compare">
+
+        <details class="matrix-disclosure">
+          <summary class="matrix-disclosure__summary">Ver matriz comparativa completa de los 5 planes</summary>
+          <div class="pricing-compare-wrapper">
             <table class="pricing-compare__table">
               <thead>
                 <tr>
-                  <th class="pricing-compare__feature-col"></th>
+                  <th class="pricing-compare__feature-col">Alcance</th>
                   {plans.map((plan) => (
                     <th class={plan.recommended ? 'pricing-compare__plan pricing-compare__plan--recommended' : 'pricing-compare__plan'}>
                       <span class="pricing-compare__plan-price">{plan.priceLabel}</span>
                       <span class="pricing-compare__plan-name">{plan.name}</span>
-                      {plan.recommended && <span class="pricing-compare__recommended-badge">Recomendado</span>}
                     </th>
                   ))}
                 </tr>
@@ -671,7 +347,7 @@ const breadcrumbJsonLd = {
                     <td class="pricing-compare__feature">{feature}</td>
                     {checks.map((has) => (
                       <td class={has ? 'pricing-compare__check pricing-compare__check--yes' : 'pricing-compare__check pricing-compare__check--no'}>
-                        {has ? '✓' : '✕'}
+                        {has ? '✓' : '—'}
                       </td>
                     ))}
                   </tr>
@@ -679,162 +355,129 @@ const breadcrumbJsonLd = {
               </tbody>
             </table>
           </div>
+        </details>
+
+        <p class="pricing-footnote">{pricingNote}</p>
+      </div>
+    </section>
+
+    <section class="section section--alt" id="evidencia">
+      <div class="container">
+        <div class="htw-section-head">
+          <h2 class="section-title">Evidencia pública y formato real de entrega.</h2>
+          <p class="section-subtitle">
+            Tooltician aplica estas mismas prácticas en su propio sitio y en proyectos propios en producción. Sin capturas fabricadas ni promesas de ventas no comprobadas.
+          </p>
         </div>
 
-        <div class="plans-grid">
-          {plans.map((plan, index) => (
-            <article class={`card-glass plan-card ${plan.recommended ? 'plan-card--accent' : ''} reveal reveal-delay-${(index % 2) + 1}`}>
-              {plan.recommended && <span class="plan-card__flag">Recomendado</span>}
-              <p class="plan-card__price">{plan.priceLabel}</p>
-              <p class="plan-card__approx">{plan.priceApprox}</p>
-              <h3 class="card-title">{plan.name}</h3>
-              <p class="plan-card__intro">{plan.intro}</p>
-              <p class="plan-card__note">{plan.note}</p>
-              <ul class="checklist checklist--compact">
-                {plan.items.map((item) => (
-                  <li>{item}</li>
+        <div class="proof-strip" data-proof-click>
+          <div class="proof-item">
+            <h3>tooltician.com (CSP + cabeceras públicas)</h3>
+            <p>HTTPS canónico, hashes CSP verificados en CI, autenticación de correo y código abierto auditable.</p>
+            <a href="https://github.com/cortega26/cortega26.github.io/blob/master/docs/cloudflare-security-headers.md" target="_blank" rel="noopener noreferrer">
+              Ver configuración pública ↗
+            </a>
+          </div>
+          <div class="proof-item">
+            <h3>El Rincón de Ébano (operación propia)</h3>
+            <p>Tienda Astro en producción desde junio 2024 con más de 100 SKUs activos, contratos HTTP en CI y rollback probado.</p>
+            <a href="https://elrincondeebano.com" target="_blank" rel="noopener noreferrer">
+              Ver elrincondeebano.com ↗
+            </a>
+          </div>
+          <div class="proof-item">
+            <h3>DNSpect y Monedario</h3>
+            <p>Herramienta propia de benchmarking DNS por percentiles y plataforma financiera pública con 2.100+ pruebas en CI.</p>
+            <a href="https://github.com/cortega26/DNSpect" target="_blank" rel="noopener noreferrer">
+              Ver DNSpect en GitHub ↗
+            </a>
+          </div>
+        </div>
+
+        <div class="sample-block">
+          <div class="sample-block__head">
+            <h3>Ejemplo de formato de entrega (ilustrativo)</h3>
+            <span>Antes · Acción · Verificación</span>
+          </div>
+          <div class="sample-table-wrap">
+            <table class="sample-table">
+              <thead>
+                <tr>
+                  <th>Hallazgo</th>
+                  <th>Riesgo operativo</th>
+                  <th>Acción aplicada</th>
+                  <th>Estado</th>
+                </tr>
+              </thead>
+              <tbody>
+                {sampleRows.map(([finding, impact, action, status]) => (
+                  <tr>
+                    <td>{finding}</td>
+                    <td>{impact}</td>
+                    <td>{action}</td>
+                    <td class="sample-table__status">{status}</td>
+                  </tr>
                 ))}
-              </ul>
-            </article>
-          ))}
-        </div>
-        <p class="pricing-footnote reveal">{pricingNote}</p>
-        <div class="inline-cta reveal">
-          <p>Si todavía no sabes qué plan corresponde, esa duda ya es información: parte con el diagnóstico y evita comprar de más.</p>
-          <a class="btn btn-primary" href={diagnosticHref}>{diagnosticCta}</a>
-        </div>
-      </div>
-    </section>
-
-    <section class="section" id="evidencia">
-      <div class="container section-stack">
-        <div class="section-header">
-          <span class="section-eyebrow reveal">Por qué Tooltician</span>
-          <h2 class="section-title reveal">No es lo mismo que contratar a alguien en Workana o Fiverr</h2>
-          <div class="divider reveal"></div>
-          <p class="section-subtitle reveal">
-            Un freelancer de plataforma puede corregir lo que le pidas. Tooltician revisa lo que no sabías que tenías que pedir.
-          </p>
-        </div>
-        <div class="diff-grid">
-          <article class="card-glass reveal">
-            <p class="diff-grid__label diff-grid__label--alt">Freelancer genérico</p>
-            <ul class="checklist checklist--compact">
-              <li>Ejecuta la tarea que describes. Si no la describes bien, el resultado es incompleto.</li>
-              <li>Entrega lo que prometió. El contexto técnico más amplio queda fuera de scope.</li>
-              <li>Sin documentación operativa por defecto. No hay reporte de qué se hizo ni por qué.</li>
-              <li>Sin continuidad. Cada intervención es un proyecto nuevo sin historia del sitio.</li>
-            </ul>
-          </article>
-          <article class="card-glass reveal reveal-delay-1">
-            <p class="diff-grid__label diff-grid__label--accent">Tooltician</p>
-            <ul class="checklist checklist--compact">
-              <li>Revisa el sitio completo, no solo el síntoma que reportaste.</li>
-              <li>Prioriza hallazgos por impacto operativo, no por lo que es más fácil de corregir.</li>
-              <li>Entrega evidencia antes/después verificable y reporte ejecutivo para dirección.</li>
-              <li>Construye historia técnica del sitio: cada ciclo parte de donde quedó el anterior.</li>
-            </ul>
-          </article>
-        </div>
-
-        <div class="section-subheader reveal">
-          <h3 class="section-subheader__title">Dónde encaja mejor</h3>
-          <p class="section-subtitle">Sitios en producción que importan comercialmente pero quedaron sin owner técnico después del lanzamiento.</p>
-        </div>
-        <div class="service-review-grid service-review-grid--cases">
-          {useCases.map(([title, body], index) => (
-            <article class={`card-glass reveal reveal-delay-${(index % 2) + 1}`}>
-              <h3 class="card-title">{title}</h3>
-              <p class="body-copy">{body}</p>
-            </article>
-          ))}
-        </div>
-
-        <article class="card-glass reveal own-credential">
-          <p class="evidence-links__eyebrow">Prueba técnica propia</p>
-          <p class="body-copy">
-            Tooltician aplica estas mismas prácticas en su propio sitio: HTTPS canónico, autenticación de correo configurada (SPF, DKIM, DMARC), headers de seguridad activos y sin dependencias externas no controladas. El código es público y auditable.
-          </p>
-          <div class="evidence-links__items" data-proof-click>
-            <a class="badge badge-accent" href="https://github.com/cortega26/cortega26.github.io/blob/master/docs/cloudflare-security-headers.md" target="_blank" rel="noopener noreferrer">Headers y CSP públicos</a>
-            <a class="badge badge-neutral" href="https://github.com/cortega26/cortega26.github.io" target="_blank" rel="noopener noreferrer">Código público</a>
-          </div>
-        </article>
-
-        <div class="card-glass evidence-links reveal">
-          <p class="evidence-links__eyebrow">Proyectos relacionados</p>
-          <div class="evidence-links__items" data-proof-click>
-            <a class="badge badge-accent" href="https://github.com/cortega26/DNSpect" target="_blank" rel="noopener noreferrer">DNSpect</a>
-            <a class="badge badge-accent" href="https://monedario.cl" target="_blank" rel="noopener noreferrer">Monedario</a>
-            <a class="badge badge-accent" href="https://elrincondeebano.com" target="_blank" rel="noopener noreferrer">El Rincón de Ébano</a>
-            <a class="badge badge-neutral" href="/es/#portfolio">Portafolio</a>
+              </tbody>
+            </table>
           </div>
         </div>
+      </div>
+    </section>
 
-        <div class="tools-note reveal">
-          <p class="tools-note__label">La diferencia real</p>
-          <p>
-            Tooltician ya construye automatizaciones, APIs, ETL y sitios productivos con documentación handoff-ready. Esta línea aplica la misma lógica a la operación técnica cotidiana de sitios publicados: criterio, evidencia y continuidad, no solo ejecución de encargos.
-          </p>
+    <section class="section" id="faq">
+      <div class="container">
+        <div class="htw-faq-layout">
+          <div>
+            <h2 class="section-title">Preguntas frecuentes</h2>
+          </div>
+          <div class="faq-accordion">
+            {faqs.map(([question, answer]) => (
+              <details class="faq-item" name="htw-faq">
+                <summary class="faq-question">{question}</summary>
+                <p class="faq-answer">{answer}</p>
+              </details>
+            ))}
+          </div>
         </div>
       </div>
     </section>
 
-    <section class="section section--alt" id="faq">
-      <div class="container section-stack">
-        <div class="section-header">
-          <span class="section-eyebrow reveal">FAQ</span>
-          <h2 class="section-title reveal">Preguntas que conviene responder con precisión</h2>
-          <div class="divider reveal"></div>
-        </div>
-        <div class="faq-accordion">
-          {faqs.map(([question, answer], index) => (
-            <details class={`faq-item reveal reveal-delay-${(index % 2) + 1}`}>
-              <summary class="faq-question">{question}</summary>
-              <p class="faq-answer body-copy">{answer}</p>
-              {question === '¿Qué significa una mala nota en un verificador automático de headers?' && (
-                <p class="faq-answer body-copy">
-                  Lectura relacionada: <a href="/es/guias/auditoria-tecnica-web-negocios-pequenos/">qué revisa una auditoría técnica web y cuándo conviene pedirla</a>.
-                </p>
-              )}
-            </details>
-          ))}
-        </div>
-      </div>
-    </section>
-
-    <section class="section" id="brief">
-      <div class="container section-stack">
-        <div class="section-header">
-          <span class="section-eyebrow reveal">Siguiente paso</span>
-          <h2 class="section-title reveal">Parte por saber qué pasa</h2>
-          <div class="divider reveal"></div>
-          <p class="section-subtitle reveal">
-            Si el sitio ya está publicado y quieres saber qué está técnicamente descuidado, el punto de entrada correcto es un diagnóstico breve y verificable. Después puedes cerrar, corregir lo básico o delegar revisión mensual.
-          </p>
-        </div>
-        <div class="final-action final-action--form card-glass reveal">
-          <div class="brief-grid">
-            <article class="brief-card">
-              <h3 class="card-title">Diagnóstico técnico web: {pricing.webHygiene.es.diagnostic}</h3>
-              <p class="body-copy">
-                Revisión externa inicial con reporte de prioridades, evidencia y siguiente paso claro. Es una forma barata de evitar dos errores caros: ignorar algo importante o pagar por algo que no importaba.
-              </p>
-              <div class="risk-note">
-                <p>Si el diagnóstico no encuentra nada accionable, el reporte lo confirma con evidencia, y eso también tiene valor antes de cambiar hosting, lanzar una campaña o delegar el sitio a un tercero. El costo aplica igual, pero no hay sorpresas ni cobros adicionales.</p>
+    <section class="section section--alt" id="brief">
+      <div class="container">
+        <div class="htw-contact-grid">
+          <div class="htw-contact-copy">
+            <h2 class="section-title">Comparte la URL y te confirmo encaje en 24–48 h hábiles.</h2>
+            <p class="htw-contact-lead">
+              Indica la URL, el problema visible o si buscas apoyo externo para tu agencia. Respondo por correo con alcance escrito, exclusiones y fecha de inicio — o un no directo si queda fuera de lo que conviene cubrir.
+            </p>
+            <dl class="htw-terms">
+              <div>
+                <dt>Modalidad</dt>
+                <dd>50% al iniciar · 50% al entregar evidencia antes/después</dd>
               </div>
-              <div class="landing-cta-group">
-                <a class="btn btn-ghost" href="https://calendly.com/ciortega26" target="_blank" rel="noopener noreferrer" data-track="cta_book_call" data-track-loc="htw_brief" data-book-call>Agendar revisión en su lugar</a>
+              <div>
+                <dt>Disponibilidad</dt>
+                <dd>Cupos mensuales acotados · comunicación directa con Carlos Ortega</dd>
               </div>
-            </article>
-            <IntakeForm lang="es" service="htw" formId="htw-brief" heading="Solicita tu diagnóstico" />
+            </dl>
+            <div class="htw-contact-links">
+              <a
+                class="btn btn-ghost btn-sm"
+                href="https://calendly.com/ciortega26"
+                target="_blank"
+                rel="noopener noreferrer"
+                data-track="cta_book_call"
+                data-track-loc="htw_brief"
+                data-book-call
+              >
+                Agendar llamada de 15 min ↗
+              </a>
+              <a class="htw-back-link" href="/es/#portfolio">Ver portafolio completo →</a>
+            </div>
           </div>
-        </div>
 
-        <div class="outreach-note reveal">
-          <p>
-            Si llegaste por una observación sobre headers, formularios, DNS, Search Console o señales visibles de mantención incompleta, el alcance es este: revisar, corregir lo razonable y dejar evidencia clara. No es una auditoría de seguridad profunda ni una promesa de seguridad total.
-          </p>
+          <IntakeForm lang="es" service="htw" formId="htw-brief" heading="Solicitar alcance o piloto" />
         </div>
       </div>
     </section>
@@ -845,528 +488,524 @@ const breadcrumbJsonLd = {
 </BaseLayout>
 
 <style>
-.service-hero {
-  padding-top: calc(var(--nav-height) + 5rem);
-  padding-bottom: 4rem;
+.htw-hero {
+  padding-top: calc(var(--nav-height) + clamp(2.5rem, 5vw, 4rem));
+  padding-bottom: clamp(3rem, 5vw, 4.25rem);
   border-bottom: 1px solid var(--clr-border);
 }
 
-.service-hero__grid {
+.htw-hero__grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.3fr) minmax(280px, 0.7fr);
-  gap: 2rem;
+  grid-template-columns: minmax(0, 1.2fr) minmax(310px, 0.85fr);
+  gap: clamp(2rem, 4vw, 3.5rem);
   align-items: start;
 }
 
-.service-hero__lede,
-.service-hero__subcopy,
-.body-copy {
+.htw-hero__title {
+  font-family: var(--ff-heading);
+  font-size: clamp(2.2rem, 4vw, 3.35rem);
+  font-weight: 700;
+  line-height: 1.04;
+  letter-spacing: -0.035em;
+  color: var(--clr-text);
+  margin-bottom: 1.15rem;
+  max-width: 18ch;
+  text-wrap: balance;
+}
+
+.htw-hero__lede {
+  font-size: clamp(1rem, 1.3vw, 1.1rem);
   color: var(--clr-text-muted);
-  line-height: 1.75;
+  line-height: 1.65;
+  max-width: 56ch;
+  margin-bottom: 1.65rem;
 }
 
-.service-hero__lede {
-  font-size: 1.05rem;
-  max-width: 60ch;
-  margin-bottom: 1rem;
-}
-
-.service-hero__subcopy {
-  max-width: 58ch;
-  margin-bottom: 1.5rem;
-}
-
-.service-hero__actions,
-.landing-cta-group {
+.htw-hero__actions {
   display: flex;
   flex-wrap: wrap;
   gap: 0.75rem;
+  margin-bottom: 1.1rem;
 }
 
-.service-hero__actions {
-  margin-bottom: 1rem;
-}
-
-.service-hero__microcopy {
+.htw-hero__note {
+  font-size: 0.86rem;
   color: var(--clr-text-faint);
-  font-size: 0.82rem;
-  line-height: 1.65;
-  max-width: 58ch;
 }
 
-.service-summary {
-  display: grid;
+.htw-spec {
+  background: var(--clr-bg-elevated);
+  border: 1px solid var(--clr-border-strong);
+  border-radius: var(--radius-md);
+  padding: 1.35rem 1.45rem;
+}
+
+.htw-spec__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
   gap: 1rem;
+  padding-bottom: 0.95rem;
+  border-bottom: 1px solid var(--clr-border);
 }
 
-.service-summary__eyebrow,
-.evidence-links__eyebrow,
-.sample-report__eyebrow,
-.tools-note__label {
+.htw-spec__title {
+  font-family: var(--ff-heading);
+  font-size: 1.02rem;
+  font-weight: 700;
+  color: var(--clr-text);
+}
+
+.htw-spec__meta {
+  font-family: var(--ff-label);
+  font-size: 0.72rem;
+  color: var(--clr-text-faint);
+  margin-top: 0.2rem;
+}
+
+.htw-spec__price {
+  font-family: var(--ff-label);
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--clr-accent);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.htw-spec__list {
+  margin: 0;
+  display: grid;
+}
+
+.htw-spec__row {
+  display: grid;
+  grid-template-columns: 7rem minmax(0, 1fr);
+  gap: 0.75rem;
+  padding-block: 0.78rem;
+  border-bottom: 1px solid var(--clr-border);
+  align-items: baseline;
+}
+
+.htw-spec__row:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.htw-spec__row dt {
   font-family: var(--ff-label);
   font-size: 0.7rem;
   font-weight: 600;
-  letter-spacing: 0.08em;
   text-transform: uppercase;
+  letter-spacing: 0.05em;
   color: var(--clr-text-faint);
 }
 
-.service-summary__price {
-  font-family: var(--ff-heading);
-  font-size: 1.8rem;
-  font-weight: 700;
-  line-height: 1;
-  color: var(--clr-accent);
-  letter-spacing: -0.03em;
-}
-
-.service-summary__muted {
-  color: var(--clr-text-muted);
-  font-size: 0.84rem;
-  line-height: 1.55;
-}
-
-.diagnostic-band {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(360px, 0.82fr);
-  gap: var(--sp-6);
-  align-items: stretch;
-  border: 1px solid rgba(196, 160, 74, 0.28);
-  border-radius: var(--radius-lg);
-  background:
-    linear-gradient(135deg, rgba(196, 160, 74, 0.12), rgba(255, 255, 255, 0.035) 42%, rgba(11, 17, 33, 0.8)),
-    radial-gradient(circle at 12% 0%, rgba(196, 160, 74, 0.14), transparent 34%);
-  padding: var(--sp-6);
-}
-
-.diagnostic-band__eyebrow,
-.commercial-path__label {
-  font-family: var(--ff-label);
-  font-size: 0.68rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--clr-accent);
-}
-
-.diagnostic-band__copy {
-  display: grid;
-  gap: 0.45rem;
-  align-content: center;
-}
-
-.diagnostic-band__copy h3 {
-  font-family: var(--ff-heading);
-  font-size: clamp(1.35rem, 2.4vw, 2rem);
-  line-height: 1.05;
-  letter-spacing: -0.04em;
-}
-
-.diagnostic-band__copy p:last-child {
-  color: var(--clr-text-muted);
-  line-height: 1.65;
-}
-
-.diagnostic-band__panel {
-  display: grid;
-  gap: 0.85rem;
-  align-content: stretch;
-}
-
-.diagnostic-band__cta {
-  justify-content: center;
-  width: 100%;
-}
-
-.diagnostic-strip {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.65rem;
-}
-
-.diagnostic-strip--stacked {
-  grid-template-columns: 1fr;
-}
-
-.diagnostic-strip__item {
-  display: grid;
-  gap: 0.2rem;
-  align-content: start;
-  min-width: 0;
-  padding: 0.75rem;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: var(--radius-md);
-  background: rgba(255, 255, 255, 0.035);
-}
-
-.diagnostic-strip__item span {
-  font-family: var(--ff-label);
-  font-size: 0.62rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--clr-text-faint);
-}
-
-.diagnostic-strip__item strong {
-  font-family: var(--ff-heading);
-  font-size: clamp(1rem, 1.8vw, 1.25rem);
-  line-height: 1.08;
-  letter-spacing: -0.03em;
+.htw-spec__row dd {
+  font-size: 0.88rem;
+  line-height: 1.5;
   color: var(--clr-text);
-  overflow-wrap: anywhere;
 }
 
-.diagnostic-strip__item small {
-  color: var(--clr-text-muted);
-  font-size: 0.72rem;
-  line-height: 1.35;
+.htw-section-head {
+  margin-bottom: 2.25rem;
 }
 
-.symptom-grid,
-.decision-grid,
-.commercial-paths,
-.judgment-grid {
+.scope-split {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: var(--sp-4);
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.85fr);
+  gap: clamp(2rem, 4vw, 3.5rem);
+  border-top: 1px solid var(--clr-border-strong);
+  padding-top: 1.75rem;
 }
 
-.symptom-card,
-.decision-card,
-.commercial-path,
-.judgment-card {
-  border: 1px solid var(--clr-border);
-  border-radius: var(--radius-md);
-  background: rgba(255, 255, 255, 0.03);
-  padding: var(--sp-5, 1.25rem);
-}
-
-.symptom-card,
-.decision-card,
-.judgment-card {
-  display: grid;
-  gap: 0.55rem;
-}
-
-.symptom-card__num,
-.decision-card__prompt,
-.judgment-card__label,
-.decoy-note__label {
-  font-family: var(--ff-label);
-  font-size: 0.68rem;
-  color: var(--clr-accent);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.symptom-card h3,
-.decision-card h3,
-.commercial-path h3,
-.judgment-card h3,
-.decoy-note h3 {
+.scope-col__title {
   font-family: var(--ff-heading);
-  font-size: 1rem;
-  line-height: 1.2;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--clr-text);
+  margin-bottom: 1.1rem;
   letter-spacing: -0.02em;
 }
 
-.symptom-card p,
-.decision-card p,
-.commercial-path p,
-.judgment-card p,
-.decoy-note p {
-  color: var(--clr-text-muted);
-  font-size: 0.86rem;
-  line-height: 1.6;
-}
-
-.decision-grid {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-
-.decision-card {
-  position: relative;
-  overflow: hidden;
-  min-height: 11rem;
-  background:
-    linear-gradient(135deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0.02)),
-    radial-gradient(circle at 100% 0%, rgba(196, 160, 74, 0.1), transparent 34%);
-}
-
-.decision-card::after {
-  content: '';
-  position: absolute;
-  inset: auto 1rem 1rem auto;
-  width: 3rem;
-  height: 1px;
-  background: var(--clr-accent);
-  opacity: 0.28;
-}
-
-.decision-card h3 {
-  font-size: clamp(1.1rem, 2vw, 1.45rem);
-  max-width: 18ch;
-}
-
-.judgment-grid {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-
-.judgment-card {
-  border-color: rgba(196, 160, 74, 0.16);
-  background: rgba(196, 160, 74, 0.035);
-}
-
-.inline-cta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  border: 1px solid rgba(196, 160, 74, 0.2);
-  border-radius: var(--radius-md);
-  background: rgba(196, 160, 74, 0.055);
-  padding: var(--sp-5, 1.25rem) var(--sp-6);
-}
-
-.inline-cta p {
-  color: var(--clr-text);
-  font-weight: 600;
-  line-height: 1.5;
-  max-width: 62ch;
-}
-
-.service-summary__list,
-.checklist {
+.scope-list {
+  margin: 0;
   display: grid;
-  gap: 0.6rem;
 }
 
-.service-summary__list li,
-.checklist li {
-  position: relative;
-  padding-left: 1rem;
+.scope-list__item {
+  padding-block: 0.9rem;
+  border-top: 1px solid var(--clr-border);
+}
+
+.scope-list__item dt {
+  font-weight: 700;
+  font-size: 0.96rem;
+  color: var(--clr-text);
+  margin-bottom: 0.25rem;
+}
+
+.scope-list__item dd {
+  font-size: 0.9rem;
+  line-height: 1.6;
   color: var(--clr-text-muted);
-  line-height: 1.65;
 }
 
-.service-summary__list li::before,
-.checklist li::before {
-  content: '›';
+.scope-col--excl {
+  border-left: 1px solid var(--clr-border);
+  padding-left: 2rem;
+}
+
+.excl-list {
+  display: grid;
+  gap: 0.85rem;
+  margin-bottom: 1.5rem;
+}
+
+.excl-list li {
+  font-size: 0.9rem;
+  line-height: 1.6;
+  color: var(--clr-text-muted);
+  padding-left: 1.1rem;
+  position: relative;
+}
+
+.excl-list li::before {
+  content: '×';
   position: absolute;
   left: 0;
-  color: var(--clr-accent);
+  color: var(--clr-text-faint);
   font-weight: 700;
 }
 
-.service-summary__badges,
-.evidence-links__items {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-}
-
-.section-stack {
-  display: grid;
-  gap: 1.5rem;
-}
-
-.service-principle {
-  display: grid;
-  gap: 0.75rem;
-}
-
-.brief-card {
-  display: grid;
-  align-content: start;
-  gap: 1rem;
-}
-
-.brief-card > :where(.card-title, .body-copy, .risk-note, .landing-cta-group) {
-  margin: 0;
-}
-
-.brief-card .landing-cta-group {
-  padding-top: 0.35rem;
-}
-
-.service-principle p {
+.scope-agency {
+  padding-top: 1.1rem;
+  border-top: 1px solid var(--clr-border);
+  font-size: 0.9rem;
+  line-height: 1.6;
   color: var(--clr-text-muted);
-  line-height: 1.75;
 }
 
-.service-principle__headline {
-  font-family: var(--ff-heading);
-  font-size: 1.1rem;
-  font-weight: 600;
-  color: var(--clr-accent) !important;
-  line-height: 1.3 !important;
+.scope-agency strong {
+  color: var(--clr-text);
 }
 
-.risk-note {
-  border: 1px solid var(--clr-border);
-  border-radius: var(--radius-md);
-  background: rgba(255, 255, 255, 0.03);
-  padding: var(--sp-4, 1rem);
-}
-
-.risk-note p {
-  margin: 0;
-  color: var(--clr-text-faint);
-  font-size: 0.84rem;
-  line-height: 1.65;
-}
-
-.tools-note,
-.access-note,
-.outreach-note {
-  border: 1px solid rgba(196, 160, 74, 0.16);
-  border-radius: var(--radius-md);
-  background: rgba(196, 160, 74, 0.04);
-  padding: var(--sp-6);
-}
-
-.tools-note {
-  display: grid;
-  gap: 0.55rem;
-}
-
-.tools-note p,
-.access-note p,
-.outreach-note p {
-  color: var(--clr-text-muted);
-  line-height: 1.75;
-}
-
-.access-note h3 {
-  font-family: var(--ff-heading);
-  font-size: 1rem;
-  margin-bottom: 0.5rem;
-}
-
-.review-groups {
+.tier-strip {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--sp-6);
+  gap: 1.25rem;
 }
 
-.review-group-list {
+.tier-col {
   display: flex;
   flex-direction: column;
   gap: 0.65rem;
+  padding: 1.5rem;
+  background: var(--clr-bg-elevated);
+  border: 1px solid var(--clr-border);
+  border-radius: var(--radius-md);
 }
 
-.review-group-list li {
-  position: relative;
-  padding-left: 1rem;
+.tier-col--lead {
+  border-color: var(--clr-accent);
+  background: rgba(212, 174, 84, 0.055);
+}
+
+.tier-col__name {
+  font-family: var(--ff-heading);
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--clr-text);
+  letter-spacing: -0.02em;
+}
+
+.tier-col__price {
+  font-family: var(--ff-label);
+  font-size: 1.65rem;
+  font-weight: 700;
+  color: var(--clr-text);
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.tier-col__cadence {
+  font-family: var(--ff-label);
+  font-size: 0.74rem;
+  color: var(--clr-text-faint);
+  font-variant-numeric: tabular-nums;
+}
+
+.tier-col__body {
+  font-size: 0.9rem;
+  line-height: 1.6;
   color: var(--clr-text-muted);
-  line-height: 1.65;
-  font-size: 0.88rem;
+  flex: 1;
+  margin-bottom: 0.65rem;
 }
 
-.review-group-list li::before {
-  content: '›';
-  position: absolute;
-  left: 0;
+.tier-col .btn {
+  align-self: flex-start;
+}
+
+.matrix-disclosure {
+  margin-top: 1.75rem;
+  border-top: 1px solid var(--clr-border);
+  border-bottom: 1px solid var(--clr-border);
+}
+
+.matrix-disclosure__summary {
+  padding: 1rem 0;
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 0.92rem;
+  color: var(--clr-accent);
+  list-style: none;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.matrix-disclosure__summary::-webkit-details-marker {
+  display: none;
+}
+
+.matrix-disclosure__summary::after {
+  content: '+';
+  font-family: var(--ff-label);
+  font-size: 1.05rem;
+}
+
+.matrix-disclosure[open] .matrix-disclosure__summary::after {
+  content: '−';
+}
+
+.pricing-compare-wrapper {
+  overflow-x: auto;
+  margin-bottom: 1.25rem;
+  border: 1px solid var(--clr-border);
+  border-radius: var(--radius-sm);
+}
+
+.pricing-compare__table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 720px;
+}
+
+.pricing-compare__feature-col {
+  width: 30%;
+  text-align: left;
+  padding: 0.85rem 1rem;
+  font-family: var(--ff-label);
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--clr-text-faint);
+  border-bottom: 1px solid var(--clr-border);
+}
+
+.pricing-compare__plan {
+  text-align: center;
+  padding: 0.85rem 0.75rem;
+  border-bottom: 1px solid var(--clr-border);
+  border-left: 1px solid var(--clr-border);
+  vertical-align: top;
+}
+
+.pricing-compare__plan--recommended {
+  background: rgba(212, 174, 84, 0.06);
+}
+
+.pricing-compare__plan-price {
+  display: block;
+  font-family: var(--ff-label);
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--clr-accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.pricing-compare__plan-name {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--clr-text);
+  margin-top: 0.25rem;
+}
+
+.pricing-compare__feature {
+  padding: 0.75rem 1rem;
+  border-top: 1px solid var(--clr-border);
+  font-size: 0.86rem;
+  color: var(--clr-text-muted);
+}
+
+.pricing-compare__check {
+  text-align: center;
+  padding: 0.75rem;
+  border-top: 1px solid var(--clr-border);
+  border-left: 1px solid var(--clr-border);
+  font-family: var(--ff-label);
+  font-size: 0.86rem;
+}
+
+.pricing-compare__check--yes {
   color: var(--clr-accent);
   font-weight: 700;
 }
 
-.service-review-grid,
-.plans-grid {
+.pricing-compare__check--no {
+  color: var(--clr-text-faint);
+}
+
+.pricing-footnote {
+  margin-top: 1.25rem;
+  font-size: 0.84rem;
+  line-height: 1.6;
+  color: var(--clr-text-faint);
+  max-width: 72ch;
+}
+
+.proof-strip {
   display: grid;
-  gap: var(--sp-6);
-}
-
-.service-review-grid {
   grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-top: 1px solid var(--clr-border-strong);
+  border-bottom: 1px solid var(--clr-border-strong);
+  margin-bottom: 2.25rem;
 }
 
-.service-review-grid--cases {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-
-.plans-grid {
-  display: none;
-}
-
-.commercial-paths {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-
-.commercial-path {
+.proof-item {
+  padding: 1.4rem 1.5rem 1.4rem 0;
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
+  gap: 0.55rem;
 }
 
-.commercial-path .btn {
-  margin-top: auto;
+.proof-item + .proof-item {
+  padding: 1.4rem 0 1.4rem 1.5rem;
+  border-left: 1px solid var(--clr-border);
 }
 
-.commercial-path:first-child {
-  border-color: rgba(196, 160, 74, 0.34);
-  background: linear-gradient(180deg, rgba(196, 160, 74, 0.09), rgba(255, 255, 255, 0.03));
-}
-
-.commercial-path__price {
+.proof-item h3 {
   font-family: var(--ff-heading);
-  font-size: 1.55rem !important;
+  font-size: 1.02rem;
   font-weight: 700;
-  letter-spacing: -0.04em;
-  line-height: 1;
-  color: var(--clr-accent) !important;
+  color: var(--clr-text);
 }
 
-.pricing-detail {
-  padding-top: 0.5rem;
+.proof-item p {
+  font-size: 0.88rem;
+  line-height: 1.6;
+  color: var(--clr-text-muted);
+  flex: 1;
 }
 
-.decoy-note {
-  display: grid;
-  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
-  gap: var(--sp-6);
-  align-items: start;
-  border: 1px solid rgba(196, 160, 74, 0.22);
-  border-left: 3px solid var(--clr-accent);
+.proof-item a {
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--clr-accent);
+  text-decoration: underline;
+}
+
+.sample-block {
+  background: var(--clr-bg);
+  border: 1px solid var(--clr-border-strong);
   border-radius: var(--radius-md);
-  background: rgba(196, 160, 74, 0.045);
-  padding: var(--sp-6);
+  padding: 1.35rem 1.5rem;
 }
 
-.decoy-note h3 {
-  font-size: clamp(1.1rem, 2vw, 1.55rem);
-  margin-top: 0.35rem;
+.sample-block__head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.5rem 1rem;
+  margin-bottom: 1rem;
+}
+
+.sample-block__head h3 {
+  font-family: var(--ff-heading);
+  font-size: 1.02rem;
+  font-weight: 700;
+  color: var(--clr-text);
+}
+
+.sample-block__head span {
+  font-family: var(--ff-label);
+  font-size: 0.72rem;
+  color: var(--clr-text-faint);
+}
+
+.sample-table-wrap {
+  overflow-x: auto;
+}
+
+.sample-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 620px;
+}
+
+.sample-table th {
+  text-align: left;
+  padding: 0.65rem 0.75rem 0.65rem 0;
+  font-family: var(--ff-label);
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--clr-text-faint);
+  border-bottom: 1px solid var(--clr-border-strong);
+}
+
+.sample-table td {
+  padding: 0.8rem 0.75rem 0.8rem 0;
+  font-size: 0.88rem;
+  line-height: 1.55;
+  color: var(--clr-text-muted);
+  border-bottom: 1px solid var(--clr-border);
+  vertical-align: top;
+}
+
+.sample-table td:first-child {
+  color: var(--clr-text);
+  font-weight: 600;
+}
+
+.sample-table__status {
+  font-family: var(--ff-label);
+  font-size: 0.76rem;
+  color: var(--clr-accent);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.htw-faq-layout {
+  display: grid;
+  grid-template-columns: minmax(220px, 0.68fr) minmax(0, 1.32fr);
+  gap: clamp(1.5rem, 4vw, 3.5rem);
+  align-items: start;
 }
 
 .faq-accordion {
   display: grid;
-  gap: 0;
-  border-top: 1px solid var(--clr-border);
+  border-top: 1px solid var(--clr-border-strong);
 }
 
 .faq-item {
   border-bottom: 1px solid var(--clr-border);
 }
 
-.faq-item[open] {
-  background: rgba(255, 255, 255, 0.01);
-}
-
 .faq-question {
-  padding: 1rem var(--sp-4);
+  padding: 1.1rem 0.5rem 1.1rem 0;
   font-family: var(--ff-heading);
-  font-size: 0.95rem;
-  font-weight: 600;
+  font-size: 1rem;
+  font-weight: 700;
   color: var(--clr-text);
   cursor: pointer;
   list-style: none;
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
-  gap: 1rem;
-  letter-spacing: -0.02em;
-  transition: color 150ms;
+  gap: 1.25rem;
 }
 
 .faq-question:hover {
@@ -1380,598 +1019,123 @@ const breadcrumbJsonLd = {
 .faq-question::after {
   content: '+';
   font-family: var(--ff-label);
-  font-size: 1rem;
+  font-size: 1.1rem;
   color: var(--clr-accent);
-  opacity: 0.5;
   flex-shrink: 0;
-  transition: transform 200ms, opacity 150ms;
 }
 
 .faq-item[open] .faq-question::after {
   content: '−';
-  opacity: 0.7;
 }
 
 .faq-answer {
-  padding: 0 var(--sp-4) 1.25rem;
-  font-size: 0.88rem;
-  line-height: 1.7;
+  padding: 0 1.25rem 1.2rem 0;
+  font-size: 0.92rem;
+  line-height: 1.65;
   color: var(--clr-text-muted);
-  max-width: 68ch;
+  max-width: 64ch;
 }
 
-.faq-answer a {
-  color: var(--clr-accent);
-  text-decoration: underline;
-  text-underline-offset: 2px;
-}
-
-.plan-card {
-  display: grid;
-  gap: 0.85rem;
-  position: relative;
-}
-
-.plan-card--accent {
-  border-color: rgba(196, 160, 74, 0.24);
-  background: linear-gradient(180deg, rgba(196, 160, 74, 0.06), rgba(255, 255, 255, 0.03));
-}
-
-.plan-card__flag {
-  position: absolute;
-  top: var(--sp-6);
-  right: var(--sp-6);
-  padding: 0.25rem 0.55rem;
-  border: 1px solid rgba(196, 160, 74, 0.26);
-  border-radius: var(--radius-sm);
-  background: rgba(196, 160, 74, 0.08);
-  color: var(--clr-accent);
-  font-family: var(--ff-label);
-  font-size: 0.64rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.plan-card__price {
-  font-family: var(--ff-label);
-  font-size: 0.88rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--clr-accent);
-}
-
-.plan-card__approx {
-  margin-top: -0.55rem;
-  color: var(--clr-text-faint);
-  font-size: 0.82rem;
-  line-height: 1.5;
-}
-
-.plan-card__intro,
-.plan-card__note {
-  color: var(--clr-text-muted);
-  line-height: 1.7;
-}
-
-.plan-card__note {
-  font-size: 0.82rem;
-  color: var(--clr-text-faint);
-}
-
-.evidence-links,
-.own-credential {
-  display: grid;
-  gap: 0.85rem;
-}
-
-.section-subheader {
-  display: grid;
-  gap: 0.4rem;
-  padding-top: 0.5rem;
-  border-top: 1px solid var(--clr-border);
-}
-
-.section-subheader__title {
-  font-family: var(--ff-heading);
-  font-size: 1.1rem;
-  font-weight: 600;
-}
-
-.diff-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--sp-6);
-}
-
-.diff-grid__label {
-  font-family: var(--ff-label);
-  font-size: 0.68rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  margin-bottom: 0.75rem;
-}
-
-.diff-grid__label--alt {
-  color: var(--clr-text-faint);
-}
-
-.diff-grid__label--accent {
-  color: var(--clr-accent);
-}
-
-.pricing-compare-wrapper {
-  display: block;
-  overflow-x: auto;
-  border: 1px solid var(--clr-border);
-  border-radius: var(--radius-md);
-}
-
-.pricing-compare__table {
-  width: 100%;
-  border-collapse: collapse;
-  min-width: 720px;
-}
-
-.pricing-compare__feature-col {
-  width: 28%;
-}
-
-.pricing-compare__plan {
-  text-align: center;
-  padding: var(--sp-4) var(--sp-3);
-  border-bottom: 1px solid var(--clr-border);
-  border-left: 1px solid var(--clr-border);
-  vertical-align: top;
-}
-
-.pricing-compare__plan--recommended {
-  background: rgba(196, 160, 74, 0.05);
-  border-top: 2px solid var(--clr-accent);
-}
-
-.pricing-compare__plan-price {
-  display: block;
-  font-family: var(--ff-label);
-  font-size: 0.82rem;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--clr-accent);
-  margin-bottom: 0.3rem;
-}
-
-.pricing-compare__plan-name {
-  display: block;
-  font-family: var(--ff-heading);
-  font-size: 0.82rem;
-  font-weight: 600;
-  color: var(--clr-text);
-  line-height: 1.35;
-}
-
-.pricing-compare__recommended-badge {
-  display: inline-block;
-  margin-top: 0.4rem;
-  padding: 0.15rem 0.45rem;
-  border: 1px solid rgba(196, 160, 74, 0.26);
-  border-radius: var(--radius-sm);
-  background: rgba(196, 160, 74, 0.08);
-  color: var(--clr-accent);
-  font-family: var(--ff-label);
-  font-size: 0.6rem;
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
-}
-
-.pricing-compare__feature {
-  padding: var(--sp-3) var(--sp-4);
-  border-top: 1px solid var(--clr-border);
-  color: var(--clr-text-muted);
-  font-size: 0.84rem;
-  line-height: 1.5;
-}
-
-.pricing-compare__check {
-  text-align: center;
-  padding: var(--sp-3);
-  border-top: 1px solid var(--clr-border);
-  border-left: 1px solid var(--clr-border);
-  font-size: 0.88rem;
-}
-
-.pricing-compare__check--yes {
-  color: var(--clr-accent);
-  font-weight: 600;
-}
-
-.pricing-compare__check--no {
-  color: var(--clr-text-faint);
-}
-
-.pricing-compare__plan--recommended ~ .pricing-compare__check,
-td.pricing-compare__check:nth-child(5) {
-  background: rgba(196, 160, 74, 0.03);
-}
-
-.pricing-footnote {
-  max-width: 68rem;
-  color: var(--clr-text-faint);
-  font-size: 0.82rem;
-  line-height: 1.7;
-}
-
-.final-action {
-  max-width: 48rem;
-  border-color: rgba(196, 160, 74, 0.24);
-  background:
-    linear-gradient(180deg, rgba(196, 160, 74, 0.07), rgba(255, 255, 255, 0.03));
-}
-
-.final-action--form {
-  max-width: none;
-}
-
-.brief-grid {
+.htw-contact-grid {
   display: grid;
   grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
-  gap: 2rem;
+  gap: clamp(2rem, 4vw, 3.5rem);
   align-items: start;
 }
 
-@media (max-width: 768px) {
-  .brief-grid {
-    grid-template-columns: 1fr;
-    gap: 1.5rem;
-  }
-}
-
-.sample-report {
-  border: 1px solid var(--clr-border);
-  border-radius: var(--radius-md);
-  overflow: hidden;
-  background: rgba(255, 255, 255, 0.025);
-}
-
-.sample-report__header {
-  display: flex;
-  justify-content: space-between;
-  gap: 1rem;
-  align-items: start;
-  padding: var(--sp-6);
-  border-bottom: 1px solid var(--clr-border);
-}
-
-.sample-report__header h3 {
-  font-family: var(--ff-heading);
-  font-size: 1.1rem;
-  margin-top: 0.25rem;
-}
-
-.sample-report__table {
-  display: grid;
-}
-
-.sample-report__row {
-  display: grid;
-  grid-template-columns: 1.1fr 1fr 1.35fr 0.7fr;
-  gap: 1rem;
-  padding: 0.95rem var(--sp-6);
-  border-bottom: 1px solid var(--clr-border);
-}
-
-.sample-report__row:last-child {
-  border-bottom: none;
-}
-
-.sample-report__row span {
-  min-width: 0;
+.htw-contact-lead {
+  font-size: 0.96rem;
+  line-height: 1.65;
   color: var(--clr-text-muted);
-  font-size: 0.84rem;
-  line-height: 1.55;
+  max-width: 52ch;
+  margin-bottom: 1.5rem;
 }
 
-.sample-report__row--head span {
-  color: var(--clr-text-faint);
-  font-family: var(--ff-label);
-  font-size: 0.68rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+.htw-terms {
+  margin: 0 0 1.5rem;
+  border-top: 1px solid var(--clr-border);
 }
 
-/* Executive report mock */
-.exec-report {
-  border: 1px solid var(--clr-border);
-  border-top: 3px solid var(--clr-accent);
-  border-radius: var(--radius-md);
-  background: rgba(255, 255, 255, 0.025);
-  overflow: hidden;
-}
-
-.exec-report__header {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 1rem;
-  padding: var(--sp-6);
+.htw-terms div {
+  padding-block: 0.8rem;
   border-bottom: 1px solid var(--clr-border);
 }
 
-.exec-report__eyebrow {
-  font-family: var(--ff-label);
-  font-size: 0.68rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--clr-text-faint);
-  margin-bottom: 0.3rem;
-}
-
-.exec-report__title {
-  font-family: var(--ff-heading);
-  font-size: 1.1rem;
-  font-weight: 600;
-}
-
-.exec-report__header-right {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 0.5rem;
-  flex-shrink: 0;
-}
-
-.exec-report__date {
+.htw-terms dt {
   font-family: var(--ff-label);
   font-size: 0.7rem;
-  letter-spacing: 0.04em;
-  color: var(--clr-text-faint);
-}
-
-.exec-report__scores {
-  display: flex;
-  align-items: center;
-  gap: 1.5rem;
-  padding: var(--sp-6);
-  border-bottom: 1px solid var(--clr-border);
-  background: rgba(255, 255, 255, 0.02);
-}
-
-.exec-report__score-item {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.35rem;
-}
-
-.exec-report__score-item--stat {
-  margin-left: auto;
-  align-items: flex-end;
-}
-
-.exec-report__score {
-  font-family: var(--ff-heading);
-  font-size: 2.2rem;
-  font-weight: 700;
-  line-height: 1;
-  letter-spacing: -0.04em;
-  width: 2.8rem;
-  height: 2.8rem;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: var(--radius-sm);
-}
-
-.exec-report__score--before {
-  background: rgba(200, 80, 60, 0.12);
-  color: rgba(220, 100, 80, 0.9);
-  border: 1px solid rgba(200, 80, 60, 0.2);
-}
-
-.exec-report__score--after {
-  background: rgba(196, 160, 74, 0.1);
-  color: var(--clr-accent);
-  border: 1px solid rgba(196, 160, 74, 0.22);
-}
-
-.exec-report__score-label {
-  font-size: 0.72rem;
-  color: var(--clr-text-faint);
-  text-align: center;
-  line-height: 1.4;
-}
-
-.exec-report__arrow {
-  font-size: 1.2rem;
-  color: var(--clr-text-faint);
-  opacity: 0.5;
-}
-
-.exec-report__stat {
-  font-family: var(--ff-heading);
-  font-size: 1.6rem;
-  font-weight: 700;
-  letter-spacing: -0.03em;
-  color: var(--clr-accent);
-  line-height: 1;
-}
-
-.exec-report__findings {
-  display: grid;
-}
-
-.exec-report__finding {
-  display: grid;
-  grid-template-columns: 8rem minmax(0, 1fr);
-  gap: 1rem;
-  padding: 1rem var(--sp-6);
-  border-bottom: 1px solid var(--clr-border);
-  align-items: start;
-}
-
-.exec-report__finding:last-child {
-  border-bottom: none;
-}
-
-.exec-report__finding--pending {
-  background: rgba(255, 255, 255, 0.015);
-}
-
-.exec-report__status {
-  font-family: var(--ff-label);
-  font-size: 0.64rem;
   font-weight: 600;
-  letter-spacing: 0.07em;
   text-transform: uppercase;
-  padding: 0.25rem 0.5rem;
-  border-radius: var(--radius-sm);
-  justify-self: start;
-  margin-top: 0.15rem;
-  white-space: nowrap;
-}
-
-.exec-report__status--resolved {
-  background: rgba(196, 160, 74, 0.1);
-  color: var(--clr-accent);
-  border: 1px solid rgba(196, 160, 74, 0.2);
-}
-
-.exec-report__status--pending {
-  background: rgba(255, 255, 255, 0.05);
-  color: var(--clr-text-muted);
-  border: 1px solid var(--clr-border);
-}
-
-.exec-report__finding-title {
-  font-size: 0.9rem;
-  font-weight: 600;
-  color: var(--clr-text);
-  margin-bottom: 0.35rem;
-  line-height: 1.4;
-}
-
-.exec-report__finding-impact {
-  font-size: 0.84rem;
-  color: var(--clr-text-muted);
-  line-height: 1.65;
-}
-
-.exec-report__footer {
-  padding: var(--sp-6);
-  border-top: 1px solid var(--clr-border);
-  background: rgba(196, 160, 74, 0.03);
-}
-
-.exec-report__footer p {
-  font-size: 0.82rem;
+  letter-spacing: 0.05em;
   color: var(--clr-text-faint);
-  line-height: 1.65;
-  font-style: italic;
+  margin-bottom: 0.2rem;
 }
 
-@media (max-width: 980px) {
-  .service-hero__grid,
-  .diagnostic-band,
-  .symptom-grid,
-  .decision-grid,
-  .commercial-paths,
-  .judgment-grid,
-  .decoy-note,
-  .review-groups,
-  .service-review-grid,
-  .service-review-grid--cases,
-  .diff-grid {
+.htw-terms dd {
+  font-size: 0.9rem;
+  color: var(--clr-text);
+}
+
+.htw-contact-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.9rem 1.4rem;
+}
+
+.htw-back-link {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--clr-accent);
+  text-decoration: underline;
+}
+
+@media (max-width: 960px) {
+  .htw-hero__grid,
+  .scope-split,
+  .tier-strip,
+  .proof-strip,
+  .htw-faq-layout,
+  .htw-contact-grid {
     grid-template-columns: 1fr;
   }
 
-  .diagnostic-band {
+  .scope-col--excl {
+    border-left: 0;
+    border-top: 1px solid var(--clr-border);
+    padding-left: 0;
+    padding-top: 1.5rem;
+  }
+
+  .proof-item {
+    padding: 1.25rem 0;
+  }
+
+  .proof-item + .proof-item {
+    padding: 1.25rem 0;
+    border-left: 0;
+    border-top: 1px solid var(--clr-border);
+  }
+}
+
+@media (max-width: 640px) {
+  .htw-hero {
+    padding-top: calc(var(--nav-height) + 1.6rem);
+    padding-bottom: 2.5rem;
+  }
+
+  .htw-hero__actions {
+    flex-direction: column;
     align-items: stretch;
   }
 
-  .diagnostic-band__cta {
-    justify-self: start;
+  .htw-hero__actions .btn {
+    width: 100%;
   }
 
-  .pricing-compare-wrapper {
-    display: none;
-  }
-
-  .plans-grid {
-    display: flex;
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    gap: var(--sp-4);
-    padding-bottom: var(--sp-3);
-    -webkit-overflow-scrolling: touch;
-  }
-
-  .plans-grid .plan-card {
-    flex: 0 0 85vw;
-    scroll-snap-align: start;
-  }
-
-  .sample-report__row {
+  .htw-spec__row {
     grid-template-columns: 1fr;
-    gap: 0.35rem;
-  }
-
-  .sample-report__row--head {
-    display: none;
-  }
-}
-
-@media (max-width: 720px) {
-  .service-hero {
-    padding-top: calc(var(--nav-height) + 4rem);
-  }
-
-  .diagnostic-strip {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .diagnostic-strip--stacked {
-    grid-template-columns: 1fr;
-  }
-
-  .inline-cta {
-    align-items: flex-start;
-    padding: var(--sp-4);
-  }
-
-  .sample-report__header {
-    flex-direction: column;
-  }
-
-  .exec-report__header {
-    flex-direction: column;
-  }
-
-  .exec-report__header-right {
-    align-items: flex-start;
-    flex-direction: row;
-    flex-wrap: wrap;
-  }
-
-  .exec-report__scores {
-    flex-wrap: wrap;
-    gap: 1rem;
-  }
-
-  .exec-report__score-item--stat {
-    margin-left: 0;
-    align-items: flex-start;
-  }
-
-  .exec-report__finding {
-    grid-template-columns: 1fr;
-    gap: 0.5rem;
-  }
-}
-
-@media (max-width: 480px) {
-  .diagnostic-strip {
-    grid-template-columns: 1fr;
+    gap: 0.2rem;
   }
 }
 </style>

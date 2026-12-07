@@ -9,13 +9,27 @@ interface Props {
   items: NavItem[];
   ctaHref?: string;
   ctaLabel?: string;
+  brandTag?: string;
+  ctaTrackName?: string;
+  ctaContactIntent?: string;
+  ctaTrackLocation?: string;
   switchHref?: string;
 }
 
-const { lang, items, ctaHref, ctaLabel: customCtaLabel, switchHref } = Astro.props;
+const {
+  lang,
+  items,
+  ctaHref,
+  ctaLabel: customCtaLabel,
+  brandTag: brandTagOverride,
+  ctaTrackName = 'cta_send_brief',
+  ctaContactIntent = 'send_brief',
+  ctaTrackLocation = 'navbar',
+  switchHref,
+} = Astro.props;
 const ctaLabel = customCtaLabel ?? (lang === 'en' ? 'Start a project' : 'Inicia un proyecto');
 const resolvedCtaHref = ctaHref ?? '#contact';
-const brandTag = lang === 'en' ? 'automation & web engineering' : 'automatización e ingeniería web';
+const brandTag = brandTagOverride ?? (lang === 'en' ? 'automation & web engineering' : 'automatización e ingeniería web');
 
 const switchLabel = lang === 'en' ? 'ES' : 'EN';
 const resolvedSwitchHref = switchHref ?? (lang === 'en' ? '/es/' : '/en/');
@@ -75,7 +89,7 @@ const resolvedSwitchHref = switchHref ?? (lang === 'en' ? '/es/' : '/en/');
           >{switchLabel}</a>
         </li>
         <li>
-          <a class="navbar__cta" href={resolvedCtaHref} data-track="cta_send_brief" data-track-loc="navbar" data-contact-intent="send_brief">
+          <a class="navbar__cta" href={resolvedCtaHref} data-track={ctaTrackName || undefined} data-track-loc={ctaTrackLocation} data-contact-intent={ctaContactIntent || undefined}>
             {ctaLabel}
           </a>
         </li>

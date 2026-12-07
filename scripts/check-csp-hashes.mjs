@@ -8,10 +8,9 @@ const __dirname = path.dirname(__filename);
 const DIST_DIR = path.resolve(__dirname, '../dist');
 const DOC_PATH = path.resolve(__dirname, '../docs/cloudflare-security-headers.md');
 
-// Every built page is checked (plan 043): the old REQUIRED/OPTIONAL pair
-// covered 2 of 30 pages, so a new inline script anywhere else shipped
-// unverified. Measured 2026-09-28: 30 HTML pages, each with exactly one
-// executable inline script (the GA4 stub).
+// Every executable inline script in every built HTML page is checked (plan
+// 043). Some standalone public HTML pages intentionally contain no scripts;
+// they need no CSP hash and are skipped.
 
 function isExecutable(attrs) {
   if (/\bsrc\s*=/i.test(attrs)) return false;
@@ -85,6 +84,8 @@ async function main() {
   }
 
   let failed = false;
+  let checkedPages = 0;
+  let checkedScripts = 0;
   for (const abs of pages.files) {
     const rel = path.relative(DIST_DIR, abs);
     let html;
@@ -96,12 +97,10 @@ async function main() {
       continue;
     }
     const scripts = collectExecutableScripts(html);
-    if (scripts.length === 0) {
-      console.error(`MISMATCH computed=<none> pinned=[${pinned.join(',')}] (${rel}: no executable inline <script> found in dist output)`);
-      failed = true;
-      continue;
-    }
+    if (scripts.length === 0) continue;
+    checkedPages++;
     scripts.forEach(({ inner, isStub }, index) => {
+      checkedScripts++;
       const hash = sha256Base64(inner);
       const label = scripts.length === 1 ? '' : ` [script ${index + 1}/${scripts.length}]`;
       const stubNote = isStub ? '' : ' (non-stub inline script)';
@@ -112,6 +111,13 @@ async function main() {
         failed = true;
       }
     });
+  }
+
+  if (checkedScripts === 0) {
+    console.error('MISMATCH computed=<none> (no executable inline <script> found in dist output)');
+    failed = true;
+  } else if (!failed) {
+    console.log(`Verified ${checkedScripts} inline script(s) across ${checkedPages} page(s).`);
   }
 
   process.exit(failed ? 1 : 0);

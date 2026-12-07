@@ -719,42 +719,66 @@ async function testFiltersOnPage(browser, path) {
 }
 
 async function testRemoteFitReportResponsive(browser) {
-  const route = '/es/remote-fit-report/';
-  for (const width of [375, 1280]) {
-    const context = await browser.newContext({ viewport: { width, height: 900 } });
-    const page = await context.newPage();
-    const pageErrors = [];
-    page.on('pageerror', (error) => pageErrors.push(error.message));
-    try {
-      await page.goto(`${BASE}${route}`, { waitUntil: 'networkidle' });
-      const state = await page.evaluate(() => ({
-        overflow: document.documentElement.scrollWidth > document.documentElement.clientWidth + 2,
-        robots: document.querySelector('meta[name="robots"]')?.content,
-        canonical: document.querySelector('link[rel="canonical"]')?.href,
-        heading: document.querySelector('h1')?.textContent?.trim(),
-        stepCount: document.querySelectorAll('.rf-steps > li').length,
-        stepListStyle: getComputedStyle(document.querySelector('.rf-steps')).listStyleType,
-        cta: document.querySelector('.rf-header-cta')?.getAttribute('href'),
-      }));
-      const summary = page.locator('.rf-faq-list details summary').first();
-      await summary.click();
-      const faqOpens = await page.locator('.rf-faq-list details').first().evaluate((item) => item.open);
-      if (state.overflow) fail(`Remote Fit Report ${width}: horizontal overflow`);
-      else if (state.robots !== 'noindex,nofollow,noarchive') fail(`Remote Fit Report ${width}: prototype robots missing`);
-      else if (state.canonical !== `https://tooltician.com${route}`) fail(`Remote Fit Report ${width}: canonical mismatch`);
-      else if (!state.heading?.includes('Menos vacantes al azar')) fail(`Remote Fit Report ${width}: page heading missing`);
-      else if (state.stepCount !== 3 || state.stepListStyle !== 'none') fail(`Remote Fit Report ${width}: process list markers are visible`);
-      else if (!state.cta?.startsWith('mailto:info@tooltician.com')) fail(`Remote Fit Report ${width}: contact CTA mismatch`);
-      else if (!faqOpens) fail(`Remote Fit Report ${width}: FAQ disclosure did not open`);
-      else if (pageErrors.length) fail(`Remote Fit Report ${width}: browser errors`, pageErrors.join('; '));
-      else ok(`Remote Fit Report ${width}: no overflow, noindex, process cards, mail CTA and FAQ`);
-    } finally {
-      await context.close();
+  const routes = [
+    ['/en/remote-fit-report/', 'EN', 'Give every application a reason.'],
+    ['/es/remote-fit-report/', 'ES', 'Que cada postulación tenga una razón.'],
+  ];
+  for (const [route, lang, expectedHeading] of routes) {
+    for (const width of [375, 1280]) {
+      const context = await browser.newContext({ viewport: { width, height: 900 } });
+      const page = await context.newPage();
+      const pageErrors = [];
+      const consoleIssues = [];
+      page.on('pageerror', (error) => pageErrors.push(error.message));
+      page.on('console', (message) => {
+        if (message.type() === 'error' || message.type() === 'warning') {
+          consoleIssues.push(`${message.type()}: ${message.text()}`);
+        }
+      });
+      await page.route('**/googletagmanager.com/**', async (request) => {
+        await request.fulfill({ status: 200, contentType: 'application/javascript', body: '' });
+      });
+      try {
+        await page.goto(`${BASE}${route}`, { waitUntil: 'networkidle' });
+        const state = await page.evaluate(() => {
+          const steps = document.querySelector('.rfr-steps');
+          const intake = document.querySelector('#contact a[href^="https://tally.so"]');
+          return {
+            overflow: document.documentElement.scrollWidth > document.documentElement.clientWidth + 2,
+            robots: document.querySelector('meta[name="robots"]')?.content,
+            canonical: document.querySelector('link[rel="canonical"]')?.href,
+            heading: document.querySelector('h1')?.textContent?.trim(),
+            stepCount: steps?.querySelectorAll(':scope > li').length ?? 0,
+            stepListStyle: steps ? getComputedStyle(steps).listStyleType : null,
+            intakeHref: intake?.getAttribute('href'),
+            languageHref: document.querySelector('.navbar__lang-switch')?.getAttribute('href'),
+            supportHref: document.querySelector('footer a[href="mailto:info@tooltician.com"]')?.getAttribute('href'),
+          };
+        });
+        const summary = page.locator('.rfr-faq details summary').first();
+        const faqCount = await page.locator('.rfr-faq details').count();
+        if (faqCount > 0) await summary.click();
+        const faqOpens = faqCount > 0 && await page.locator('.rfr-faq details').first().evaluate((item) => item.open);
+        const otherLang = lang === 'EN' ? '/es/remote-fit-report/' : '/en/remote-fit-report/';
+        if (state.overflow) fail(`Remote Fit Report ${lang} ${width}: horizontal overflow`);
+        else if (state.robots !== 'noindex,nofollow,noarchive') fail(`Remote Fit Report ${lang} ${width}: prototype robots missing`);
+        else if (state.canonical !== `https://tooltician.com${route}`) fail(`Remote Fit Report ${lang} ${width}: canonical mismatch`);
+        else if (!state.heading?.includes(expectedHeading)) fail(`Remote Fit Report ${lang} ${width}: page heading missing`);
+        else if (state.stepCount !== 3 || state.stepListStyle !== 'none') fail(`Remote Fit Report ${lang} ${width}: process list markers are visible`);
+        else if (state.intakeHref !== 'https://tally.so/r/5X1y9v') fail(`Remote Fit Report ${lang} ${width}: coverage CTA mismatch`);
+        else if (state.languageHref !== otherLang) fail(`Remote Fit Report ${lang} ${width}: language switch mismatch`);
+        else if (state.supportHref !== 'mailto:info@tooltician.com') fail(`Remote Fit Report ${lang} ${width}: support contact mismatch`);
+        else if (!faqOpens) fail(`Remote Fit Report ${lang} ${width}: FAQ disclosure did not open`);
+        else if (pageErrors.length) fail(`Remote Fit Report ${lang} ${width}: browser errors`, pageErrors.join('; '));
+        else if (consoleIssues.length) fail(`Remote Fit Report ${lang} ${width}: console warnings/errors`, consoleIssues.join('; '));
+        else ok(`Remote Fit Report ${lang} ${width}: no overflow, noindex, locale switch, Tally CTA, support, FAQ and console warnings`);
+      } finally {
+        await context.close();
+      }
     }
   }
 }
 
-// Contrapeso's prototype frontpage exposes only real, sourced publications.
 async function testContrapesoFrontpage(browser) {
   const explainerPath = '/venezuela-lab/explicadores/sentencias-155-156-2017/';
   for (const width of [390, 1280]) {

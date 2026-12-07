@@ -1,5 +1,19 @@
 # Changelog
 
+## 2026-12-07 — Remote Fit Report proposal and analytics policy repair
+
+### Added
+- Bilingual, noindex Remote Fit Report pilot pages at `/en/remote-fit-report/` and `/es/remote-fit-report/`. They explain the support and administrative-operations pilot, show the coverage-first Tally intake, and keep payment disabled.
+- Source and browser checks for proposal routes, privacy boundaries, language switching, mobile layout, and FAQ behavior.
+
+### Changed
+- Disabled Google Signals and ad-personalization signals in both GA4 bootstraps; pinned the resulting CSP hash and limited the newly observed collection hosts to the Tooltician site path rule.
+- Removed the unsupported `web-share` Permissions-Policy entry. The Cloudflare updater now reconciles that header with CSP while preserving unrelated response headers.
+- CSP hash validation skips built HTML pages with no executable inline scripts and still checks every executable inline script.
+
+### Pending (manual, outside the repo)
+- Apply and verify the Cloudflare response-header rules after deployment. The source changes do not update production edge configuration by themselves.
+
 ## 2026-09-23 — Content/measurement refresh (plans 024–041)
 
 ### Added

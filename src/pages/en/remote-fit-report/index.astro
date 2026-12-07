@@ -1,0 +1,12 @@
+---
+import RemoteFitReportPage from '../../../components/RemoteFitReportPage.astro';
+import { SITE_ORIGIN } from '../../../data/routes';
+import '../../../styles/global.css';
+
+const canonical = `${SITE_ORIGIN}/en/remote-fit-report/`;
+---
+<RemoteFitReportPage
+  lang="en"
+  canonical={canonical}
+  switchHref="/es/remote-fit-report/"
+/>

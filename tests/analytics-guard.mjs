@@ -50,6 +50,13 @@ const stubBefore = (file) => {
 };
 assert('BaseLayout loads guard (with id) before the gtag stub', stubBefore('src/layouts/BaseLayout.astro'));
 assert('gateway index loads guard (with id) before the gtag stub', stubBefore('src/pages/index.astro'));
+for (const file of ['src/layouts/BaseLayout.astro', 'src/pages/index.astro']) {
+  const source = read(file);
+  assert(
+    `${file}: Google advertising signals are disabled`,
+    source.includes('allow_google_signals: false') && source.includes('allow_ad_personalization_signals: false')
+  );
+}
 
 console.log(failed ? `\n${failed} FAILED` : '\nAll passed');
 process.exit(failed ? 1 : 0);

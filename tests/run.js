@@ -1436,7 +1436,7 @@ group('S0 · Service registry, transport, and declarative wiring', () => {
   const gateway = read('src/pages/index.astro') || '';
   assert('gateway loads analytics + tracks language choice', gateway.includes('/assets/js/product-analytics.js') && gateway.includes('data-language-select'), 'Gateway wiring missing');
   const navbarSrc = read('src/components/Navbar.astro') || '';
-  assert('Navbar CTA carries brief intent with navbar placement', navbarSrc.includes('data-contact-intent="send_brief"') && navbarSrc.includes('data-track-loc="navbar"'), 'Navbar CTA stamp missing');
+  assert('Navbar defaults CTA to brief intent with navbar placement', navbarSrc.includes("ctaContactIntent = 'send_brief'") && navbarSrc.includes("ctaTrackLocation = 'navbar'"), 'Navbar CTA defaults missing');
 });
 
 group('EM · Résumés wired per locale', () => {

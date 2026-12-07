@@ -6,33 +6,53 @@ import { fileURLToPath } from 'node:url';
 import { prototypeOnlyRoutes, routeGroups } from '../src/data/routes.ts';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const route = '/es/remote-fit-report/';
-const pagePath = path.join(root, 'src/pages/es/remote-fit-report/index.astro');
-const prototype = prototypeOnlyRoutes.find((item) => item.id === 'remote-fit-report');
+const expectedRoutes = [
+  { id: 'remote-fit-report:en', path: '/en/remote-fit-report/' },
+  { id: 'remote-fit-report:es', path: '/es/remote-fit-report/' },
+];
+const prototypes = prototypeOnlyRoutes.filter(({ id }) => id.startsWith('remote-fit-report:'));
+const componentPath = path.join(root, 'src/components/RemoteFitReportPage.astro');
+const component = readFileSync(componentPath, 'utf8');
 
-assert.deepEqual(prototype, { id: 'remote-fit-report', path: route }, 'Proposal stays in the prototype route inventory');
-assert.ok(!routeGroups.some((group) => Object.values(group.paths).includes(route)), 'Proposal stays out of indexable route groups');
-assert.ok(existsSync(pagePath), 'Spanish proposal page exists');
+assert.deepEqual(prototypes, expectedRoutes, 'Both proposal routes stay in the prototype inventory');
+for (const { path: route } of expectedRoutes) {
+  assert.ok(!routeGroups.some((group) => Object.values(group.paths).includes(route)), `${route} stays out of indexable route groups`);
+}
+assert.match(component, /robots="noindex,nofollow,noarchive"/, 'Proposal stays hidden from search until launch');
+assert.match(component, /alternates=\{\[\]\}/, 'Proposal does not claim live hreflang alternates');
+assert.match(component, /US\$39/, 'Shows the pilot price');
+assert.match(component, /at least four|Al menos cuatro/i, 'Sets the minimum coverage condition');
+assert.match(component, /three business days|tres días hábiles/i, 'Defines the proposed delivery window');
+assert.match(component, /30 days|30 días/i, 'States the approved manual CV deletion period');
+assert.match(component, /info@tooltician\.com/, 'Uses the confirmed support contact');
+assert.match(component, /https:\/\/tally\.so\/r\/5X1y9v/, 'Uses the confirmed no-CV coverage intake');
+assert.match(component, /Do not attach your CV|No adjuntes el CV/i, 'Does not request a CV in the first contact');
+assert.doesNotMatch(component, /US\$19|US\$29|8–12|72 horas|paypal\.com/i, 'Removes stale offer terms and unverified payment links');
+assert.doesNotMatch(component, /data-contact-intent="coverage_inquiry"/, 'Does not emit an unsupported analytics contact type');
 
-const page = readFileSync(pagePath, 'utf8');
-assert.match(page, /robots="noindex,nofollow,noarchive"/, 'Proposal is hidden from search until launch');
-assert.match(page, /alternates=\{\[\]\}/, 'Proposal does not claim homepage hreflang alternates');
-assert.match(page, /Remote Fit Report/, 'Uses the approved product name');
-assert.match(page, /8–12/, 'Shows the proposed report scope');
-assert.match(page, /US\$19/, 'Shows the proposed founding price');
-assert.match(page, /US\$29/, 'Shows the proposed standard price');
-assert.match(page, /72 horas/, 'Shows the proposed turnaround');
-assert.match(page, /30 días/i, 'Shows the proposed action plan duration');
-assert.match(page, /info@tooltician\.com/, 'Uses the confirmed support contact');
-assert.match(page, /No envíes tu CV por correo/, 'Does not invite sending a CV by email');
-assert.doesNotMatch(page, /tally\.so|paypal\.com/i, 'Does not publish an unverified intake or payment link');
+for (const { id, path: route } of expectedRoutes) {
+  const lang = id.endsWith(':en') ? 'en' : 'es';
+  const pagePath = path.join(root, `src/pages/${lang}/remote-fit-report/index.astro`);
+  assert.ok(existsSync(pagePath), `${lang} proposal page exists`);
+  const source = readFileSync(pagePath, 'utf8');
+  assert.ok(source.includes(`/${lang}/remote-fit-report/`), `${lang} page canonical path is localized`);
 
-const builtPath = path.join(root, 'dist/es/remote-fit-report/index.html');
-if (existsSync(builtPath)) {
-  const built = readFileSync(builtPath, 'utf8');
-  assert.match(built, /<meta name="robots" content="noindex,nofollow,noarchive"/, 'Built page keeps noindex');
-  assert.match(built, /<link rel="canonical" href="https:\/\/tooltician\.com\/es\/remote-fit-report\/"/, 'Built canonical is correct');
-  assert.match(built, /info@tooltician\.com/, 'Built CTA keeps the confirmed support address');
+  const builtPath = path.join(root, `dist/${lang}/remote-fit-report/index.html`);
+  if (existsSync(builtPath)) {
+    const built = readFileSync(builtPath, 'utf8');
+    assert.match(built, /<meta name="robots" content="noindex,nofollow,noarchive"/, `${lang} page keeps noindex`);
+    assert.match(built, new RegExp(`<link rel="canonical" href="https://tooltician\\.com/${lang}/remote-fit-report/"`), `${lang} canonical is correct`);
+    assert.match(built, /https:\/\/tally\.so\/r\/5X1y9v/, `${lang} CTA points to the coverage intake`);
+    assert.match(built, /info@tooltician\.com/, `${lang} footer uses support contact`);
+    assert.doesNotMatch(built, /rel="alternate" hreflang=/, `${lang} proposal does not advertise unlaunched alternates`);
+    assert.doesNotMatch(built, /carlos-ortega-resume/i, `${lang} proposal hides the unrelated owner CV link`);
+  }
 }
 
-console.log('Remote Fit Report proposal: copy, privacy CTA, prototype route and noindex PASS');
+const sitemapPath = path.join(root, 'dist/sitemap-0.xml');
+if (existsSync(sitemapPath)) {
+  const sitemap = readFileSync(sitemapPath, 'utf8');
+  assert.doesNotMatch(sitemap, /\/(?:en|es)\/remote-fit-report\//, 'Proposal routes stay out of the sitemap');
+}
+
+console.log('Remote Fit Report proposal: bilingual routes, noindex, offer, intake and privacy PASS');

@@ -31,10 +31,19 @@ command -v jq >/dev/null   || { echo "Falta jq (sudo apt install jq)"; exit 1; }
 command -v curl >/dev/null || { echo "Falta curl"; exit 1; }
 
 # CSP exactas desde el doc: línea 1 = base host-wide, 2 = tooltician-site, 3 = chile-hub.
+# También se obtiene la Permissions-Policy de la regla host-wide para corregirla
+# de forma idempotente junto con CSP, sin alterar sus otros encabezados.
 CSP_BASE=$(grep '^default-src' "$DOC" | sed -n 1p)
 CSP_SITE=$(grep '^default-src' "$DOC" | sed -n 2p)
 CSP_HUB=$(grep '^default-src' "$DOC" | sed -n 3p)
+PERMISSIONS_POLICY=$(awk '
+  /^### `Permissions-Policy`$/ { in_policy = 1; next }
+  in_policy && /^```txt$/ { in_block = 1; next }
+  in_block && /^```$/ { exit }
+  in_block { print; exit }
+' "$DOC")
 [[ $(grep -o 'static.cloudflareinsights.com' <<<"$CSP_SITE" | wc -l) -eq 1 ]] || { echo "CSP_SITE inesperada"; exit 1; }
+[[ -n "$PERMISSIONS_POLICY" && "$PERMISSIONS_POLICY" != *web-share* ]] || { echo "Permissions-Policy vacía o contiene web-share no reconocido"; exit 1; }
 # ADR-020 (2026-09-21): el contador GoatCounter se retiró por falta de cuenta
 # del mantenedor — ningún origen suyo puede volver a ninguna regla.
 [[ "$CSP_BASE" != *goatcounter* && "$CSP_BASE" != *zgo.at* ]] || { echo "CSP_BASE no debe incluir GoatCounter"; exit 1; }
@@ -55,6 +64,7 @@ rule_json() { # $1 descripción, $2 expresión, $3 CSP
 
 if [[ $DRY_RUN -eq 1 ]]; then
   echo "== DRY RUN: no se llama a la API =="
+  printf 'Permissions-Policy base deseada: %s\n' "$PERMISSIONS_POLICY"
   rule_json "$DESC_SITE" "$EXPR_SITE" "$CSP_SITE" | jq .
   rule_json "$DESC_HUB"  "$EXPR_HUB"  "$CSP_HUB"  | jq .
   exit 0
@@ -105,17 +115,19 @@ upsert_rule() { # $1 descripción, $2 expresión, $3 CSP, $4 force (opcional)
   fi
 }
 echo "4) Creando/actualizando reglas (al final, debajo de la base)…"
-# La base gestiona más headers que la CSP (Permissions-Policy, Referrer-Policy,
-# ...): solo se reemplaza su valor CSP, preservando el resto byte a byte.
+# La base gestiona más headers que CSP y Permissions-Policy (Referrer-Policy,
+# ...): solo se actualizan esos dos valores y los demás se preservan.
 base_cur=$(jq -c --arg e "$EXPR_BASE" '[.result.rules[]? | select(.expression == $e)][0] // empty' <<<"$R")
 [[ -n "$base_cur" ]] || { echo "No veo la regla base de tooltician.com; abortando por seguridad."; exit 1; }
 base_changed=0
-if [[ $(jq -r '.action_parameters.headers."Content-Security-Policy".value // ""' <<<"$base_cur") == "$CSP_BASE" ]]; then
-  echo "   sin cambios: CSP (base)"
+current_base_csp=$(jq -r '.action_parameters.headers."Content-Security-Policy".value // ""' <<<"$base_cur")
+current_base_permissions=$(jq -r '.action_parameters.headers."Permissions-Policy".value // ""' <<<"$base_cur")
+if [[ "$current_base_csp" == "$CSP_BASE" && "$current_base_permissions" == "$PERMISSIONS_POLICY" ]]; then
+  echo "   sin cambios: CSP y Permissions-Policy (base)"
 else
   base_changed=1
-  out=$(jq --arg c "$CSP_BASE" '.description = "CSP" | {action, description, expression, enabled, action_parameters: (.action_parameters | .headers."Content-Security-Policy".value = $c)}' <<<"$base_cur" | api -X POST --data @- "$CF/zones/$ZONE_ID/rulesets/$RULESET_ID/rules")
-  need_ok "$out"; echo "   creada: CSP (base, CSP estrechada)"
+  out=$(jq --arg c "$CSP_BASE" --arg p "$PERMISSIONS_POLICY" '.description = "CSP" | {action, description, expression, enabled, action_parameters: (.action_parameters | .headers."Content-Security-Policy".value = $c | .headers."Permissions-Policy" = {operation: "set", value: $p})}' <<<"$base_cur" | api -X POST --data @- "$CF/zones/$ZONE_ID/rulesets/$RULESET_ID/rules")
+  need_ok "$out"; echo "   creada: CSP base y Permissions-Policy actualizadas"
   out=$(api -X DELETE "$CF/zones/$ZONE_ID/rulesets/$RULESET_ID/rules/$(jq -r '.id' <<<"$base_cur")")
   need_ok "$out"; echo "   retirada anterior: $(jq -r '.id' <<<"$base_cur")"
 fi
@@ -143,5 +155,17 @@ curl -sSI "https://$DOMAIN/polla/" | grep -i '^content-security-policy' | grep -
 for p in / /en/ /es/ /chile-hub/; do
   curl -sSI "https://$DOMAIN$p" | grep -i '^content-security-policy' | grep -q 'static.cloudflareinsights.com' \
     || { echo "   $p sin orígenes de Cloudflare Insights: FALLA"; FAIL=1; }
+  for host in analytics.google.com www.google.com; do
+    curl -sSI "https://$DOMAIN$p" | grep -i '^content-security-policy' | grep -q "https://$host" \
+      || { echo "   $p sin origen GA4 $host: FALLA"; FAIL=1; }
+  done
+  curl -sSI "https://$DOMAIN$p" | grep -i '^content-security-policy' | grep -qi 'doubleclick\|googleadservices\|googlesyndication' \
+    && { echo "   $p permite un origen de Google Ads: FALLA"; FAIL=1; } || true
+done
+curl -sSI "https://$DOMAIN/es/" | grep -i '^permissions-policy' | grep -qi 'web-share' \
+  && { echo "   /es/ incluye la función no reconocida web-share: FALLA"; FAIL=1; } || echo "   /es/ sin la función no reconocida web-share: OK"
+for p in / /es/ /polla/; do
+  curl -sSI "https://$DOMAIN$p" | grep -i '^permissions-policy' | grep -qF "$PERMISSIONS_POLICY" \
+    || { echo "   $p no sirve la Permissions-Policy documentada: FALLA"; FAIL=1; }
 done
 [[ $FAIL -eq 0 ]] && echo "Listo." || { echo "Revisa las FALLAS (ver 'Verify the rules override' en el doc)."; exit 1; }

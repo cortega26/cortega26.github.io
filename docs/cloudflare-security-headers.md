@@ -19,10 +19,10 @@ max-age=31536000; includeSubDomains; preload
 ### `Content-Security-Policy` (actual efectivo + Plan 006 GA4)
 
 ```txt
-default-src 'self'; base-uri 'self'; form-action 'self' https://formspree.io; frame-ancestors 'none'; object-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-TmHOajS6t5/QY5KaUTImfqGzR2lm8kRkwsvdwdyyJ2k=' 'sha256-Jg+1a9BpA31iySvZGcqQpUpwXgkkS/6nQZErUKX8Es=' 'sha256-AgdfQ26gNc5sf5Njp+l68xeI3QwSHUs5YBMqXmFAwUo=' 'sha256-R+ThK1ExJbsszqXj3FZbVZ15e9+xFQeukNF1TYuHXp8=' 'sha256-4IyZhVv+RWju+1/qJEKCsZqtEjlfkQeg7lwN85qT6Y8=' https://www.googletagmanager.com https://www.google-analytics.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: https:; font-src 'self' https://fonts.gstatic.com; connect-src 'self' blob: https://formspree.io https://extensions.duckdb.org https://www.google-analytics.com https://region1.google-analytics.com https://www.googletagmanager.com; manifest-src 'self'; media-src 'self'; worker-src 'self' blob:; upgrade-insecure-requests
+default-src 'self'; base-uri 'self'; form-action 'self' https://formspree.io; frame-ancestors 'none'; object-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-TmHOajS6t5/QY5KaUTImfqGzR2lm8kRkwsvdwdyyJ2k=' 'sha256-Jg+1a9BpA31iySvZGcqQpUpwXgkkS/6nQZErUKX8Es=' 'sha256-AgdfQ26gNc5sf5Njp+l68xeI3QwSHUs5YBMqXmFAwUo=' 'sha256-R+ThK1ExJbsszqXj3FZbVZ15e9+xFQeukNF1TYuHXp8=' 'sha256-7ZurAXpk+aB4ABfq2DZno19uRc/9jBni7ZphDt2EQXw=' https://www.googletagmanager.com https://www.google-analytics.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: https:; font-src 'self' https://fonts.gstatic.com; connect-src 'self' blob: https://formspree.io https://extensions.duckdb.org https://www.google-analytics.com https://region1.google-analytics.com https://www.googletagmanager.com; manifest-src 'self'; media-src 'self'; worker-src 'self' blob:; upgrade-insecure-requests
 ```
 
-> `sha256-4IyZhVv+RWju+1/qJEKCsZqtEjlfkQeg7lwN85qT6Y8=` = GA4 inline bootstrap (`window.dataLayer`/`gtag` stub, `ga4Id=G-2HK4GHK7GR`, `cookie_expires: 60*60*24*395`) — `BaseLayout.astro:108-114` (`define:vars={{ga4Id}}`). Generado con `openssl dgst -sha256 -binary | openssl base64` sobre el contenido exacto del `<script>` inline tras `astro build` (ver `plans/archive/006-plausible-to-ga4-migration.md:5`). Bootstrap anterior `sha256-BZJxfeK...` era sin `cookie_expires`; actualizado a `395d` (≈13 meses, 34128000s, API solo soporta segundos, sin precisión calendárica). Sin este hash el stub sería bloqueado (no hay `unsafe-inline` en `script-src`).
+> `sha256-7ZurAXpk+aB4ABfq2DZno19uRc/9jBni7ZphDt2EQXw=` = GA4 inline bootstrap (`window.dataLayer`/`gtag` stub, `ga4Id=G-2HK4GHK7GR`, `cookie_expires: 60*60*24*395`) — `BaseLayout.astro:108-114` (`define:vars={{ga4Id}}`). Generado con `openssl dgst -sha256 -binary | openssl base64` sobre el contenido exacto del `<script>` inline tras `astro build` (ver `plans/archive/006-plausible-to-ga4-migration.md:5`). Bootstrap anterior `sha256-BZJxfeK...` era sin `cookie_expires`; actualizado a `395d` (≈13 meses, 34128000s, API solo soporta segundos, sin precisión calendárica). Sin este hash el stub sería bloqueado (no hay `unsafe-inline` en `script-src`).
 
 ### `X-Frame-Options`
 
@@ -50,7 +50,7 @@ strict-origin-when-cross-origin
 ### `Permissions-Policy`
 
 ```txt
-accelerometer=(), autoplay=(), camera=(), display-capture=(), fullscreen=(self), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), midi=(), payment=(), publickey-credentials-get=(), sync-xhr=(), usb=(), web-share=(), xr-spatial-tracking=()
+accelerometer=(), autoplay=(), camera=(), display-capture=(), fullscreen=(self), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), midi=(), payment=(), publickey-credentials-get=(), sync-xhr=(), usb=(), xr-spatial-tracking=()
 ```
 
 ### `Cross-Origin-Opener-Policy`
@@ -79,7 +79,7 @@ same-origin
 
 - The root language selector now uses self-hosted fonts.
 - The site still uses Formspree for form submission.
-- The site loads GA4 directly via `gtag.js` (`https://www.googletagmanager.com` + `https://www.google-analytics.com`/`region1`, `cookie_expires: 60*60*24*395` = 34128000s ≈395d) — see Plan 006. Inline bootstrap is allowed via `sha256-4IyZhVv+RWju+1/qJEKCsZqtEjlfkQeg7lwN85qT6Y8=`.
+- The site loads GA4 directly via `gtag.js`; `allow_google_signals` and `allow_ad_personalization_signals` are both false, matching the privacy notice and avoiding Ads beacons. The Tooltician site path rule allows the observed analytics collection hosts `analytics.google.com` and `www.google.com` alongside the existing Google Analytics origins. The `chile-hub` rule keeps its prior source allowlist. `stats.g.doubleclick.net` and Google Ads endpoints remain blocked. Cookie expiry is `60*60*24*395` = 34128000s ≈395d — see Plan 006. The inline bootstrap hash is pinned in the CSP below.
 - Ahrefs Analytics was removed after its comparison period; its hosts are no longer required by the CSP.
 - `chile-hub` (`https://tooltician.com/chile-hub/`) requirements preserved: `https://extensions.duckdb.org` (DuckDB-Wasm), `https://fonts.googleapis.com`/`https://fonts.gstatic.com`, `'wasm-unsafe-eval'` + 4 `sha256-` hashes, `blob:` in `connect-src`/`worker-src`. (ADR-020, 2026-09-21: the GoatCounter origins were removed from every rule — the counter shipped without a maintainer account and is gone from the code.)
 - Plausible (`https://plausible.io`) removed after GA4 validation — see Plan 006 §10.
@@ -106,8 +106,8 @@ header wins. Create these **after** the base rule (drag them below it):
 
 | Rule | Expression | CSP |
 |---|---|---|
-| tooltician-site analytics | `(http.host eq "tooltician.com" and (http.request.uri.path eq "/" or starts_with(http.request.uri.path, "/en/") or starts_with(http.request.uri.path, "/es/")))` | base **+** `script-src https://static.cloudflareinsights.com`, `connect-src https://cloudflareinsights.com` |
-| chile-hub analytics | `(http.host eq "tooltician.com" and starts_with(http.request.uri.path, "/chile-hub/"))` | same as above (ADR-020, 2026-09-21: the GoatCounter endpoint was removed — no third-party counter origins remain in any rule) |
+| tooltician-site analytics | `(http.host eq "tooltician.com" and (http.request.uri.path eq "/" or starts_with(http.request.uri.path, "/en/") or starts_with(http.request.uri.path, "/es/")))` | base **+** the GA4 collection hosts listed below + `script-src https://static.cloudflareinsights.com`, `connect-src https://cloudflareinsights.com` |
+| chile-hub analytics | `(http.host eq "tooltician.com" and starts_with(http.request.uri.path, "/chile-hub/"))` | base + Cloudflare Insights only (ADR-020, 2026-09-21: the GoatCounter endpoint was removed — no third-party counter origins remain in any rule) |
 
 `/polla/`, `/rutificador/` and every other path keep the base CSP (Cloudflare beacon hosts only where the path rules allow them; no third-party counter origins anywhere since ADR-020).
 `/404.html` also keeps the base CSP; its beacon stays blocked, which is harmless.
@@ -115,18 +115,17 @@ header wins. Create these **after** the base rule (drag them below it):
 ### `Content-Security-Policy` — tooltician-site rule (`/`, `/en/*`, `/es/*`)
 
 ```txt
-default-src 'self'; base-uri 'self'; form-action 'self' https://formspree.io; frame-ancestors 'none'; object-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-TmHOajS6t5/QY5KaUTImfqGzR2lm8kRkwsvdwdyyJ2k=' 'sha256-Jg+1a9BpA31iySvZGcqQpUpwXgkkS/6nQZErUKX8Es=' 'sha256-AgdfQ26gNc5sf5Njp+l68xeI3QwSHUs5YBMqXmFAwUo=' 'sha256-R+ThK1ExJbsszqXj3FZbVZ15e9+xFQeukNF1TYuHXp8=' 'sha256-4IyZhVv+RWju+1/qJEKCsZqtEjlfkQeg7lwN85qT6Y8=' https://www.googletagmanager.com https://www.google-analytics.com https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: https:; font-src 'self' https://fonts.gstatic.com; connect-src 'self' blob: https://formspree.io https://extensions.duckdb.org https://www.google-analytics.com https://region1.google-analytics.com https://www.googletagmanager.com https://cloudflareinsights.com; manifest-src 'self'; media-src 'self'; worker-src 'self' blob:; upgrade-insecure-requests
+default-src 'self'; base-uri 'self'; form-action 'self' https://formspree.io; frame-ancestors 'none'; object-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-TmHOajS6t5/QY5KaUTImfqGzR2lm8kRkwsvdwdyyJ2k=' 'sha256-Jg+1a9BpA31iySvZGcqQpUpwXgkkS/6nQZErUKX8Es=' 'sha256-AgdfQ26gNc5sf5Njp+l68xeI3QwSHUs5YBMqXmFAwUo=' 'sha256-R+ThK1ExJbsszqXj3FZbVZ15e9+xFQeukNF1TYuHXp8=' 'sha256-7ZurAXpk+aB4ABfq2DZno19uRc/9jBni7ZphDt2EQXw=' https://www.googletagmanager.com https://www.google-analytics.com https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: https:; font-src 'self' https://fonts.gstatic.com; connect-src 'self' blob: https://formspree.io https://extensions.duckdb.org https://www.google-analytics.com https://region1.google-analytics.com https://analytics.google.com https://www.google.com https://www.googletagmanager.com https://cloudflareinsights.com; manifest-src 'self'; media-src 'self'; worker-src 'self' blob:; upgrade-insecure-requests
 ```
 
 ### `Content-Security-Policy` — chile-hub rule (`/chile-hub/*`)
 
 ```txt
-default-src 'self'; base-uri 'self'; form-action 'self' https://formspree.io; frame-ancestors 'none'; object-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-TmHOajS6t5/QY5KaUTImfqGzR2lm8kRkwsvdwdyyJ2k=' 'sha256-Jg+1a9BpA31iySvZGcqQpUpwXgkkS/6nQZErUKX8Es=' 'sha256-AgdfQ26gNc5sf5Njp+l68xeI3QwSHUs5YBMqXmFAwUo=' 'sha256-R+ThK1ExJbsszqXj3FZbVZ15e9+xFQeukNF1TYuHXp8=' 'sha256-4IyZhVv+RWju+1/qJEKCsZqtEjlfkQeg7lwN85qT6Y8=' https://www.googletagmanager.com https://www.google-analytics.com https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: https:; font-src 'self' https://fonts.gstatic.com; connect-src 'self' blob: https://formspree.io https://extensions.duckdb.org https://www.google-analytics.com https://region1.google-analytics.com https://www.googletagmanager.com https://cloudflareinsights.com; manifest-src 'self'; media-src 'self'; worker-src 'self' blob:; upgrade-insecure-requests
+default-src 'self'; base-uri 'self'; form-action 'self' https://formspree.io; frame-ancestors 'none'; object-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-TmHOajS6t5/QY5KaUTImfqGzR2lm8kRkwsvdwdyyJ2k=' 'sha256-Jg+1a9BpA31iySvZGcqQpUpwXgkkS/6nQZErUKX8Es=' 'sha256-AgdfQ26gNc5sf5Njp+l68xeI3QwSHUs5YBMqXmFAwUo=' 'sha256-R+ThK1ExJbsszqXj3FZbVZ15e9+xFQeukNF1TYuHXp8=' 'sha256-7ZurAXpk+aB4ABfq2DZno19uRc/9jBni7ZphDt2EQXw=' https://www.googletagmanager.com https://www.google-analytics.com https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: https:; font-src 'self' https://fonts.gstatic.com; connect-src 'self' blob: https://formspree.io https://extensions.duckdb.org https://www.google-analytics.com https://region1.google-analytics.com https://www.googletagmanager.com https://cloudflareinsights.com; manifest-src 'self'; media-src 'self'; worker-src 'self' blob:; upgrade-insecure-requests
 ```
 
-Both differ from the base only by the added Cloudflare Insights hosts. (Before ADR-020 the chile-hub rule additionally allowed the GoatCounter endpoint; that exception is gone.)
-The inline GA4 bootstrap hash is unchanged, because the environment guard
-(`public/assets/js/analytics-guard.js`) is an external `'self'` script.
+The Tooltician-site path rule retains the base policy and adds the observed Google Analytics collection hosts plus Cloudflare Insights. The `chile-hub` rule retains its prior allowlist and adds only Cloudflare Insights. The host-wide base policy stays free of these added hosts, so `/polla/` and other paths do not gain third-party analytics. (Before ADR-020 the chile-hub rule additionally allowed the GoatCounter endpoint; that exception is gone.)
+The inline GA4 bootstrap hash is `sha256-7ZurAXpk+aB4ABfq2DZno19uRc/9jBni7ZphDt2EQXw=` after disabling Google Signals and ad-personalization signals in the inline configuration. Recompute it whenever that inline script changes; the environment guard (`public/assets/js/analytics-guard.js`) remains an external `'self'` script.
 
 ### Cloudflare Web Analytics (dashboard)
 

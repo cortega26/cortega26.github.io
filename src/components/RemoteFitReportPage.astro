@@ -1,0 +1,830 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Navbar from './Navbar.astro';
+import Footer from './Footer.astro';
+
+interface Props {
+  lang: 'en' | 'es';
+  canonical: string;
+  switchHref: string;
+}
+
+const { lang, canonical, switchHref } = Astro.props;
+
+const copy = {
+  es: {
+    title: 'Remote Fit Report | Empleos remotos con mejor ajuste | Tooltician',
+    description: 'Revisión humana de empleos remotos para profesionales de soporte y operaciones en Chile y Latinoamérica.',
+    brandTag: 'búsqueda laboral',
+    navInclude: 'Qué recibes',
+    navCoverage: 'Cobertura',
+    navProcess: 'Cómo funciona',
+    navFaq: 'Preguntas',
+    cta: 'Consultar cobertura',
+    eyebrow: 'ORIENTACIÓN PARA TU PRÓXIMO TRABAJO',
+    h1: 'Que cada postulación tenga una razón.',
+    lead: 'Revisamos vacantes remotas según tu experiencia y el país donde puedes trabajar. Recibes evidencia de ajuste, puntos por confirmar y una ruta de postulación revisada.',
+    note: 'Primero comprobamos si hay al menos cuatro opciones activas. No envíes tu CV todavía.',
+    sampleEyebrow: 'ASÍ SE VE EL ANÁLISIS',
+    sampleTitle: 'Ejemplo ilustrativo',
+    sampleFooter: 'Cada recomendación explica su base.',
+    sampleRows: [
+      { label: 'Alineación', value: 'Tareas de atención a clientes' },
+      { label: 'Por confirmar', value: 'Países donde contrata la empresa' },
+      { label: 'Ruta', value: 'Enlace directo de postulación' },
+    ],
+    includeEyebrow: 'EL INFORME',
+    includeTitle: 'Decisiones claras para usar mejor tu tiempo.',
+    includeIntro: 'Cada vacante se revisa con sus requisitos y su ruta actual. Si algo no está claro, queda marcado para que puedas confirmarlo.',
+    benefits: [
+      { title: 'Vacantes activas', body: 'Revisamos país, modalidad, fecha y ruta directa antes de incluir una oportunidad.' },
+      { title: 'Razones y brechas', body: 'Ves qué evidencia del perfil coincide con los requisitos y qué falta comprobar.' },
+      { title: 'Un siguiente paso', body: 'Recibes una recomendación práctica para priorizar tus postulaciones esta semana.' },
+    ],
+    coverageEyebrow: 'COBERTURA INICIAL',
+    coverageTitle: 'Empezamos por estas áreas.',
+    coverageIntro: 'El piloto revisa roles remotos en Chile y Latinoamérica. Confirmamos disponibilidad para tu perfil antes de pedir documentos o pago.',
+    coverage: [
+      { title: 'Atención al cliente', body: 'Soporte por chat, correo, teléfono o ticketing, sin requisitos de desarrollo de software.' },
+      { title: 'Operaciones administrativas', body: 'Coordinación, asistencia ejecutiva, documentación y tareas de operación.' },
+    ],
+    coverageOther: '¿Buscas otro tipo de rol? Escríbenos; comprobamos cobertura caso a caso.',
+    thresholdTitle: 'Primero cobertura. Después, tu CV.',
+    thresholdBody: 'Si no encontramos al menos cuatro vacantes activas con rutas compatibles, te lo diremos antes de solicitar tu CV o un pago.',
+    processEyebrow: 'EN TRES PASOS',
+    processTitle: 'Un proceso directo y sin postular por ti.',
+    steps: [
+      { number: '01', title: 'Consulta cobertura', body: 'Indica tu país, el rol que buscas y tu experiencia aproximada. No adjuntes el CV.' },
+      { number: '02', title: 'Acordamos el alcance', body: 'Si hay opciones, recibes por escrito el precio, lo que incluye y la fecha de entrega antes de pagar.' },
+      { number: '03', title: 'Recibes tu informe', body: 'Con tu consentimiento, revisamos el perfil completo y entregamos el informe dentro de tres días hábiles desde que recibimos el pago y toda la información solicitada.' },
+    ],
+    offerEyebrow: 'PRECIO DEL PILOTO',
+    offerTitle: 'Un informe, una vez.',
+    offerPrice: 'US$39',
+    offerItems: ['Al menos cuatro vacantes compatibles, si hay cobertura', 'Revisión humana de requisitos y rutas', 'Brechas y datos por confirmar', 'Plan breve para los próximos 30 días'],
+    offerNote: 'El pago se solicita solo después de confirmar cobertura y acordar los términos. Esta página no cobra.',
+    faqEyebrow: 'PREGUNTAS FRECUENTES',
+    faqTitle: 'Antes de consultar.',
+    faqs: [
+      { question: '¿Tengo que enviar mi CV al inicio?', answer: 'No. Primero pedimos país, rol y experiencia aproximada para comprobar cobertura. El CV se solicita después, con tu consentimiento.' },
+      { question: '¿El informe garantiza entrevistas o empleo?', answer: 'No. El informe organiza vacantes y evidencia para ayudarte a decidir dónde postular. No postula en tu nombre ni garantiza resultados.' },
+      { question: '¿Qué pasa si no hay suficientes vacantes?', answer: 'Si no encontramos cuatro rutas compatibles, te lo informamos antes de pedir tu CV o un pago.' },
+      { question: '¿Cómo se procesa mi CV?', answer: 'Solo después de confirmar cobertura y entregarte el aviso de privacidad. Los CV y copias de trabajo se eliminan dentro de 30 días.' },
+    ],
+    contactEyebrow: 'EMPIEZA CON UNA CONSULTA',
+    contactTitle: 'Cuéntanos qué trabajo buscas.',
+    contactBody: 'Escribe tu país, el rol y tus años aproximados de experiencia. No adjuntes documentos ni datos personales sensibles.',
+    contactCta: 'Abrir formulario gratuito de cobertura',
+    contactMicro: 'La consulta inicial no tiene costo y no inicia una compra.',
+    footerTagline: 'Orientación laboral basada en evidencia.',
+    footerDescription: 'Remote Fit Report revisa vacantes remotas y explica qué encaja y qué debes confirmar.',
+  },
+  en: {
+    title: 'Remote Fit Report | Better-informed remote applications | Tooltician',
+    description: 'Human-reviewed remote roles for customer support and operations professionals in Chile and Latin America.',
+    brandTag: 'career guidance',
+    navInclude: 'What you get',
+    navCoverage: 'Coverage',
+    navProcess: 'Process',
+    navFaq: 'Questions',
+    cta: 'Check coverage',
+    eyebrow: 'GUIDANCE FOR YOUR NEXT ROLE',
+    h1: 'Give every application a reason.',
+    lead: 'We review remote openings against your experience and the country where you can work. Your report shows fit evidence, points to confirm, and a checked application route.',
+    note: 'We first check for at least four active options. Do not send your CV yet.',
+    sampleEyebrow: 'A LOOK INSIDE THE REVIEW',
+    sampleTitle: 'Illustrative example',
+    sampleFooter: 'Every recommendation explains its basis.',
+    sampleRows: [
+      { label: 'Alignment', value: 'Customer care responsibilities' },
+      { label: 'To confirm', value: 'Countries where the employer hires' },
+      { label: 'Route', value: 'Direct application link' },
+    ],
+    includeEyebrow: 'THE REPORT',
+    includeTitle: 'Clear decisions for a more focused search.',
+    includeIntro: 'Each opening is checked against its requirements and current application route. Anything unclear is marked for you to confirm.',
+    benefits: [
+      { title: 'Active openings', body: 'We check location, work setup, posting date, and direct application route before including a role.' },
+      { title: 'Reasons and gaps', body: 'See which parts of your profile match the requirements and what still needs confirmation.' },
+      { title: 'A practical next step', body: 'Get a short recommendation for prioritizing your applications this week.' },
+    ],
+    coverageEyebrow: 'INITIAL COVERAGE',
+    coverageTitle: 'We are starting with these roles.',
+    coverageIntro: 'The pilot reviews remote roles in Chile and Latin America. We confirm fit coverage before asking for documents or payment.',
+    coverage: [
+      { title: 'Customer support', body: 'Chat, email, phone, and ticket support without software development requirements.' },
+      { title: 'Administrative operations', body: 'Coordination, executive assistance, documentation, and operations tasks.' },
+    ],
+    coverageOther: 'Looking for another kind of role? Ask us; we check coverage case by case.',
+    thresholdTitle: 'Coverage first. Your CV later.',
+    thresholdBody: 'If we cannot find at least four active openings with compatible application routes, we will tell you before requesting a CV or payment.',
+    processEyebrow: 'THREE STEPS',
+    processTitle: 'A direct process. We do not apply for you.',
+    steps: [
+      { number: '01', title: 'Check coverage', body: 'Share your country, target role, and approximate experience. Do not attach your CV.' },
+      { number: '02', title: 'Agree on scope', body: 'If suitable openings exist, we send the price, deliverables, and delivery date in writing before payment.' },
+      { number: '03', title: 'Receive your report', body: 'With your consent, we review your complete profile and deliver within three business days after payment and receipt of all requested information.' },
+    ],
+    offerEyebrow: 'PILOT PRICE',
+    offerTitle: 'One report, one time.',
+    offerPrice: 'US$39',
+    offerItems: ['At least four compatible openings, when coverage exists', 'Human review of requirements and routes', 'Gaps and items to confirm', 'A short plan for the next 30 days'],
+    offerNote: 'Payment is requested only after we confirm coverage and agree on terms. This page does not take payment.',
+    faqEyebrow: 'COMMON QUESTIONS',
+    faqTitle: 'Before you ask.',
+    faqs: [
+      { question: 'Do I need to send my CV first?', answer: 'No. We first ask for your country, target role, and approximate experience to check coverage. We request a CV later, with your consent.' },
+      { question: 'Does the report guarantee interviews or a job?', answer: 'No. It organizes openings and evidence to help you decide where to apply. We do not apply on your behalf or guarantee outcomes.' },
+      { question: 'What if there are not enough openings?', answer: 'If we cannot find four compatible routes, we will let you know before requesting your CV or payment.' },
+      { question: 'How is my CV handled?', answer: 'Only after coverage is confirmed and you receive the privacy notice. CVs and working copies are deleted within 30 days.' },
+    ],
+    contactEyebrow: 'START WITH A QUESTION',
+    contactTitle: 'Tell us what role you are looking for.',
+    contactBody: 'Share your country, target role, and approximate years of experience. Do not attach documents or sensitive personal information.',
+    contactCta: 'Open the free coverage form',
+    contactMicro: 'The first inquiry is free and does not start a purchase.',
+    footerTagline: 'Career guidance grounded in job evidence.',
+    footerDescription: 'Remote Fit Report reviews remote openings and explains what fits and what you should confirm.',
+  },
+};
+
+const c = copy[lang];
+const navItems = [
+  { href: '#include', label: c.navInclude },
+  { href: '#coverage', label: c.navCoverage },
+  { href: '#process', label: c.navProcess },
+  { href: '#faq', label: c.navFaq },
+];
+const intakeUrl = 'https://tally.so/r/5X1y9v';
+---
+
+<BaseLayout title={c.title} description={c.description} lang={lang} canonical={canonical} robots="noindex,nofollow,noarchive" alternates={[]}>
+  <Navbar
+    lang={lang}
+    items={navItems}
+    ctaHref="#contact"
+    switchHref={switchHref}
+    ctaLabel={c.cta}
+    brandTag={c.brandTag}
+    ctaTrackName=""
+    ctaContactIntent=""
+    ctaTrackLocation="rfr_nav"
+  />
+
+  <main id="main" class="rfr-page">
+    <section class="rfr-hero" aria-labelledby="rfr-title">
+      <div class="container rfr-hero__grid">
+        <div class="rfr-hero__copy">
+          <p class="section-eyebrow">{c.eyebrow}</p>
+          <h1 id="rfr-title">{c.h1}</h1>
+          <p class="rfr-hero__lede">{c.lead}</p>
+          <a class="rfr-button" href={intakeUrl} target="_blank" rel="noopener noreferrer" data-track-loc="rfr_hero">{c.cta}</a>
+          <p class="rfr-hero__note">{c.note}</p>
+        </div>
+
+        <aside class="rfr-sample" aria-label={c.sampleTitle}>
+          <div class="rfr-sample__top">
+            <span class="rfr-sample__eyebrow">{c.sampleEyebrow}</span>
+            <span class="rfr-sample__stamp">{c.sampleTitle}</span>
+          </div>
+          <div class="rfr-sample__rows">
+            {c.sampleRows.map((row, index) => (
+              <div class="rfr-sample__row">
+                <span class:list={['rfr-sample__index', index === 1 && 'rfr-sample__index--muted']}>{String(index + 1).padStart(2, '0')}</span>
+                <div>
+                  <span class="rfr-sample__label">{row.label}</span>
+                  <p>{row.value}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+          <div class="rfr-sample__footer">
+            <span class="rfr-sample__signal" aria-hidden="true"></span>
+            <span>{c.sampleFooter}</span>
+          </div>
+        </aside>
+      </div>
+      <div class="rfr-hero__rule" aria-hidden="true"></div>
+    </section>
+
+    <section id="include" class="rfr-section">
+      <div class="container">
+        <div class="rfr-section__intro">
+          <p class="section-eyebrow">{c.includeEyebrow}</p>
+          <h2>{c.includeTitle}</h2>
+          <p>{c.includeIntro}</p>
+        </div>
+        <div class="rfr-benefits">
+          {c.benefits.map((item, index) => (
+            <article class="rfr-benefit">
+              <span class="rfr-benefit__number">{String(index + 1).padStart(2, '0')}</span>
+              <h3>{item.title}</h3>
+              <p>{item.body}</p>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section id="coverage" class="rfr-section rfr-section--shade">
+      <div class="container rfr-coverage-grid">
+        <div class="rfr-section__intro">
+          <p class="section-eyebrow">{c.coverageEyebrow}</p>
+          <h2>{c.coverageTitle}</h2>
+          <p>{c.coverageIntro}</p>
+          <p class="rfr-coverage__other">{c.coverageOther}</p>
+        </div>
+        <div class="rfr-coverage">
+          {c.coverage.map((item) => (
+            <article class="rfr-coverage__item">
+              <span class="rfr-coverage__mark" aria-hidden="true">↗</span>
+              <div>
+                <h3>{item.title}</h3>
+                <p>{item.body}</p>
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+      <div class="container">
+        <aside class="rfr-threshold">
+          <span class="rfr-threshold__mark" aria-hidden="true">01—04</span>
+          <div>
+            <h3>{c.thresholdTitle}</h3>
+            <p>{c.thresholdBody}</p>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section id="process" class="rfr-section">
+      <div class="container">
+        <div class="rfr-section__intro">
+          <p class="section-eyebrow">{c.processEyebrow}</p>
+          <h2>{c.processTitle}</h2>
+        </div>
+        <ol class="rfr-steps">
+          {c.steps.map((step) => (
+            <li class="rfr-step">
+              <span class="rfr-step__number">{step.number}</span>
+              <h3>{step.title}</h3>
+              <p>{step.body}</p>
+            </li>
+          ))}
+        </ol>
+
+        <aside class="rfr-offer">
+          <div class="rfr-offer__price">
+            <p class="section-eyebrow">{c.offerEyebrow}</p>
+            <h3>{c.offerTitle}</h3>
+            <p class="rfr-offer__amount">{c.offerPrice}</p>
+          </div>
+          <div class="rfr-offer__detail">
+            <ul>
+              {c.offerItems.map((item) => <li>{item}</li>)}
+            </ul>
+            <p>{c.offerNote}</p>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section id="faq" class="rfr-section rfr-section--shade">
+      <div class="container rfr-faq-grid">
+        <div class="rfr-section__intro">
+          <p class="section-eyebrow">{c.faqEyebrow}</p>
+          <h2>{c.faqTitle}</h2>
+        </div>
+        <div class="rfr-faq">
+          {c.faqs.map((item) => (
+            <details>
+              <summary>{item.question}</summary>
+              <p>{item.answer}</p>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section id="contact" class="rfr-contact">
+      <div class="container rfr-contact__grid">
+        <div>
+          <p class="section-eyebrow">{c.contactEyebrow}</p>
+          <h2>{c.contactTitle}</h2>
+          <p>{c.contactBody}</p>
+        </div>
+        <div class="rfr-contact__action">
+          <a class="rfr-button rfr-button--light" href={intakeUrl} target="_blank" rel="noopener noreferrer" data-track-loc="rfr_contact">{c.contactCta}</a>
+          <p>{c.contactMicro}</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <Footer
+    lang={lang}
+    langHref={switchHref}
+    tagline={c.footerTagline}
+    description={c.footerDescription}
+    showCv={false}
+    contactEmail="info@tooltician.com"
+    contactHref="mailto:info@tooltician.com"
+  />
+</BaseLayout>
+
+<style>
+.rfr-page {
+  --rfr-panel: #111827;
+  --rfr-panel-raised: #151e31;
+  --rfr-rule: rgba(148, 163, 184, 0.16);
+  --rfr-rule-bright: rgba(196, 160, 74, 0.34);
+}
+
+.rfr-hero {
+  position: relative;
+  overflow: hidden;
+  padding-block: clamp(4.8rem, 9vw, 8.5rem) clamp(4.5rem, 8vw, 7rem);
+  background:
+    radial-gradient(ellipse 55% 65% at 78% 45%, rgba(196, 160, 74, 0.1), transparent 68%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.018), transparent 72%);
+  border-bottom: 1px solid var(--rfr-rule);
+}
+
+.rfr-hero__grid,
+.rfr-coverage-grid,
+.rfr-faq-grid,
+.rfr-contact__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(18rem, 0.72fr);
+  gap: clamp(2.5rem, 6vw, 6rem);
+  align-items: center;
+}
+
+.rfr-hero h1 {
+  max-width: 10ch;
+  margin: 0 0 1.5rem;
+  font-family: var(--ff-heading);
+  font-size: clamp(3.3rem, 7vw, 6.4rem);
+  font-weight: 700;
+  line-height: 0.96;
+  letter-spacing: -0.065em;
+}
+
+.rfr-hero__lede {
+  max-width: 39rem;
+  color: var(--clr-text-muted);
+  font-size: clamp(1.08rem, 1.5vw, 1.25rem);
+  line-height: 1.7;
+}
+
+.rfr-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 3.2rem;
+  margin-top: 1.8rem;
+  padding: 0.8rem 1.3rem;
+  color: #0b1121;
+  background: var(--clr-accent);
+  border: 1px solid var(--clr-accent);
+  border-radius: var(--radius-md);
+  font-size: 0.95rem;
+  font-weight: 700;
+  transition: background var(--dur-fast), transform var(--dur-fast), border-color var(--dur-fast);
+}
+
+.rfr-button:hover {
+  background: #d4b35f;
+  border-color: #d4b35f;
+  transform: translateY(-2px);
+}
+
+.rfr-button:focus-visible {
+  outline: 3px solid var(--clr-text);
+  outline-offset: 3px;
+}
+
+.rfr-hero__note {
+  max-width: 36rem;
+  margin-top: 0.85rem;
+  color: var(--clr-text-faint);
+  font-size: var(--fs-sm);
+}
+
+.rfr-sample {
+  position: relative;
+  padding: clamp(1.2rem, 2.5vw, 1.8rem);
+  background: linear-gradient(150deg, var(--rfr-panel-raised), var(--rfr-panel));
+  border: 1px solid var(--rfr-rule-bright);
+  border-radius: var(--radius-xl);
+  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.28);
+}
+
+.rfr-sample__top,
+.rfr-sample__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.rfr-sample__eyebrow,
+.rfr-sample__stamp,
+.rfr-sample__label,
+.rfr-sample__index,
+.rfr-sample__footer {
+  font-family: var(--ff-label);
+}
+
+.rfr-sample__eyebrow {
+  color: var(--clr-accent);
+  font-size: var(--fs-label);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.rfr-sample__stamp {
+  padding: 0.35rem 0.55rem;
+  color: var(--clr-text-muted);
+  border: 1px solid var(--rfr-rule);
+  border-radius: var(--radius-sm);
+  font-size: 0.62rem;
+}
+
+.rfr-sample__rows {
+  margin-block: 1.4rem;
+  border-top: 1px solid var(--rfr-rule);
+}
+
+.rfr-sample__row {
+  display: grid;
+  grid-template-columns: 2.3rem minmax(0, 1fr);
+  gap: 0.7rem;
+  padding-block: 1.1rem;
+  border-bottom: 1px solid var(--rfr-rule);
+}
+
+.rfr-sample__index {
+  padding-top: 0.15rem;
+  color: var(--clr-accent);
+  font-size: var(--fs-xs);
+}
+
+.rfr-sample__index--muted {
+  color: var(--clr-text-faint);
+}
+
+.rfr-sample__label {
+  color: var(--clr-text-faint);
+  font-size: var(--fs-label);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.rfr-sample__row p {
+  margin-top: 0.25rem;
+  color: var(--clr-text);
+  font-size: var(--fs-sm);
+}
+
+.rfr-sample__footer {
+  justify-content: flex-start;
+  color: var(--clr-text-muted);
+  font-size: 0.67rem;
+  letter-spacing: 0.04em;
+}
+
+.rfr-sample__signal {
+  width: 0.48rem;
+  height: 0.48rem;
+  background: var(--clr-success);
+  border-radius: 50%;
+}
+
+.rfr-hero__rule {
+  position: absolute;
+  right: -5rem;
+  bottom: 2rem;
+  width: min(42vw, 38rem);
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--rfr-rule-bright));
+}
+
+.rfr-section {
+  padding-block: clamp(4.5rem, 8vw, 7rem);
+}
+
+.rfr-section--shade {
+  background: rgba(255, 255, 255, 0.025);
+  border-block: 1px solid var(--rfr-rule);
+}
+
+.rfr-section__intro {
+  max-width: 44rem;
+}
+
+.rfr-section__intro h2,
+.rfr-contact h2 {
+  max-width: 15ch;
+  margin: 0 0 1rem;
+  font-family: var(--ff-heading);
+  font-size: clamp(2.25rem, 4.5vw, 4rem);
+  font-weight: 650;
+  line-height: 1.02;
+  letter-spacing: -0.05em;
+}
+
+.rfr-section__intro > p:not(.section-eyebrow),
+.rfr-coverage__other {
+  max-width: 42rem;
+  color: var(--clr-text-muted);
+  line-height: 1.75;
+}
+
+.rfr-benefits {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1px;
+  margin-top: 3rem;
+  overflow: hidden;
+  background: var(--rfr-rule);
+  border: 1px solid var(--rfr-rule);
+  border-radius: var(--radius-lg);
+}
+
+.rfr-benefit {
+  min-height: 13rem;
+  padding: clamp(1.3rem, 3vw, 2rem);
+  background: var(--clr-bg);
+}
+
+.rfr-benefit__number {
+  display: block;
+  margin-bottom: 2rem;
+  color: var(--clr-accent);
+  font-family: var(--ff-label);
+  font-size: var(--fs-sm);
+}
+
+.rfr-benefit h3,
+.rfr-coverage__item h3,
+.rfr-step h3,
+.rfr-threshold h3 {
+  margin-bottom: 0.55rem;
+  color: var(--clr-text);
+  font-size: var(--fs-xl);
+  font-weight: 600;
+  letter-spacing: -0.025em;
+}
+
+.rfr-benefit p,
+.rfr-coverage__item p,
+.rfr-step p,
+.rfr-threshold p {
+  color: var(--clr-text-muted);
+  font-size: var(--fs-sm);
+  line-height: 1.7;
+}
+
+.rfr-coverage-grid {
+  align-items: start;
+}
+
+.rfr-coverage__other {
+  margin-top: 1.15rem;
+  font-size: var(--fs-sm);
+}
+
+.rfr-coverage {
+  border-top: 1px solid var(--rfr-rule-bright);
+}
+
+.rfr-coverage__item {
+  display: grid;
+  grid-template-columns: 2.2rem minmax(0, 1fr);
+  gap: 1rem;
+  padding-block: 1.45rem;
+  border-bottom: 1px solid var(--rfr-rule);
+}
+
+.rfr-coverage__mark {
+  color: var(--clr-accent);
+  font-family: var(--ff-label);
+}
+
+.rfr-threshold {
+  display: grid;
+  grid-template-columns: minmax(5rem, 0.25fr) minmax(0, 1fr);
+  gap: 1.5rem;
+  margin-top: 3rem;
+  padding: 1.5rem clamp(1.2rem, 3vw, 2rem);
+  background: rgba(196, 160, 74, 0.055);
+  border: 1px solid var(--rfr-rule-bright);
+  border-radius: var(--radius-lg);
+}
+
+.rfr-threshold__mark {
+  padding-top: 0.3rem;
+  color: var(--clr-accent);
+  font-family: var(--ff-label);
+  font-size: var(--fs-sm);
+}
+
+.rfr-steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.5rem;
+  margin-top: 3rem;
+  list-style: none;
+}
+
+.rfr-step {
+  padding-top: 1.1rem;
+  border-top: 1px solid var(--rfr-rule-bright);
+}
+
+.rfr-step__number {
+  display: block;
+  margin-bottom: 2rem;
+  color: var(--clr-accent);
+  font-family: var(--ff-label);
+  font-size: var(--fs-sm);
+}
+
+.rfr-offer {
+  display: grid;
+  grid-template-columns: minmax(0, 0.75fr) minmax(0, 1.25fr);
+  gap: 2rem;
+  margin-top: 4rem;
+  padding: clamp(1.5rem, 4vw, 3rem);
+  background: var(--rfr-panel);
+  border: 1px solid var(--rfr-rule);
+  border-radius: var(--radius-xl);
+}
+
+.rfr-offer__price h3 {
+  margin-bottom: 0.35rem;
+  font-size: var(--fs-xl);
+  font-weight: 550;
+}
+
+.rfr-offer__amount {
+  color: var(--clr-accent);
+  font-family: var(--ff-heading);
+  font-size: clamp(2.8rem, 5vw, 4.5rem);
+  font-weight: 700;
+  letter-spacing: -0.06em;
+  line-height: 1.1;
+}
+
+.rfr-offer__detail ul {
+  display: grid;
+  gap: 0.7rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rfr-offer__detail li {
+  position: relative;
+  padding-left: 1.25rem;
+  color: var(--clr-text);
+  font-size: var(--fs-sm);
+}
+
+.rfr-offer__detail li::before {
+  position: absolute;
+  top: 0.65em;
+  left: 0;
+  width: 0.38rem;
+  height: 0.38rem;
+  background: var(--clr-accent);
+  border-radius: 50%;
+  content: '';
+}
+
+.rfr-offer__detail > p {
+  margin-top: 1.1rem;
+  color: var(--clr-text-faint);
+  font-size: var(--fs-sm);
+  line-height: 1.65;
+}
+
+.rfr-faq-grid {
+  align-items: start;
+}
+
+.rfr-faq details {
+  border-top: 1px solid var(--rfr-rule);
+}
+
+.rfr-faq details:last-child {
+  border-bottom: 1px solid var(--rfr-rule);
+}
+
+.rfr-faq summary {
+  padding: 1.15rem 0;
+  color: var(--clr-text);
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.rfr-faq details p {
+  max-width: 45rem;
+  padding: 0 0 1.25rem;
+  color: var(--clr-text-muted);
+  font-size: var(--fs-sm);
+  line-height: 1.7;
+}
+
+.rfr-contact {
+  padding-block: clamp(4.5rem, 8vw, 7rem);
+  background:
+    radial-gradient(ellipse 70% 85% at 86% 65%, rgba(196, 160, 74, 0.12), transparent 66%),
+    var(--clr-bg-card);
+  border-top: 1px solid var(--rfr-rule-bright);
+}
+
+.rfr-contact__grid {
+  grid-template-columns: minmax(0, 1fr) minmax(18rem, 0.65fr);
+}
+
+.rfr-contact__grid > div:first-child > p:not(.section-eyebrow) {
+  max-width: 38rem;
+  color: var(--clr-text-muted);
+  line-height: 1.7;
+}
+
+.rfr-contact__action {
+  justify-self: end;
+  width: 100%;
+  max-width: 22rem;
+}
+
+.rfr-button--light {
+  width: 100%;
+  margin-top: 0;
+  text-align: center;
+}
+
+.rfr-contact__action p {
+  margin-top: 0.8rem;
+  color: var(--clr-text-faint);
+  font-size: var(--fs-xs);
+  text-align: center;
+}
+
+@media (max-width: 820px) {
+  .rfr-hero__grid,
+  .rfr-coverage-grid,
+  .rfr-faq-grid,
+  .rfr-contact__grid {
+    grid-template-columns: 1fr;
+    gap: 2.5rem;
+  }
+
+  .rfr-hero h1 {
+    max-width: 12ch;
+  }
+
+  .rfr-sample {
+    max-width: 36rem;
+  }
+
+  .rfr-contact__action {
+    justify-self: start;
+    max-width: 26rem;
+  }
+}
+
+@media (max-width: 620px) {
+  .rfr-benefits,
+  .rfr-steps,
+  .rfr-offer {
+    grid-template-columns: 1fr;
+  }
+
+  .rfr-benefit {
+    min-height: 0;
+  }
+
+  .rfr-benefit__number {
+    margin-bottom: 0.9rem;
+  }
+
+  .rfr-threshold {
+    grid-template-columns: 1fr;
+    gap: 0.45rem;
+  }
+
+  .rfr-step__number {
+    margin-bottom: 0.9rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rfr-button {
+    transition: none;
+  }
+}
+</style>

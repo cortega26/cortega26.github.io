@@ -11,10 +11,10 @@
 // Never assumes a server is already running and never leaves one behind.
 // Formspree is ALWAYS intercepted and mocked — this script never hits prod.
 import { chromium } from '@playwright/test';
-import { spawn, spawnSync } from 'child_process';
-import { createServer } from 'net';
-import { existsSync, readFileSync } from 'fs';
-import { resolve as resolvePath } from 'path';
+import { spawn, spawnSync } from 'node:child_process';
+import { createServer } from 'node:net';
+import { existsSync, readFileSync } from 'node:fs';
+import { resolve as resolvePath } from 'node:path';
 
 // Astro's `preview` command spawns a detached daemon (one per project) and the
 // launcher exits immediately. A fixed port can therefore be answered by a

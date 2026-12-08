@@ -114,7 +114,9 @@ assert(
 // ── Cloudflare route-policy scope ───────────────────────────────────────────
 
 const cloudflareRules = readFileSync(join(process.cwd(), 'scripts/cloudflare-csp-rules.sh'), 'utf8');
-const declaredPaths = (name) => cloudflareRules.match(new RegExp(`^${name}=\\(([^)]*)\\)$`, 'm'))?.[1];
+function declaredPaths(name) {
+  return cloudflareRules.match(new RegExp(`^${name}=\\(([^)]*)\\)$`, 'm'))?.[1];
+}
 assert(
   'cloudflare: Google Analytics hosts are checked only on site routes',
   declaredPaths('GA4_PATHS') === '/ /en/ /es/'

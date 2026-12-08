@@ -12,6 +12,7 @@
 // Formspree is ALWAYS intercepted and mocked — this script never hits prod.
 import { chromium } from '@playwright/test';
 import { spawn, spawnSync } from 'child_process';
+import { createServer } from 'net';
 import { existsSync, readFileSync } from 'fs';
 import { resolve as resolvePath } from 'path';
 
@@ -21,7 +22,15 @@ import { resolve as resolvePath } from 'path';
 // build. Each run uses its own port, clears any leftover daemon for this
 // project first, and refuses to run against a server whose /en/ body does not
 // byte-match this worktree's dist/en/index.html.
-const PORT = 4400 + Math.floor(Math.random() * 500);
+const PORT = await new Promise((resolve, reject) => {
+  const server = createServer();
+  server.once('error', reject);
+  server.listen(0, '127.0.0.1', () => {
+    const address = server.address();
+    const port = typeof address === 'object' && address ? address.port : null;
+    server.close((error) => error ? reject(error) : resolve(port));
+  });
+});
 // Explicit IPv4 loopback: Linux containers may resolve localhost to ::1 while
 // Astro binds on IPv4, causing false preview-start timeouts.
 const BASE = `http://127.0.0.1:${PORT}`;

@@ -152,13 +152,26 @@ curl -sSI "https://$DOMAIN/polla/" | grep -i '^content-security-policy' | grep -
   && { echo "   /polla/ permite analítica: FALLA"; FAIL=1; } || echo "   /polla/ sin analítica: OK"
 # Aserción de efecto (plan 043): no basta con que cada ruta tenga UNA CSP;
 # las rutas del sitio deben servir la política CON los orígenes de Insights.
-for p in / /en/ /es/ /chile-hub/; do
+INSIGHTS_PATHS=(/ /en/ /es/ /chile-hub/)
+GA4_PATHS=(/ /en/ /es/)
+ADS_DENY_PATHS=(/ /en/ /es/ /chile-hub/ /polla/)
+for p in "${INSIGHTS_PATHS[@]}"; do
   curl -sSI "https://$DOMAIN$p" | grep -i '^content-security-policy' | grep -q 'static.cloudflareinsights.com' \
     || { echo "   $p sin orígenes de Cloudflare Insights: FALLA"; FAIL=1; }
+done
+for p in "${GA4_PATHS[@]}"; do
   for host in analytics.google.com www.google.com; do
     curl -sSI "https://$DOMAIN$p" | grep -i '^content-security-policy' | grep -q "https://$host" \
       || { echo "   $p sin origen GA4 $host: FALLA"; FAIL=1; }
   done
+done
+hub_csp=$(curl -sSI "https://$DOMAIN/chile-hub/" | grep -i '^content-security-policy' || true)
+for host in analytics.google.com www.google.com; do
+  [[ "$hub_csp" != *"https://$host"* ]] \
+    || { echo "   /chile-hub/ permite el origen GA4 $host: FALLA"; FAIL=1; }
+done
+[[ -n "$hub_csp" ]] && echo "   /chile-hub/ sin orígenes GA4: OK"
+for p in "${ADS_DENY_PATHS[@]}"; do
   curl -sSI "https://$DOMAIN$p" | grep -i '^content-security-policy' | grep -qi 'doubleclick\|googleadservices\|googlesyndication' \
     && { echo "   $p permite un origen de Google Ads: FALLA"; FAIL=1; } || true
 done

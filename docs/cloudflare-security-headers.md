@@ -87,12 +87,16 @@ same-origin
 
 ## Path-scoped CSP for analytics (remediation 2026-09-20)
 
-### Production state (verified 2026-09-23)
+### Production state (verified 2026-12-07)
 
-Every path served the base policy (no Cloudflare Insights origins) — the
-path-scoped rules were not in effect, because a base-only change re-POSTs
-the base rule after them. `scripts/cloudflare-csp-rules.sh` now forces the
-path rules last; re-run it and verify before trusting this document.
+The owner applied the base and path-scoped rules in Cloudflare, preserved their
+order, and purged the `tooltician.com` cache. Live checks found one active CSP
+header on `/`, `/en/`, `/es/`, `/chile-hub/` and `/polla/`; the site paths have
+their required Google Analytics and Cloudflare Insights origins, `chile-hub`
+has Insights without the added GA4 collection hosts, and `/polla/` has neither
+analytics policy. `web-share` is absent from the Permissions-Policy. The
+production verifier also passed all 39 registered URLs and the bilingual RFR
+routes. `scripts/cloudflare-csp-rules.sh` verifies these route-specific effects.
 
 **Why paths, not the host.** The rule above is host-wide: the same header is served on
 `/`, `/en/`, `/es/`, `/chile-hub/`, `/polla/`, `/rutificador/` (verified with `curl -I`).
@@ -124,7 +128,7 @@ default-src 'self'; base-uri 'self'; form-action 'self' https://formspree.io; fr
 default-src 'self'; base-uri 'self'; form-action 'self' https://formspree.io; frame-ancestors 'none'; object-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-TmHOajS6t5/QY5KaUTImfqGzR2lm8kRkwsvdwdyyJ2k=' 'sha256-Jg+1a9BpA31iySvZGcqQpUpwXgkkS/6nQZErUKX8Es=' 'sha256-AgdfQ26gNc5sf5Njp+l68xeI3QwSHUs5YBMqXmFAwUo=' 'sha256-R+ThK1ExJbsszqXj3FZbVZ15e9+xFQeukNF1TYuHXp8=' 'sha256-7ZurAXpk+aB4ABfq2DZno19uRc/9jBni7ZphDt2EQXw=' https://www.googletagmanager.com https://www.google-analytics.com https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: https:; font-src 'self' https://fonts.gstatic.com; connect-src 'self' blob: https://formspree.io https://extensions.duckdb.org https://www.google-analytics.com https://region1.google-analytics.com https://www.googletagmanager.com https://cloudflareinsights.com; manifest-src 'self'; media-src 'self'; worker-src 'self' blob:; upgrade-insecure-requests
 ```
 
-The Tooltician-site path rule retains the base policy and adds the observed Google Analytics collection hosts plus Cloudflare Insights. The `chile-hub` rule retains its prior allowlist and adds only Cloudflare Insights. The host-wide base policy stays free of these added hosts, so `/polla/` and other paths do not gain third-party analytics. (Before ADR-020 the chile-hub rule additionally allowed the GoatCounter endpoint; that exception is gone.)
+The Tooltician-site path rule retains the base policy and adds the observed Google Analytics collection hosts plus Cloudflare Insights. The `chile-hub` rule retains its prior allowlist and adds only Cloudflare Insights. The host-wide base policy does not gain these added hosts, so `/polla/` and other paths do not gain these collection endpoints or the Cloudflare beacon from the path rules. Existing Google tag sources in the base policy remain as listed above. (Before ADR-020 the chile-hub rule additionally allowed the GoatCounter endpoint; that exception is gone.)
 The inline GA4 bootstrap hash is `sha256-7ZurAXpk+aB4ABfq2DZno19uRc/9jBni7ZphDt2EQXw=` after disabling Google Signals and ad-personalization signals in the inline configuration. Recompute it whenever that inline script changes; the environment guard (`public/assets/js/analytics-guard.js`) remains an external `'self'` script.
 
 ### Cloudflare Web Analytics (dashboard)
@@ -165,11 +169,17 @@ If a path prints 2, the rules are stacking. Fallback: keep one rule per path gro
 Note: as of 2026-09-20 the live pages served **no** `beacon.min.js` tag to `curl`; the beacon is added by Cloudflare's edge and was last seen
 blocked in a real browser console (`static.cloudflareinsights.com`). If after applying the rules the console still shows a violation, copy
 the exact blocked URI/directive from the console: an inline injection would need a different fix than a host allowance.
-Also unrelated to analytics: Cloudflare injects an inline `challenge-platform/scripts/jsd` snippet (per-request values, cannot be hashed) that this CSP blocks; it is not part of this change.
+Cloudflare may inject a request-specific inline `challenge-platform/scripts/precursor/main.js` bootstrap in an isolated automated-browser context. The strict production CSP blocks that dynamic inline script; do not add `unsafe-inline` or a per-request hash. The owner's normal Chrome session loaded the public Spanish RFR page with zero console errors or warnings. This is a Cloudflare challenge artifact from the isolated audit, not a script shipped by the site.
 
-### Not addressed here (pre-existing)
+### Route-scope contract
 
-The base rule still allows GA4 hosts on every path, including `/polla/`, although those pages load neither. The GoatCounter hosts were removed from all three rules under ADR-020 (2026-09-21); tightening GA4 per path requires an inventory of which paths belong to which project and a per-path test — do that as a separate change.
+The host-wide base rule does not include the added collection origins
+`analytics.google.com` and `www.google.com`, or Cloudflare Insights. The
+Tooltician-site paths `/`, `/en/*` and `/es/*` receive those additions;
+`chile-hub` receives its previous allowlist plus Cloudflare Insights. `/polla/`
+stays on the base rule and does not receive those additions; legacy Google tag
+sources already in the base policy remain. The owner removed the GoatCounter
+hosts from all rules under ADR-020 (2026-09-21).
 
 ## Before re-testing on SecurityHeaders.com
 

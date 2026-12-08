@@ -96,9 +96,17 @@ export const routeGroups: RouteGroup[] = [
   },
 ];
 
-/** Prototype-only public paths. Kept OUT of routeGroups, hreflang and sitemap.
- * They are reachable for QA but explicitly noindex until the owner launches. */
-export const prototypeOnlyRoutes = [
+/** Prototype-only public paths. Kept OUT of indexable routeGroups and sitemap.
+ * A public localized prototype may opt into reciprocal hreflang via
+ * `alternatesGroup` while it remains noindex and excluded from the sitemap. */
+export const prototypeOnlyRoutes: {
+  id: string;
+  path: string;
+  /** Optional locale group for public prototypes that need reciprocal hreflang. */
+  alternatesGroup?: string;
+  hreflang?: Locale;
+  xDefault?: boolean;
+}[] = [
   {
     id: 'contrapeso:news:marcha-igualdad-31oct-2026',
     path: '/venezuela-lab/actualidad/marcha-igualdad-31oct-2026/',
@@ -155,9 +163,9 @@ export const prototypeOnlyRoutes = [
     id: 'contrapeso:archive:cidh-2016-2017',
     path: '/venezuela-lab/archivo/2016-2017-cidh-separacion-poderes/',
   },
-  { id: 'remote-fit-report:en', path: '/en/remote-fit-report/' },
-  { id: 'remote-fit-report:es', path: '/es/remote-fit-report/' },
-] as const;
+  { id: 'remote-fit-report:en', path: '/en/remote-fit-report/', alternatesGroup: 'remote-fit-report', hreflang: 'en', xDefault: true },
+  { id: 'remote-fit-report:es', path: '/es/remote-fit-report/', alternatesGroup: 'remote-fit-report', hreflang: 'es' },
+];
 
 function normalizePath(pathname: string): string {
   if (!pathname) return '/';
@@ -172,6 +180,18 @@ export function routeGroup(id: string): RouteGroup {
 }
 
 export function alternatesFor(id: string): HreflangLink[] {
+  const prototypeGroup = prototypeOnlyRoutes.filter((route) => route.alternatesGroup === id);
+  if (prototypeGroup.length > 0) {
+    const links: HreflangLink[] = [];
+    for (const route of prototypeGroup) {
+      if (route.hreflang) links.push({ hreflang: route.hreflang, href: `${SITE_ORIGIN}${route.path}` });
+    }
+    const xDefault = prototypeGroup.find((route) => route.xDefault);
+    if (!xDefault) throw new Error(`Prototype locale group has no x-default: ${id}`);
+    links.push({ hreflang: 'x-default', href: `${SITE_ORIGIN}${xDefault.path}` });
+    return links;
+  }
+
   const { paths } = routeGroup(id);
   const links: HreflangLink[] = [];
   if (paths.en) links.push({ hreflang: 'en', href: `${SITE_ORIGIN}${paths.en}` });

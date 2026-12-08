@@ -2,6 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Navbar from './Navbar.astro';
 import Footer from './Footer.astro';
+import { alternatesFor } from '../data/routes';
 
 interface Props {
   lang: 'en' | 'es';
@@ -13,8 +14,8 @@ const { lang, canonical, switchHref } = Astro.props;
 
 const copy = {
   es: {
-    title: 'Remote Fit Report | Empleos remotos con mejor ajuste | Tooltician',
-    description: 'Revisión humana de empleos remotos para profesionales de soporte y operaciones en Chile y Latinoamérica.',
+    title: 'Remote Fit Report | Empleos remotos | Tooltician',
+    description: 'Revisa empleos remotos de soporte y operaciones en Chile y Latinoamérica con evidencia de ajuste, puntos por confirmar y enlaces directos para postular.',
     brandTag: 'búsqueda laboral',
     navInclude: 'Qué recibes',
     navCoverage: 'Cobertura',
@@ -80,8 +81,8 @@ const copy = {
     footerDescription: 'Remote Fit Report revisa vacantes remotas y explica qué encaja y qué debes confirmar.',
   },
   en: {
-    title: 'Remote Fit Report | Better-informed remote applications | Tooltician',
-    description: 'Human-reviewed remote roles for customer support and operations professionals in Chile and Latin America.',
+    title: 'Remote Fit Report | Roles that fit | Tooltician',
+    description: 'Explore remote support and operations jobs in Chile and Latin America with human-reviewed fit evidence, open questions, and direct application routes.',
     brandTag: 'career guidance',
     navInclude: 'What you get',
     navCoverage: 'Coverage',
@@ -158,7 +159,7 @@ const navItems = [
 const intakeUrl = 'https://tally.so/r/5X1y9v';
 ---
 
-<BaseLayout title={c.title} description={c.description} lang={lang} canonical={canonical} robots="noindex,nofollow,noarchive" alternates={[]}>
+<BaseLayout title={c.title} description={c.description} lang={lang} canonical={canonical} robots="noindex,nofollow,noarchive" alternates={alternatesFor('remote-fit-report')}>
   <Navbar
     lang={lang}
     items={navItems}

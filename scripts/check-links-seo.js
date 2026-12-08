@@ -82,7 +82,15 @@ async function verifyExternalLink(url) {
       return { ok: true, status: response.status };
     }
     
-    // Some sites return 403 or 405 on GET but might be ok
+    // Authenticated/paywalled pages still resolve; these are not dead links.
+    if (response.status === 401) {
+      return { ok: true, status: response.status, warning: 'Destination requires authentication' };
+    }
+    if (response.status === 429) {
+      return { ok: false, unverifiable: true, status: response.status, statusText: response.statusText };
+    }
+
+    // Some sites reject GET but still allow HEAD, or block automated clients.
     if (response.status === 405 || response.status === 403 || response.status === 999) {
       // Retry with HEAD
       const headResponse = await fetch(url, {
@@ -90,14 +98,32 @@ async function verifyExternalLink(url) {
         headers: { 'User-Agent': USER_AGENT },
         signal: AbortSignal.timeout(4000)
       });
-      if (headResponse.ok || headResponse.status === 403 || headResponse.status === 999) {
+      if (headResponse.ok || headResponse.status === 401 || headResponse.status === 403 || headResponse.status === 999) {
         return { ok: true, status: headResponse.status, warning: `Received status ${headResponse.status} but verified via HEAD/Alternative` };
+      }
+      if (headResponse.status === 429) {
+        return { ok: false, unverifiable: true, status: headResponse.status, statusText: headResponse.statusText };
       }
     }
     
     return { ok: false, status: response.status, statusText: response.statusText };
   } catch (err) {
-    return { ok: false, error: err.message };
+    try {
+      const headResponse = await fetch(url, {
+        method: 'HEAD',
+        headers: { 'User-Agent': USER_AGENT },
+        signal: AbortSignal.timeout(4000)
+      });
+      if (headResponse.ok || headResponse.status === 401 || headResponse.status === 403 || headResponse.status === 999) {
+        return { ok: true, status: headResponse.status, warning: 'GET failed; HEAD confirmed the destination responds' };
+      }
+      if (headResponse.status === 429) {
+        return { ok: false, unverifiable: true, status: headResponse.status, statusText: headResponse.statusText };
+      }
+      return { ok: false, status: headResponse.status, statusText: headResponse.statusText };
+    } catch (headErr) {
+      return { ok: false, unverifiable: true, error: `GET: ${err.message}; HEAD: ${headErr.message}` };
+    }
   }
 }
 
@@ -134,6 +160,7 @@ async function main() {
     const ids = getIdsInHtml(content);
     
     const description = metaTags.find(t => t.attrs.name === 'description')?.attrs.content || '';
+    const robots = metaTags.find(t => t.attrs.name === 'robots')?.attrs.content || '';
     const canonical = linkTags.find(t => t.attrs.rel === 'canonical')?.attrs.href || '';
     
     const hreflangs = linkTags
@@ -158,6 +185,7 @@ async function main() {
       titlesCount: titles.length,
       h1s,
       description,
+      robots,
       canonical,
       hreflangs,
       links,
@@ -176,7 +204,10 @@ async function main() {
   // Step 2: Validate links
   const internalIssues = [];
   const externalIssues = [];
+  const unverifiedExternalIssues = [];
   const seoIssues = [];
+  const externalIssueKeys = new Set();
+  const unverifiedExternalIssueKeys = new Set();
   
   // Validate external links
   console.log(`Checking ${allExternalLinks.size} unique external links...`);
@@ -195,52 +226,56 @@ async function main() {
   
   // Process all files for issues
   for (const [relativePath, data] of Object.entries(pagesData)) {
-    // 1. Check SEO Meta
-    if (!data.lang) {
-      seoIssues.push({ page: relativePath, type: 'HTML Lang', message: 'Missing lang attribute on html tag' });
-    }
-    
-    if (data.titlesCount === 0) {
-      seoIssues.push({ page: relativePath, type: 'Title', message: 'Missing title tag' });
-    } else if (data.titlesCount > 1) {
-      seoIssues.push({ page: relativePath, type: 'Title', message: `Multiple title tags found (${data.titlesCount})` });
-    } else if (data.title.length < 30 || data.title.length > 65) {
-      seoIssues.push({ page: relativePath, type: 'Title Length', message: `Title length is ${data.title.length} chars ("${data.title}"). Recommended: 30-65 chars` });
-    }
-    
-    if (!data.description) {
-      seoIssues.push({ page: relativePath, type: 'Description', message: 'Missing meta description' });
-    } else if (data.description.length < 120 || data.description.length > 170) {
-      seoIssues.push({ page: relativePath, type: 'Description Length', message: `Description length is ${data.description.length} chars. Recommended: 120-170 chars` });
-    }
-    
-    if (data.h1s.length === 0) {
-      seoIssues.push({ page: relativePath, type: 'H1 Header', message: 'Missing H1 heading' });
-    } else if (data.h1s.length > 1) {
-      seoIssues.push({ page: relativePath, type: 'H1 Header', message: `Multiple H1 headings found (${data.h1s.length}): ${JSON.stringify(data.h1s)}` });
-    }
-    
-    if (!data.canonical) {
-      seoIssues.push({ page: relativePath, type: 'Canonical', message: 'Missing canonical URL link tag' });
-    } else {
-      // Validate canonical URL matching domain tooltician.com
-      const expectedPath = relativePath.endsWith('index.html') 
-        ? relativePath.replace(/index\.html$/, '') 
-        : relativePath;
-      const expectedUrl = `https://tooltician.com/${expectedPath}`;
-      const normalizedCanonical = data.canonical.replace(/\/$/, '') + '/';
-      const normalizedExpected = expectedUrl.replace(/\/$/, '') + '/';
-      
-      // Let's allow matches with tooltician.com
-      if (normalizedCanonical !== normalizedExpected && !data.canonical.startsWith('https://tooltician.com')) {
-        seoIssues.push({ page: relativePath, type: 'Canonical Match', message: `Canonical URL "${data.canonical}" does not match page URL "${expectedUrl}"` });
+    // 1. Check SEO Meta only for intended indexable pages. Noindex prototypes
+    // are public QA surfaces, not search landing pages. Search Console's
+    // token file is also not a content page and has no SEO metadata contract.
+    const isVerificationFile = /^google[a-f0-9]+\.html$/i.test(relativePath);
+    const isNoindex = data.robots.toLowerCase().split(',').some((directive) => directive.trim() === 'noindex');
+    if (!isVerificationFile) {
+      if (!data.lang) {
+        seoIssues.push({ page: relativePath, type: 'HTML Lang', message: 'Missing lang attribute on html tag' });
       }
-    }
-    
-    // Check hreflangs if multi-language
-    if (relativePath !== '404.html' && relativePath !== 'index.html') {
-      if (data.hreflangs.length === 0) {
-        seoIssues.push({ page: relativePath, type: 'Hreflang', message: 'Missing alternate hreflang links' });
+
+      if (data.h1s.length === 0) {
+        seoIssues.push({ page: relativePath, type: 'H1 Header', message: 'Missing H1 heading' });
+      } else if (data.h1s.length > 1) {
+        seoIssues.push({ page: relativePath, type: 'H1 Header', message: `Multiple H1 headings found (${data.h1s.length}): ${JSON.stringify(data.h1s)}` });
+      }
+
+      if (!isNoindex) {
+        if (data.titlesCount === 0) {
+          seoIssues.push({ page: relativePath, type: 'Title', message: 'Missing title tag' });
+        } else if (data.titlesCount > 1) {
+          seoIssues.push({ page: relativePath, type: 'Title', message: `Multiple title tags found (${data.titlesCount})` });
+        } else if (data.title.length < 30 || data.title.length > 65) {
+          seoIssues.push({ page: relativePath, type: 'Title Length', message: `Title length is ${data.title.length} chars ("${data.title}"). Recommended: 30-65 chars` });
+        }
+
+        if (!data.description) {
+          seoIssues.push({ page: relativePath, type: 'Description', message: 'Missing meta description' });
+        } else if (data.description.length < 120 || data.description.length > 170) {
+          seoIssues.push({ page: relativePath, type: 'Description Length', message: `Description length is ${data.description.length} chars. Recommended: 120-170 chars` });
+        }
+
+        if (!data.canonical) {
+          seoIssues.push({ page: relativePath, type: 'Canonical', message: 'Missing canonical URL link tag' });
+        } else {
+          // Validate canonical URL matching domain tooltician.com
+          const expectedPath = relativePath.endsWith('index.html')
+            ? relativePath.replace(/index\.html$/, '')
+            : relativePath;
+          const expectedUrl = `https://tooltician.com/${expectedPath}`;
+          const normalizedCanonical = data.canonical.replace(/\/$/, '') + '/';
+          const normalizedExpected = expectedUrl.replace(/\/$/, '') + '/';
+
+          if (normalizedCanonical !== normalizedExpected && !data.canonical.startsWith('https://tooltician.com')) {
+            seoIssues.push({ page: relativePath, type: 'Canonical Match', message: `Canonical URL "${data.canonical}" does not match page URL "${expectedUrl}"` });
+          }
+        }
+
+        if (relativePath !== '404.html' && relativePath !== 'index.html' && data.hreflangs.length === 0) {
+          seoIssues.push({ page: relativePath, type: 'Hreflang', message: 'Missing alternate hreflang links' });
+        }
       }
     }
     
@@ -286,17 +321,23 @@ async function main() {
         // External link check result
         const checkResult = externalResults[href];
         if (checkResult && !checkResult.ok) {
-          externalIssues.push({
-            page: relativePath,
-            link: href,
-            message: checkResult.error ? `Fetch Error: ${checkResult.error}` : `HTTP Status: ${checkResult.status} ${checkResult.statusText || ''}`
-          });
+          const issueKey = `${relativePath}\n${href}`;
+          const issues = checkResult.unverifiable ? unverifiedExternalIssues : externalIssues;
+          const issueKeys = checkResult.unverifiable ? unverifiedExternalIssueKeys : externalIssueKeys;
+          if (!issueKeys.has(issueKey)) {
+            issueKeys.add(issueKey);
+            issues.push({
+              page: relativePath,
+              link: href,
+              message: checkResult.error ? `Fetch Error: ${checkResult.error}` : `HTTP Status: ${checkResult.status} ${checkResult.statusText || ''}`
+            });
+          }
         }
         continue;
       }
-      
       // Internal link
-      const [urlPart, hashPart] = href.split('#');
+      const [urlWithQuery, hashPart] = href.split('#');
+      const urlPart = urlWithQuery.split('?')[0];
       let targetFile = '';
       let targetRelative = '';
       
@@ -377,6 +418,7 @@ async function main() {
   report += `- **Total unique external links checked**: ${allExternalLinks.size}\n`;
   report += `- **Broken internal links / images / anchors**: ${internalIssues.length}\n`;
   report += `- **Broken external links**: ${externalIssues.length}\n`;
+  report += `- **External links not verified**: ${unverifiedExternalIssues.length}\n`;
   report += `- **SEO suggestions / issues**: ${seoIssues.length}\n\n`;
   
   report += `## 1. Broken Internal Links & Anchors (${internalIssues.length})\n\n`;
@@ -393,7 +435,7 @@ async function main() {
   
   report += `## 2. Broken External Links (${externalIssues.length})\n\n`;
   if (externalIssues.length === 0) {
-    report += `✓ No broken external links found!\n\n`;
+    report += `✓ No confirmed broken external links found!\n\n`;
   } else {
     report += `| Page | Link | Issue |\n`;
     report += `| --- | --- | --- |\n`;
@@ -402,8 +444,21 @@ async function main() {
     });
     report += `\n`;
   }
+
+  report += `## 3. External Links Not Verified (${unverifiedExternalIssues.length})\n\n`;
+  if (unverifiedExternalIssues.length === 0) {
+    report += `✓ All external links returned a verifiable response.\n\n`;
+  } else {
+    report += `These links timed out or could not be checked. Their destination status is unknown, not confirmed broken.\n\n`;
+    report += `| Page | Link | Check result |\n`;
+    report += `| --- | --- | --- |\n`;
+    unverifiedExternalIssues.forEach(issue => {
+      report += `| \`${issue.page}\` | [\`${issue.link}\`](${issue.link}) | ${issue.message} |\n`;
+    });
+    report += `\n`;
+  }
   
-  report += `## 3. SEO Audit Issues (${seoIssues.length})\n\n`;
+  report += `## 4. SEO Audit Issues (${seoIssues.length})\n\n`;
   if (seoIssues.length === 0) {
     report += `✓ No SEO issues found!\n\n`;
   } else {
@@ -419,6 +474,7 @@ async function main() {
   console.log(`Scan complete!`);
   console.log(`Internal issues: ${internalIssues.length}`);
   console.log(`External issues: ${externalIssues.length}`);
+  console.log(`External links not verified: ${unverifiedExternalIssues.length}`);
   console.log(`SEO issues: ${seoIssues.length}`);
   console.log('======================================\n');
   

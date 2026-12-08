@@ -11,8 +11,9 @@
 - Removed the unsupported `web-share` Permissions-Policy entry. The Cloudflare updater now reconciles that header with CSP while preserving unrelated response headers.
 - CSP hash validation skips built HTML pages with no executable inline scripts and still checks every executable inline script.
 
-### Pending (manual, outside the repo)
-- Apply and verify the Cloudflare response-header rules after deployment. The source changes do not update production edge configuration by themselves.
+### Verified (manual, outside the repo)
+
+- The owner applied the CSP and Permissions-Policy rules in Cloudflare on 2026-12-07 and the public routes passed checks after cache purge. This dashboard state remains external to Git.
 
 ## 2026-09-23 — Content/measurement refresh (plans 024–041)
 

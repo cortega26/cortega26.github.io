@@ -197,11 +197,28 @@ function walkHtml(dir) {
         problems++;
         fail('prototype html: canonical is absent from sitemap', rel);
       }
-      const hasHreflang = [...html.matchAll(/<link\b[^>]*>/g)]
-        .some((match) => /\brel="alternate"/.test(match[0]) && /\bhreflang="/.test(match[0]));
-      if (hasHreflang) {
+      const prototypeRoute = prototypeOnlyRoutes.find((route) => route.path === pathname);
+      const expectedAlternates = prototypeRoute?.alternatesGroup
+        ? alternatesFor(prototypeRoute.alternatesGroup)
+        : [];
+      const htmlAlternates = [...html.matchAll(/<link\b[^>]*>/g)]
+        .map((match) => match[0])
+        .filter((tag) => /\brel="alternate"/.test(tag) && /\bhreflang="/.test(tag))
+        .map((tag) => ({
+          hreflang: /\bhreflang="([^"]+)"/.exec(tag)?.[1] ?? '',
+          href: /\bhref="([^"]+)"/.exec(tag)?.[1] ?? '',
+        }))
+        .sort((a, b) => a.hreflang.localeCompare(b.hreflang));
+      const expectedKey = expectedAlternates
+        .map(({ hreflang, href }) => `${hreflang}=${href}`)
+        .sort()
+        .join('|');
+      const actualKey = htmlAlternates
+        .map(({ hreflang, href }) => `${hreflang}=${href}`)
+        .join('|');
+      if (actualKey !== expectedKey) {
         problems++;
-        fail('prototype html: page has no hreflang alternates', rel);
+        fail('prototype html: alternates match its locale group', `${rel}\n      expected ${expectedKey}\n      actual   ${actualKey}`);
       }
       continue;
     }

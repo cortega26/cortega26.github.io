@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Guard tests for the build/verification scripts (plan 056).
 // Fully offline: network and file writes are injected fakes.
-import { mkdtempSync, rmSync, writeFileSync } from 'fs';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'fs';
 import { tmpdir } from 'os';
 import { join } from 'path';
 import { fetchStats } from '../scripts/fetch-github-stats.js';
@@ -109,6 +109,30 @@ assert(
 assert(
   'csp: missing stub fails with no computed hash',
   verifyCspStub(noStubHtml, [correctHash]).ok === false && verifyCspStub(noStubHtml, [correctHash]).computed === null
+);
+
+// ── Cloudflare route-policy scope ───────────────────────────────────────────
+
+const cloudflareRules = readFileSync(join(process.cwd(), 'scripts/cloudflare-csp-rules.sh'), 'utf8');
+function declaredPaths(name) {
+  return cloudflareRules.match(new RegExp(`^${name}=\\(([^)]*)\\)$`, 'm'))?.[1];
+}
+assert(
+  'cloudflare: Google Analytics hosts are checked only on site routes',
+  declaredPaths('GA4_PATHS') === '/ /en/ /es/'
+);
+assert(
+  'cloudflare: Insights checks retain chile-hub scope',
+  declaredPaths('INSIGHTS_PATHS') === '/ /en/ /es/ /chile-hub/'
+);
+assert(
+  'cloudflare: Ads hosts remain denied across all checked paths',
+  declaredPaths('ADS_DENY_PATHS') === '/ /en/ /es/ /chile-hub/ /polla/'
+);
+assert(
+  'cloudflare: chile-hub explicitly rejects GA4 collection origins',
+  cloudflareRules.includes('hub_csp=$(curl -sSI "https://$DOMAIN/chile-hub/"') &&
+    cloudflareRules.includes('[[ "$hub_csp" != *"https://$host"* ]]')
 );
 
 console.log(`\nResults: ${passed}/${passed + failed} passed`);

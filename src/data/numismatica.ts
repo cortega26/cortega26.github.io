@@ -2274,37 +2274,70 @@ export const photos: {
   hundredMapucheDetail: PhotoCredit;
 } = {
   bancoCentralSet: {
-    src: '/images/numismatica/monedas-1-y-5-pesos.jpg',
+    src: '/images/numismatica/monedas-1-y-5-pesos.webp',
     alt: 'Monedas chilenas de 1 y 5 pesos de distintos tamaños sobre fondo rojo',
     caption: 'Monedas de $1 y $5 de distintos años y tamaños: el cambio de módulo es la primera pista para datarlas.',
     credit: 'Banco Central de Chile, vía Wikimedia Commons',
     license: 'CC0 1.0',
-    sourcePage: 'https://commons.wikimedia.org/wiki/File:Chile_-_Monedas_de_1_y_5_pesos.jpg',
+    sourcePage: 'https://commons.wikimedia.org/wiki/File:Chile_-_Monedas_de_1_y_5_pesos.webp',
   },
   onePeso1976Obverse: {
-    src: '/images/numismatica/un-peso-1976-anverso.jpg',
+    src: '/images/numismatica/un-peso-1976-anverso.webp',
     alt: 'Anverso de la moneda chilena de 1 peso de 1976 con el busto de Bernardo O’Higgins',
     caption: 'Anverso de la moneda de $1 de 1976: busto de Bernardo O’Higgins.',
     credit: 'Banco Central de Chile, vía Wikimedia Commons',
     license: 'CC0 1.0',
-    sourcePage: 'https://commons.wikimedia.org/wiki/File:1_peso_chileno_1976-A_(31366241784).jpg',
+    sourcePage: 'https://commons.wikimedia.org/wiki/File:1_peso_chileno_1976-A_(31366241784).webp',
   },
   onePeso1976Reverse: {
-    src: '/images/numismatica/un-peso-1976-reverso.jpg',
+    src: '/images/numismatica/un-peso-1976-reverso.webp',
     alt: 'Reverso de la moneda chilena de 1 peso de 1976 con el valor rodeado por una corona de laureles',
     caption: 'Reverso de la moneda de $1 de 1976: valor y año rodeados por una corona de laureles.',
     credit: 'Banco Central de Chile, vía Wikimedia Commons',
     license: 'CC0 1.0',
-    sourcePage: 'https://commons.wikimedia.org/wiki/File:1_peso_chileno_1976-R_(32207590515).jpg',
+    sourcePage: 'https://commons.wikimedia.org/wiki/File:1_peso_chileno_1976-R_(32207590515).webp',
   },
   hundredMapucheDetail: {
-    src: '/images/numismatica/cien-pesos-mapuche-detalle.jpg',
+    src: '/images/numismatica/cien-pesos-mapuche-detalle.webp',
     alt: 'Detalle macro de la leyenda MAPUCHE en una moneda chilena de $100 bimetálica',
     caption: 'Detalle macro de la moneda de $100 bimetálica: se lee la leyenda «MAPUCHE» junto al retrato.',
     credit: 'Diego Lazo, vía Wikimedia Commons',
     license: 'CC BY 3.0',
     sourcePage: 'https://commons.wikimedia.org/wiki/File:100_Chilean_Pesos_(51636114).jpeg',
   },
+};
+
+/**
+ * Fotografía de referencia por tipo (anverso y reverso), clave = wcSlug del tipo
+ * (más la variante de error CHIIE). Fuentes y créditos completos en la página
+ * de Metodología: no se repiten al pie de cada foto.
+ */
+export const typePhotos: Record<string, string> = {
+  '3381-1-peso': '/images/numismatica/tipos/3381-1-peso.webp',
+  '3077-1-peso': '/images/numismatica/tipos/3077-1-peso.webp',
+  '3078-1-peso': '/images/numismatica/tipos/3078-1-peso.webp',
+  '3025-1-peso': '/images/numismatica/tipos/3025-1-peso.webp',
+  '348-1-peso': '/images/numismatica/tipos/348-1-peso.webp',
+  '349-1-peso': '/images/numismatica/tipos/349-1-peso.webp',
+  '3080-5-pesos': '/images/numismatica/tipos/3080-5-pesos.webp',
+  '3134-5-pesos': '/images/numismatica/tipos/3134-5-pesos.webp',
+  '3135-5-pesos': '/images/numismatica/tipos/3135-5-pesos.webp',
+  '9001-5-pesos': '/images/numismatica/tipos/9001-5-pesos.webp',
+  '345-5-pesos': '/images/numismatica/tipos/345-5-pesos.webp',
+  '3079-10-pesos': '/images/numismatica/tipos/3079-10-pesos.webp',
+  '3126-10-pesos': '/images/numismatica/tipos/3126-10-pesos.webp',
+  '3119-10-pesos': '/images/numismatica/tipos/3119-10-pesos.webp',
+  '6852-10-pesos': '/images/numismatica/tipos/6852-10-pesos.webp',
+  '6854-10-pesos': '/images/numismatica/tipos/6854-10-pesos.webp',
+  '344-10-pesos': '/images/numismatica/tipos/344-10-pesos.webp',
+  '3136-50-pesos': '/images/numismatica/tipos/3136-50-pesos.webp',
+  '343-50-pesos': '/images/numismatica/tipos/343-50-pesos.webp',
+  '6853-50-pesos-error-chiie': '/images/numismatica/tipos/6853-50-pesos-error-chiie.webp',
+  '4540-100-pesos': '/images/numismatica/tipos/4540-100-pesos.webp',
+  '3137-100-pesos': '/images/numismatica/tipos/3137-100-pesos.webp',
+  '342-100-pesos': '/images/numismatica/tipos/342-100-pesos.webp',
+  '29216-100-pesos-100-years-of-the-central-bank-of-chile': '/images/numismatica/tipos/29216-100-pesos-100-years-of-the-central-bank-of-chile.webp',
+  '341-500-pesos-cardinal-raul-silva-henriquez': '/images/numismatica/tipos/341-500-pesos-cardinal-raul-silva-henriquez.webp',
 };
 
 export interface ErrorEntry {

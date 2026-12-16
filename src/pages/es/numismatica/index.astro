@@ -2,8 +2,8 @@
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import Navbar from '../../../components/Navbar.astro';
 import Footer from '../../../components/Footer.astro';
-import CoinDisc from '../../../components/CoinDisc.astro';
 import NumismaticaIdentifier from '../../../components/NumismaticaIdentifier.astro';
+import CoinPhoto from '../../../components/CoinPhoto.astro';
 import {
   alternatesFor,
 } from '../../../data/routes';
@@ -37,16 +37,6 @@ const repType: Record<string, number> = {
   '100-pesos': 2,
   '500-pesos': 0,
 };
-const motifShort: Record<string, string> = {
-  ohiggins: 'O’Higgins',
-  mapuche: 'Mapuche',
-  silva: 'Silva Henríquez',
-  alegoria: 'Libertad',
-  escudo: 'Laureles',
-  'escudo-grande': 'Escudo',
-  centenario: 'Centenario BCCh',
-};
-
 const featured = entries
   .flatMap((e) => e.years.filter((y) => y.mintage !== null).map((y) => ({ e, y })))
   .sort((a, b) => (a.y.mintage as number) - (b.y.mintage as number))
@@ -131,7 +121,6 @@ const breadcrumbJsonLd = {
           <img src={photos.bancoCentralSet.src} alt={photos.bancoCentralSet.alt} width="1000" height="594" loading="eager" />
           <figcaption>
             {photos.bancoCentralSet.caption}
-            <span class="photo-credit">Foto: {photos.bancoCentralSet.credit} ({photos.bancoCentralSet.license}), vía <a href={photos.bancoCentralSet.sourcePage} rel="noopener">Wikimedia Commons</a>.</span>
           </figcaption>
         </figure>
       </div>
@@ -171,14 +160,10 @@ const breadcrumbJsonLd = {
             const rep = (d.types[repType[d.slug] ?? -1] ?? d.types[0])!;
             return (
               <article class={`card-glass denom-card reveal reveal-delay-${(i % 2) + 1}`}>
-                {d.slug === '100-pesos' ? (
-                  <figure class="coin-disc-figure">
-                    <img class="denom-photo" src={photos.hundredMapucheDetail.src} alt={photos.hundredMapucheDetail.alt} width="500" height="500" loading="lazy" />
-                    <figcaption>Detalle de la $100 mapuche. Foto: {photos.hundredMapucheDetail.credit} ({photos.hundredMapucheDetail.license}).</figcaption>
-                  </figure>
-                ) : (
-                  <CoinDisc label={d.label} motifLabel={motifShort[rep.motif] ?? ''} color={rep.color} diameterMm={rep.diameterMm} />
-                )}
+                <figure class="denom-figure">
+                  <CoinPhoto slug={rep.wcSlug} class="denom-type-photo" alt={'Moneda de ' + d.label + ' (' + rep.era + '): anverso y reverso'} width={600} height={305} />
+                  <figcaption>{rep.portrait} · {rep.diameterMm} mm</figcaption>
+                </figure>
                 <h3 class="card-title"><a href={`/es/numismatica/${d.slug}/`}>{d.label} — {d.name}</a></h3>
                 <p class="denom-card__meta">{Math.min(...years)}–{Math.max(...years)} · {d.types.length} tipos · {d.nickname !== '—' && d.nickname}</p>
                 <p class="denom-card__summary">{d.intro}</p>
@@ -369,12 +354,29 @@ const breadcrumbJsonLd = {
   .denom-card .card-title a:hover {
     color: var(--clr-accent);
   }
-  .denom-photo {
-    width: 150px;
-    height: 150px;
-    object-fit: cover;
-    border-radius: 50%;
-    border: 3px solid rgba(255, 255, 255, 0.35);
+  .denom-figure picture {
+    display: block;
+    width: 100%;
+  }
+  .denom-figure {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    align-items: center;
+    width: 100%;
+  }
+  .denom-figure figcaption {
+    font-size: 0.78rem;
+    color: var(--clr-text-faint);
+    text-align: center;
+  }
+  .denom-type-photo {
+    width: 100%;
+    height: auto;
+    border-radius: 0.75rem;
+    border: 1px solid var(--clr-border);
+    background: #000;
   }
   .denom-card__meta {
     margin: 0;

@@ -120,10 +120,25 @@ const photoList = Object.values(photos);
         <h2 class="section-heading reveal">Fotografías y créditos</h2>
         <div class="card-glass prose-card reveal">
           <p>
-            Las fotografías locales provienen de Wikimedia Commons con licencia verificable, y se
-            acreditan en cada imagen. Para los tipos sin foto local equivalente, cada ficha enlaza a la
-            fotografía de referencia de la fuente de datos. Los discos con el valor facial que verás en
-            algunas tarjetas son representaciones esquemáticas (sin valor fotográfico), así rotulados.
+            Los créditos de todas las fotografías utilizadas en esta sección se declaran aquí, en un
+            solo lugar. Cada moneda se muestra con su anverso y reverso en una sola imagen de referencia.
+          </p>
+          <p>
+            <strong>Fotografías por tipo (anverso y reverso):</strong> World Coins Catalog (Foronum).
+            Cada imagen enlaza a su ficha de origen, con el detalle del tipo.
+          </p>
+          <ul class="credit-list">
+            {denominations.flatMap((d) => d.types.map((t) => ({ d, t }))).map(({ d, t }) => (
+              <li>
+                <a href={t.sourceUrl} rel="noopener">Moneda de {d.label}, {t.era} (KM {t.km})</a> — World Coins Catalog.
+              </li>
+            ))}
+            <li>
+              <a href="https://www.worldcoinscatalog.com/chile/6853-50-pesos-error-chiie" rel="noopener">Variante de error “CHIIE”, moneda de $50 (KM 219.3)</a> — World Coins Catalog.
+            </li>
+          </ul>
+          <p>
+            <strong>Otras fotografías:</strong> Wikimedia Commons, con sus licencias.
           </p>
           <ul class="credit-list">
             {photoList.map((p) => (

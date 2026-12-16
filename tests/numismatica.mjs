@@ -33,7 +33,7 @@ function read(relPath) {
 
 const data = await import(join(ROOT, 'src/data/numismatica.ts'));
 
-const { denominations, coinYearEntries, coinErrors, photos, numismaticaRouteGroups } = data;
+const { denominations, coinYearEntries, coinErrors, photos, typePhotos, numismaticaRouteGroups } = data;
 const groupPaths = new Set(numismaticaRouteGroups.map((g) => g.paths.es));
 
 // ─── Data model ─────────────────────────────────────────────────────────────
@@ -87,6 +87,16 @@ assert(
   Object.values(photos).every((p) => p.credit && p.license && p.sourcePage.startsWith('https://commons.wikimedia.org/')),
 );
 
+assert(
+  'every type has AVIF and WebP reference photos on disk',
+  denominations.every((d) =>
+    d.types.every((t) => {
+      const base = (typePhotos[t.wcSlug] || '').replace(/\.(webp|jpg)$/, '').replace(/^\//, '');
+      return base !== '' && existsSync(join(ROOT, 'public', `${base}.webp`)) && existsSync(join(ROOT, 'public', `${base}.avif`));
+    }),
+  ) && !!typePhotos['6853-50-pesos-error-chiie'],
+);
+
 // ─── Routing ────────────────────────────────────────────────────────────────
 
 console.log('\n── Numismática: rutas');
@@ -137,6 +147,11 @@ if (BUILT) {
 
   const chiiePage = read('dist/es/numismatica/50-pesos/2008/index.html') || '';
   assert('[built] $50 2008 warns about CHIIE', chiiePage.includes('CHIIE'));
+  assert(
+    '[built] hub and errors page embed per-type AVIF/WebP photos',
+    (hub || '').includes('/images/numismatica/tipos/341-500-pesos-cardinal-raul-silva-henriquez.avif') &&
+      (read('dist/es/numismatica/errores/index.html') || '').includes('6853-50-pesos-error-chiie.webp'),
+  );
 
   const sitemap = read('dist/sitemap-0.xml') || read('dist/sitemap.xml') || '';
   assert(

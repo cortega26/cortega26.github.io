@@ -2,6 +2,7 @@
 import BaseLayout from '../../../../layouts/BaseLayout.astro';
 import Navbar from '../../../../components/Navbar.astro';
 import Footer from '../../../../components/Footer.astro';
+import CoinPhoto from '../../../../components/CoinPhoto.astro';
 import { coinErrors } from '../../../../data/numismatica';
 import { alternatesFor } from '../../../../data/routes';
 import '../../../../styles/global.css';
@@ -52,6 +53,12 @@ const notErrors = coinErrors.filter((e) => e.kind === 'no-es-error');
               <h3>{e.title}</h3>
               <p class="error-denom">{e.denomination}</p>
               <p>{e.detail}</p>
+              {e.anchor === 'chiie' && (
+                <figure class="error-photo">
+                  <CoinPhoto slug="6853-50-pesos-error-chiie" alt="Moneda chilena de $50 de 2008 con la leyenda CHIIE marcada en rojo, anverso y reverso" width={600} height={290} />
+                  <figcaption>Ejemplo documentado (2008): «CHIIE» en lugar de «CHILE», marcado en rojo.</figcaption>
+                </figure>
+              )}
               <p class="error-value"><strong>En la práctica:</strong> {e.collectible}</p>
             </article>
           ))}
@@ -126,6 +133,27 @@ const notErrors = coinErrors.filter((e) => e.kind === 'no-es-error');
     color: var(--clr-text-muted);
     line-height: 1.65;
     font-size: 0.94rem;
+  }
+  .error-photo picture {
+    display: block;
+    width: 100%;
+  }
+  .error-photo {
+    margin: 0 0 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+  }
+  .error-photo img {
+    width: 100%;
+    height: auto;
+    border-radius: 0.75rem;
+    border: 1px solid var(--clr-border);
+    background: #000;
+  }
+  .error-photo figcaption {
+    font-size: 0.82rem;
+    color: var(--clr-text-faint);
   }
   .error-value {
     border-top: 1px solid var(--clr-border);

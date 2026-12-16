@@ -17,10 +17,12 @@ Public section: `/es/numismatica/` (ES-only, like `/es/guias/`). Content source 
   (`PRICE_EXCHANGE_CLP_PER_USD`, `PRICE_REF_DATE` in the data file). Refresh cadence: re-check
   the source once a year (or when a new commemorative appears), update both constants and the
   `PRICE_REF_DATE` label, then re-run `npm run build && npm test`.
-- **Photos:** Wikimedia Commons files with verifiable licenses only (see `photos` credits in
-  the data file). Types without a licensed local photo use a labelled schematic disc plus a
-  link to the reference photo on the source site. Do not hotlink or copy catalogue/Numista
-  images without a license check.
+- **Photos:** every type (plus the CHIIE variety) has an obverse+reverse reference photo in
+  `public/images/numismatica/tipos/<wcSlug>.{avif,webp}` (AVIF with WebP fallback via
+  `CoinPhoto.astro`); `typePhotos` in the data file maps wcSlug -> path. Credits for all
+  photos are declared once, on the methodology page — not per image. Commons photos keep
+  their `photos` entries for that page. Verify any new image visually (denomination, year,
+  side) before assigning it to a type, and add its credit to the methodology list.
 
 ## Structure
 

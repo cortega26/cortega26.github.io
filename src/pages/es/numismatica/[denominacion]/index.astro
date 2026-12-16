@@ -2,7 +2,7 @@
 import BaseLayout from '../../../../layouts/BaseLayout.astro';
 import Navbar from '../../../../components/Navbar.astro';
 import Footer from '../../../../components/Footer.astro';
-import CoinDisc from '../../../../components/CoinDisc.astro';
+import CoinPhoto from '../../../../components/CoinPhoto.astro';
 import { alternatesFor } from '../../../../data/routes';
 import {
   coinYearEntries,
@@ -10,7 +10,6 @@ import {
   denominations,
   formatCLP,
   formatMintage,
-  photos,
   usdToClpRef,
   type Denomination,
 } from '../../../../data/numismatica';
@@ -104,31 +103,10 @@ const itemListJsonLd = {
           </div>
         </div>
         <div class="den-hero__visual reveal reveal-delay-2">
-          {d.slug === '1-peso' ? (
-            <div class="photo-pair">
-              <figure>
-                <img src={photos.onePeso1976Obverse.src} alt={photos.onePeso1976Obverse.alt} width="999" height="1000" loading="lazy" />
-                <figcaption>{photos.onePeso1976Obverse.caption}</figcaption>
-              </figure>
-              <figure>
-                <img src={photos.onePeso1976Reverse.src} alt={photos.onePeso1976Reverse.alt} width="1000" height="975" loading="lazy" />
-                <figcaption>{photos.onePeso1976Reverse.caption}</figcaption>
-              </figure>
-              <p class="photo-credit">Fotos: {photos.onePeso1976Obverse.credit} ({photos.onePeso1976Obverse.license}), vía Wikimedia Commons.</p>
-            </div>
-          ) : d.slug === '100-pesos' ? (
-            <figure>
-              <img src={photos.hundredMapucheDetail.src} alt={photos.hundredMapucheDetail.alt} width="500" height="500" loading="lazy" />
-              <figcaption>{photos.hundredMapucheDetail.caption} Foto: {photos.hundredMapucheDetail.credit} ({photos.hundredMapucheDetail.license}), vía <a href={photos.hundredMapucheDetail.sourcePage} rel="noopener">Wikimedia Commons</a>.</figcaption>
-            </figure>
-          ) : d.slug === '5-pesos' ? (
-            <figure>
-              <img src={photos.bancoCentralSet.src} alt={photos.bancoCentralSet.alt} width="1000" height="594" loading="lazy" />
-              <figcaption>{photos.bancoCentralSet.caption} Foto: {photos.bancoCentralSet.credit} ({photos.bancoCentralSet.license}).</figcaption>
-            </figure>
-          ) : (
-            <CoinDisc label={d.label} motifLabel={rep.portrait} color={rep.color} diameterMm={rep.diameterMm} caption="Representación esquemática del tipo más difundido; la fotografía de referencia está enlazada en cada tipo." />
-          )}
+          <figure>
+            <CoinPhoto slug={rep.wcSlug} alt={'Moneda de ' + d.label + ' (' + rep.era + '): anverso y reverso'} width={600} height={305} loading="eager" />
+            <figcaption>Tipo representativo: {rep.era}. Anverso y reverso a la izquierda y derecha, respectivamente.</figcaption>
+          </figure>
         </div>
       </div>
     </section>
@@ -139,6 +117,7 @@ const itemListJsonLd = {
         <div class="types-grid">
           {d.types.map((t, i) => (
             <article class={`card-glass type-card reveal reveal-delay-${(i % 2) + 1}`}>
+              <CoinPhoto slug={t.wcSlug} class="type-photo" alt={'Moneda de ' + d.label + ' (' + t.era + '): anverso y reverso'} width={600} height={305} />
               <h3>{t.era}</h3>
               <dl class="spec-list">
                 <div><dt>Anverso</dt><dd>{t.portrait}</dd></div>
@@ -148,7 +127,7 @@ const itemListJsonLd = {
                 <div><dt>Referencia</dt><dd>KM {t.km}</dd></div>
               </dl>
               <p class="type-note">{t.note}</p>
-              <p class="type-source">Foto de referencia y detalle en <a href={t.sourceUrl} rel="noopener">World Coins Catalog</a>.</p>
+              <p class="type-source">Ficha completa (variantes por año y valores) en <a href={t.sourceUrl} rel="noopener">World Coins Catalog</a>.</p>
             </article>
           ))}
         </div>
@@ -289,6 +268,18 @@ const itemListJsonLd = {
     margin: 0.15rem 0 0;
     font-size: 0.9rem;
     color: var(--clr-text);
+  }
+  picture {
+    display: block;
+    width: 100%;
+  }
+  .type-photo {
+    width: 100%;
+    height: auto;
+    border-radius: 0.75rem;
+    border: 1px solid var(--clr-border);
+    background: #000;
+    margin-bottom: 0.75rem;
   }
   .type-note {
     color: var(--clr-text-muted);

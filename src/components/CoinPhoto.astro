@@ -1,0 +1,21 @@
+---
+import { typePhotos } from '../data/numismatica';
+
+interface Props {
+  /** Clave de `typePhotos` (wcSlug del tipo, o la variante CHIIE). */
+  slug: string;
+  alt: string;
+  class?: string;
+  width?: number;
+  height?: number;
+  loading?: 'lazy' | 'eager';
+}
+
+const { slug, alt, class: cls, width = 600, height = 305, loading = 'lazy' } = Astro.props;
+const base = (typePhotos[slug] ?? '').replace(/\.(webp|jpg)$/, '');
+---
+<picture>
+  <source type="image/avif" srcset={`${base}.avif`} />
+  <source type="image/webp" srcset={`${base}.webp`} />
+  <img class={cls} src={`${base}.webp`} alt={alt} width={width} height={height} loading={loading} />
+</picture>

@@ -2,6 +2,7 @@
 import BaseLayout from '../../../../../layouts/BaseLayout.astro';
 import Navbar from '../../../../../components/Navbar.astro';
 import Footer from '../../../../../components/Footer.astro';
+import CoinPhoto from '../../../../../components/CoinPhoto.astro';
 import {
   coinYearEntries,
   formatCLP,
@@ -125,6 +126,12 @@ function money(usd: number | null): string {
               <a href="/es/numismatica/errores/#chiie">la ficha del error CHIIE</a> antes de venderla como moneda común.
             </p>
           )}
+          {isChiieYear && (
+            <figure class="chiie-figure">
+              <CoinPhoto slug="6853-50-pesos-error-chiie" alt="Moneda chilena de $50 de 2008 con la leyenda CHIIE marcada en rojo, anverso y reverso" width={600} height={290} />
+              <figcaption>Ejemplo documentado: el anverso lee «CHIIE» en vez de «CHILE» (marcado en rojo).</figcaption>
+            </figure>
+          )}
           <p class="verdict-note">
             Nivel calculado sobre el valor referencial UNC de catálogo ({PRICE_REF_DATE}) frente al valor facial de ${d.value}.
             No es una tasación: el precio real en Chile depende del estado, la variante exacta y el comprador.
@@ -182,7 +189,7 @@ function money(usd: number | null): string {
               <figcaption>{photos.onePeso1976Reverse.caption}</figcaption>
             </figure>
           </div>
-          <p class="photo-credit reveal">Fotos: {photos.onePeso1976Obverse.credit} ({photos.onePeso1976Obverse.license}), vía Wikimedia Commons.</p>
+
         </div>
       </section>
     )}
@@ -193,6 +200,7 @@ function money(usd: number | null): string {
         <div class="types-grid">
           {variants.map((v, i) => (
             <article class={`card-glass type-card reveal reveal-delay-${(i % 2) + 1}`}>
+              <CoinPhoto slug={v.wcSlug} class="type-photo" alt={'Moneda de ' + d.label + ' de ' + year + ' (' + v.era + '): anverso y reverso'} width={600} height={305} />
               <h3>KM {v.km} — {v.era}</h3>
               <dl class="spec-list">
                 <div><dt>Anverso</dt><dd>{v.portrait}</dd></div>
@@ -201,7 +209,7 @@ function money(usd: number | null): string {
                 <div><dt>Canto</dt><dd>{v.edge}</dd></div>
               </dl>
               <p class="type-note">{v.note}</p>
-              <p class="type-source">Foto de anverso/reverso y detalle de la ficha en <a href={v.sourceUrl} rel="noopener">World Coins Catalog</a> (KM {v.km}).</p>
+              <p class="type-source">Ficha completa en <a href={v.sourceUrl} rel="noopener">World Coins Catalog</a> (KM {v.km}).</p>
             </article>
           ))}
         </div>
@@ -342,6 +350,37 @@ function money(usd: number | null): string {
     margin: 0.15rem 0 0;
     font-size: 0.9rem;
     color: var(--clr-text);
+  }
+  picture {
+    display: block;
+    width: 100%;
+  }
+  .type-photo {
+    width: 100%;
+    height: auto;
+    border-radius: 0.75rem;
+    border: 1px solid var(--clr-border);
+    background: #000;
+    margin-bottom: 0.75rem;
+  }
+  .chiie-figure {
+    margin: 1rem 0 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    align-items: flex-start;
+  }
+  .chiie-figure img {
+    width: 100%;
+    max-width: 540px;
+    height: auto;
+    border-radius: 0.75rem;
+    border: 1px solid var(--clr-border);
+    background: #000;
+  }
+  .chiie-figure figcaption {
+    font-size: 0.85rem;
+    color: var(--clr-text-faint);
   }
   .type-note {
     color: var(--clr-text-muted);

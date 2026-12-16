@@ -12,6 +12,7 @@ import {
   formatCLP,
   formatMintage,
   usdToClpRef,
+  yearPhotos,
   type Denomination,
 } from '../../../../data/numismatica';
 import '../../../../styles/global.css';
@@ -173,9 +174,13 @@ const itemListJsonLd = {
                 }
                 const clp = usdToClpRef(bestUsd);
                 const refLabel = clp !== null ? '≈ ' + formatCLP(clp) : 'Sin valor en la fuente';
+                const thumb = yearPhotos[`${d.slug}-${e.year}`];
                 return (
                   <tr>
-                    <td><strong>{e.year}</strong></td>
+                    <td>
+                      {thumb && <img class="year-thumb" src={thumb} alt="" width="104" height="72" loading="lazy" />}
+                      <strong>{e.year}</strong>
+                    </td>
                     <td>{e.years.map((y) => formatMintage(y.mintage)).join(' · ')}</td>
                     <td>{refLabel}</td>
                     <td><a href={`/es/numismatica/${d.slug}/${e.year}/`}>Ver ficha</a></td>
@@ -370,6 +375,16 @@ const itemListJsonLd = {
     margin-top: 1rem;
     font-size: 0.88rem;
     color: var(--clr-text-faint);
+  }
+  .year-thumb {
+    width: 72px;
+    height: 48px;
+    object-fit: contain;
+    background: #fff;
+    border: 1px solid var(--clr-border);
+    border-radius: 6px;
+    margin-right: 0.6rem;
+    vertical-align: middle;
   }
   @media (max-width: 900px) {
     .den-hero__grid,

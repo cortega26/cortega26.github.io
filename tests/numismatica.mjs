@@ -33,7 +33,7 @@ function read(relPath) {
 
 const data = await import(join(ROOT, 'src/data/numismatica.ts'));
 
-const { denominations, coinYearEntries, coinErrors, photos, typePhotos, typePhotoYears, numismaticaRouteGroups } = data;
+const { denominations, coinYearEntries, coinErrors, photos, typePhotos, typePhotoYears, yearPhotos, numismaticaRouteGroups } = data;
 const groupPaths = new Set(numismaticaRouteGroups.map((g) => g.paths.es));
 
 // ─── Data model ─────────────────────────────────────────────────────────────
@@ -102,6 +102,16 @@ assert(
   denominations.every((d) => d.types.every((t) => typeof typePhotoYears[t.wcSlug] === 'number')),
 );
 
+assert(
+  'specific-year photos cover at least 190 of 208 fichas, files on disk',
+  Object.keys(yearPhotos).length >= 190 &&
+    Object.values(yearPhotos).every((p) => {
+      const base = p.replace(/\.webp$/, '').replace(/^\//, '');
+      return existsSync(join(ROOT, 'public', `${base}.webp`)) && existsSync(join(ROOT, 'public', `${base}.avif`));
+    }),
+  `covered ${Object.keys(yearPhotos).length}`,
+);
+
 // ─── Routing ────────────────────────────────────────────────────────────────
 
 console.log('\n── Numismática: rutas');
@@ -156,6 +166,11 @@ if (BUILT) {
 
   const chiiePage = read('dist/es/numismatica/50-pesos/2008/index.html') || '';
   assert('[built] $50 2008 warns about CHIIE', chiiePage.includes('CHIIE'));
+  assert(
+    '[built] year fiche embeds its specific-year photo and denom table has thumbs',
+    (read('dist/es/numismatica/100-pesos/1991/index.html') || '').includes('/images/numismatica/anos/100-pesos-1991.avif') &&
+      (read('dist/es/numismatica/100-pesos/index.html') || '').includes('/images/numismatica/anos/100-pesos-1991.webp'),
+  );
   assert(
     '[built] hub and errors page embed per-type AVIF/WebP photos',
     (hub || '').includes('/images/numismatica/tipos/341-500-pesos-cardinal-raul-silva-henriquez.avif') &&

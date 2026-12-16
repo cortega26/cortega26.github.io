@@ -3,6 +3,7 @@ import BaseLayout from '../../../../../layouts/BaseLayout.astro';
 import Navbar from '../../../../../components/Navbar.astro';
 import Footer from '../../../../../components/Footer.astro';
 import CoinPhoto from '../../../../../components/CoinPhoto.astro';
+import YearPhoto from '../../../../../components/YearPhoto.astro';
 import {
   coinYearEntries,
   formatCLP,
@@ -13,6 +14,8 @@ import {
   typePhotoYears,
   usdToClpRef,
   valueTier,
+  yearPhotos,
+  yearPhotoSources,
   type CoinYearEntry,
 } from '../../../../../data/numismatica';
 import { alternatesFor } from '../../../../../data/routes';
@@ -45,6 +48,9 @@ const prev = idx > 0 ? siblings[idx - 1] : null;
 const next = idx < siblings.length - 1 ? siblings[idx + 1] : null;
 const isChiieYear = d.slug === '50-pesos' && (year === 2008 || year === 2009);
 const show1976Photos = d.slug === '1-peso' && year === 1976;
+const yearPhotoKey = `${d.slug}-${year}`;
+const yearPhotoBase = (yearPhotos[yearPhotoKey] ?? '').replace(/\.webp$/, '');
+const yearPhotoSource = yearPhotoSources[yearPhotoKey] ?? '';
 
 const breadcrumbJsonLd = {
   '@context': 'https://schema.org',
@@ -176,6 +182,21 @@ function money(usd: number | null): string {
       </div>
     </section>
 
+    {yearPhotoBase && (
+      <section class="section" id="foto-ano">
+        <div class="container">
+          <h2 class="section-heading reveal">Fotografía de un ejemplar de {year}</h2>
+          <figure class="year-photo-figure reveal">
+            <YearPhoto srcBase={yearPhotoBase} alt={'Ejemplar de moneda chilena de ' + d.label + ' de ' + year} width={760} height={760} />
+            <figcaption>
+              Ejemplar de {d.label} de {year}, tal como circula en referencias de coleccionismo.
+              {yearPhotoSource && <> <a href={yearPhotoSource} rel="noopener">Ver publicación de origen</a>.</>}
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+    )}
+
     {show1976Photos && (
       <section class="section" id="fotos">
         <div class="container">
@@ -300,6 +321,17 @@ function money(usd: number | null): string {
     font-size: 0.85rem;
     color: var(--clr-text-faint);
     padding: 0.5rem 0;
+  }
+  .year-photo-figure {
+    margin: 1.5rem 0 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    max-width: 640px;
+  }
+  .year-photo-figure figcaption {
+    font-size: 0.85rem;
+    color: var(--clr-text-faint);
   }
   .photo-pair {
     display: grid;

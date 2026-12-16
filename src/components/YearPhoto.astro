@@ -1,0 +1,32 @@
+---
+interface Props {
+  /** Ruta base sin extensión, ej. /images/numismatica/anos/100-pesos-1991 */
+  srcBase: string;
+  alt: string;
+  class?: string;
+  width?: number;
+  height?: number;
+  loading?: 'lazy' | 'eager';
+}
+
+const { srcBase, alt, class: cls, width = 760, height = 760, loading = 'lazy' } = Astro.props;
+---
+<picture>
+  <source type="image/avif" srcset={`${srcBase}.avif`} />
+  <source type="image/webp" srcset={`${srcBase}.webp`} />
+  <img class={cls} src={`${srcBase}.webp`} alt={alt} width={width} height={height} loading={loading} />
+</picture>
+
+<style>
+  picture {
+    display: block;
+  }
+  img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 12px;
+    border: 1px solid var(--clr-border);
+    background: #fff;
+  }
+</style>

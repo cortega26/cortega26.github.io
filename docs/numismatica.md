@@ -19,10 +19,13 @@ Public section: `/es/numismatica/` (ES-only, like `/es/guias/`). Content source 
   `PRICE_REF_DATE` label, then re-run `npm run build && npm test`.
 - **Photos:** every type (plus the CHIIE variety) has an obverse+reverse reference photo in
   `public/images/numismatica/tipos/<wcSlug>.{avif,webp}` (AVIF with WebP fallback via
-  `CoinPhoto.astro`); `typePhotos` in the data file maps wcSlug -> path. Credits for all
-  photos are declared once, on the methodology page — not per image. Commons photos keep
-  their `photos` entries for that page. Verify any new image visually (denomination, year,
-  side) before assigning it to a type, and add its credit to the methodology list.
+  `CoinPhoto.astro`), cut out onto transparent backgrounds shown on white plates;
+  `typePhotos` maps wcSlug -> path and `typePhotoYears` records the photographed specimen's
+  year. Most year fichas also have a specific-year photo (`public/images/numismatica/anos/`,
+  via `YearPhoto.astro`; `yearPhotos`/`yearPhotoSources` in the data file), sourced from
+  public numismatic catalogues/marketplaces through image search — audit any new candidate
+  visually (denomination AND year digits) before assigning it. Credits for all photos are
+  declared once, on the methodology page — not per image.
 
 ## Structure
 

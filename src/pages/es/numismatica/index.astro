@@ -13,7 +13,8 @@ import {
   denominations,
   formatCLP,
   formatMintage,
-  photos,
+  PRICE_REF_DATE,
+  PRICE_SOURCE_LABEL,
   typePhotos,
   usdToClpRef,
   valueTier,
@@ -33,7 +34,12 @@ const navItems = [
 ];
 
 const entries = coinYearEntries();
-const finderYears = Array.from({ length: 2026 - 1975 + 1 }, (_, i) => 1975 + i);
+const minCatalogYear = Math.min(...entries.map((e) => e.year));
+const currentYear = new Date().getFullYear();
+const finderYears = Array.from({ length: currentYear - minCatalogYear + 1 }, (_, i) => minCatalogYear + i);
+const totalTypes = denominations.reduce((total, d) => total + d.types.length, 0);
+
+const heroSpecimenSlug = '29216-100-pesos-100-years-of-the-central-bank-of-chile';
 
 const finderEntries = entries.map((e) => {
   const tier = valueTier(e);
@@ -69,10 +75,25 @@ const repType: Record<string, number> = {
   '100-pesos': 2,
   '500-pesos': 0,
 };
+
+const denomCards = denominations.map((d) => {
+  const years = d.types.flatMap((t) => t.years.map((y) => y.year));
+  const uniqueYears = [...new Set(years)].sort((a, b) => a - b);
+  const rep = (d.types[repType[d.slug] ?? -1] ?? d.types[0])!;
+  return {
+    d,
+    rep,
+    minYear: uniqueYears[0],
+    maxYear: uniqueYears[uniqueYears.length - 1],
+    yearCount: uniqueYears.length,
+  };
+});
+
 const featured = entries
   .flatMap((e) => e.years.filter((y) => y.mintage !== null).map((y) => ({ e, y })))
   .sort((a, b) => (a.y.mintage as number) - (b.y.mintage as number))
   .slice(0, 6);
+const maxFeaturedMintage = Math.max(...featured.map(({ y }) => y.mintage as number));
 
 const collectionJsonLd = {
   '@context': 'https://schema.org',
@@ -134,179 +155,320 @@ const breadcrumbJsonLd = {
 
   <main id="main">
     <section class="num-hero" id="hero">
-      <div class="container num-hero__grid">
-        <div>
-          <span class="section-eyebrow reveal">Numismática de Chile</span>
-          <h1 class="section-title enter-now enter-now--delay-1">¿Esta moneda vale algo? Revisa el año, la acuñación y el estado</h1>
-          <div class="divider reveal"></div>
-          <p class="section-subtitle reveal reveal-delay-2">
-            Catálogo de las monedas chilenas modernas (1975–hoy) año por año: cuánto se acuñó, qué
-            variantes y errores existen, cómo distinguir el desgaste de un error real y valores
-            referenciales de catálogo, siempre con su fuente y su fecha.
-          </p>
-          <div class="num-hero__ctas reveal reveal-delay-3">
-            <a class="btn btn-primary" href="#buscador">¿Vale algo? Consulta en 2 datos</a>
-            <a class="btn btn-ghost" href="#identificar">No sé qué moneda es</a>
-          </div>
+      <div class="container">
+        <div class="num-hero__masthead enter-now">
+          <span class="num-hero__masthead-lead">Catálogo numismático · Chile</span>
+          <span>{minCatalogYear}—{currentYear}</span>
+          <span>Edición {PRICE_REF_DATE}</span>
         </div>
-        <figure class="num-hero__photo reveal reveal-delay-2">
-          <img src={photos.bancoCentralSet.src} alt={photos.bancoCentralSet.alt} width="1000" height="594" loading="eager" />
-          <figcaption>
-            {photos.bancoCentralSet.caption}
-          </figcaption>
-        </figure>
+
+        <div class="num-hero__grid">
+          <div class="num-hero__copy">
+            <span class="section-eyebrow enter-now">Numismática de Chile</span>
+            <h1 class="hero-title enter-now enter-now--delay-1">
+              ¿Esta moneda vale algo?
+              <span class="hero-title__sub">Revisa el año, la acuñación y el estado.</span>
+            </h1>
+            <p class="hero-lede enter-now enter-now--delay-2">
+              Catálogo de las monedas chilenas modernas (1975–hoy) año por año: cuánto se acuñó, qué
+              variantes y errores existen, cómo distinguir el desgaste de un error real y valores
+              referenciales de catálogo, siempre con su fuente y su fecha.
+            </p>
+            <div class="num-hero__ctas enter-now enter-now--delay-2">
+              <a class="btn btn-primary" href="#denominaciones">Explorar el catálogo</a>
+              <a class="btn btn-ghost" href="#identificar">No sé qué moneda es</a>
+            </div>
+          </div>
+
+          <aside class="finder-panel" id="buscador" aria-labelledby="finder-title">
+            <div class="finder-panel__head">
+              <span>Consulta rápida</span>
+              <span aria-hidden="true">01 / 02</span>
+            </div>
+            <h2 class="finder-panel__title" id="finder-title">¿Cuánto vale tu moneda?</h2>
+            <p class="finder-panel__lead">Elige la denominación y el año del reverso. El veredicto aparece al instante.</p>
+
+            <form id="coin-finder" class="finder-form" method="get">
+              <div class="field">
+                <label for="finder-denom">Denominación</label>
+                <select id="finder-denom" name="denominacion">
+                  <option value="">Todas</option>
+                  {denominations.map((d) => (
+                    <option value={d.slug}>{d.label} — {d.name}</option>
+                  ))}
+                </select>
+              </div>
+              <div class="field">
+                <label for="finder-year">Año</label>
+                <select id="finder-year" name="anio">
+                  <option value="">Todos</option>
+                  {finderYears.map((y) => (
+                    <option value={y}>{y}</option>
+                  ))}
+                </select>
+              </div>
+              <div class="field field--action">
+                <button class="btn btn-primary finder-submit" type="submit">
+                  Ver veredicto
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M5 12h14M13 6l6 6-6 6" />
+                  </svg>
+                </button>
+              </div>
+            </form>
+
+            <p class="search-count" data-search-count aria-live="polite">Elige denominación y año para ver el veredicto al instante.</p>
+            <p class="visually-hidden" data-finder-live aria-live="polite"></p>
+
+            <div class="finder-stage">
+              <div class="finder-intro" data-finder-intro>
+                <figure class="finder-intro__plate">
+                  <CoinPhoto
+                    slug={heroSpecimenSlug}
+                    alt="Anverso y reverso de la moneda de $100 de 2025, centenario del Banco Central de Chile"
+                    width={600}
+                    height={305}
+                    loading="eager"
+                  />
+                  <figcaption>Lámina 01 · $100 (2025)</figcaption>
+                </figure>
+                <div class="finder-intro__copy">
+                  <p class="finder-intro__title">Dos datos, un veredicto</p>
+                  <p>La denominación y el año bastan para abrir la ficha exacta. Si no logras leerlos, usa el <a href="#identificar">identificador visual</a>.</p>
+                </div>
+              </div>
+
+              <div class="finder-result" id="finder-result" hidden></div>
+              <div class="finder-cards" id="finder-cards" hidden></div>
+            </div>
+
+            <div id="finder-data" hidden>
+              {finderEntries.map((e) => (
+                <span
+                  data-denom={e.slug}
+                  data-year={e.year}
+                  data-label={e.label}
+                  data-name={e.name}
+                  data-href={e.href}
+                  data-tier={e.tierLabel}
+                  data-detail={e.tierDetail}
+                  data-mintage={e.mintageText}
+                  data-ref={e.refText}
+                  data-photo={e.photo}
+                ></span>
+              ))}
+            </div>
+          </aside>
+        </div>
+
+        <dl class="hero-stats enter-now enter-now--delay-2" aria-label="Cobertura del catálogo">
+          <div class="hero-stat">
+            <dt>Denominaciones</dt>
+            <dd>{String(denominations.length).padStart(2, '0')}</dd>
+          </div>
+          <div class="hero-stat">
+            <dt>Fichas por año</dt>
+            <dd>{entries.length}</dd>
+          </div>
+          <div class="hero-stat">
+            <dt>Tipos de cuño</dt>
+            <dd>{String(totalTypes).padStart(2, '0')}</dd>
+          </div>
+          <div class="hero-stat">
+            <dt>Periodo</dt>
+            <dd>{minCatalogYear}–{currentYear}</dd>
+          </div>
+        </dl>
+        <p class="hero-source enter-now enter-now--delay-2">
+          Valores referenciales: {PRICE_SOURCE_LABEL}, {PRICE_REF_DATE}. <a href="/es/numismatica/metodologia/">Ver metodología y límites</a>.
+        </p>
       </div>
     </section>
 
     <section class="section" id="vale-algo">
       <div class="container">
-        <h2 class="section-heading reveal">El chequeo rápido de 4 pasos</h2>
-        <div class="steps-grid">
-          <article class="card-glass step-card reveal">
-            <h3>1. Denominación y año</h3>
-            <p>Lee el valor facial y el año en el reverso. Con eso ya puedes abrir la ficha exacta de tu moneda.</p>
-          </article>
-          <article class="card-glass step-card reveal reveal-delay-1">
-            <h3>2. Acuñación de ese año</h3>
-            <p>Si ese año se acuñaron millones, la pieza común apenas supera el valor nominal. Si fueron pocos millones, empieza el interés.</p>
-          </article>
-          <article class="card-glass step-card reveal reveal-delay-2">
-            <h3>3. ¿Error real o desgaste?</h3>
-            <p>Compara con la sección de <a href="/es/numismatica/errores/">errores frecuentes</a>: gran parte de lo que se publica como “error” es desgaste, golpes o limpieza.</p>
-          </article>
-          <article class="card-glass step-card reveal reveal-delay-3">
-            <h3>4. Estado de conservación</h3>
-            <p>Una moneda sin circular de un año escaso es otra pieza. Revisa la <a href="/es/numismatica/conservacion/">guía de estados</a> antes de poner precio.</p>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <section class="section" id="denominaciones">
-      <div class="container">
-        <h2 class="section-heading reveal">Monedas por denominación</h2>
-        <p class="section-subtitle reveal">Seis denominaciones, 1975–hoy. Cada una abre su catálogo año por año con variantes, acuñación y valores referenciales.</p>
-        <div class="denom-grid">
-          {denominations.map((d, i) => {
-            const years = d.types.flatMap((t) => t.years.map((y) => y.year));
-            const rep = (d.types[repType[d.slug] ?? -1] ?? d.types[0])!;
-            return (
-              <article class={`card-glass denom-card reveal reveal-delay-${(i % 2) + 1}`}>
-                <figure class="denom-figure">
-                  <CoinPhoto slug={rep.wcSlug} class="denom-type-photo" alt={'Moneda de ' + d.label + ' (' + rep.era + '): anverso y reverso'} width={600} height={305} />
-                  <figcaption>{rep.portrait} · {rep.diameterMm} mm</figcaption>
-                </figure>
-                <h3 class="card-title"><a href={`/es/numismatica/${d.slug}/`}>{d.label} — {d.name}</a></h3>
-                <p class="denom-card__meta">{Math.min(...years)}–{Math.max(...years)} · {d.types.length} tipos · {d.nickname !== '—' && d.nickname}</p>
-                <p class="denom-card__summary">{d.intro}</p>
-                <a class="btn btn-ghost btn-sm" href={`/es/numismatica/${d.slug}/`}>Ver años y acuñación</a>
-              </article>
-            );
-          })}
-        </div>
-      </div>
-    </section>
-
-    <section class="section" id="buscador">
-      <div class="container">
-        <h2 class="section-heading reveal">Busca tu moneda por año</h2>
-        <p class="section-subtitle reveal">Elige la denominación y el año de tu moneda y pulsa «Buscar». Verás al instante el nivel de valor, la acuñación de ese año, una foto y el enlace a la ficha completa.</p>
-        <div class="card-glass search-box reveal">
-          <form id="coin-finder" class="finder-form" method="get">
-            <div class="field">
-              <label for="finder-denom">Denominación</label>
-              <select id="finder-denom" name="denominacion">
-                <option value="">Todas</option>
-                {denominations.map((d) => (
-                  <option value={d.slug}>{d.label} — {d.name}</option>
-                ))}
-              </select>
-            </div>
-            <div class="field">
-              <label for="finder-year">Año</label>
-              <select id="finder-year" name="anio">
-                <option value="">Todos</option>
-                {finderYears.map((y) => (
-                  <option value={y}>{y}</option>
-                ))}
-              </select>
-            </div>
-            <div class="field field--action">
-              <button class="btn btn-primary finder-submit" type="submit">Buscar</button>
-            </div>
-          </form>
-          <p class="search-count" data-search-count aria-live="polite">Elige denominación y año para ver el veredicto al instante.</p>
-          <div class="finder-result" id="finder-result" hidden></div>
-          <div class="finder-cards" id="finder-cards" hidden></div>
-          <div id="finder-data" hidden>
-            {finderEntries.map((e) => (
-              <span
-                data-denom={e.slug}
-                data-year={e.year}
-                data-label={e.label}
-                data-name={e.name}
-                data-href={e.href}
-                data-tier={e.tierLabel}
-                data-detail={e.tierDetail}
-                data-mintage={e.mintageText}
-                data-ref={e.refText}
-                data-photo={e.photo}
-              ></span>
-            ))}
+        <div class="section-head">
+          <div>
+            <span class="section-eyebrow reveal">01 / Método rápido</span>
+            <h2 class="section-heading reveal">El chequeo de 4 pasos</h2>
           </div>
+          <p class="section-lead reveal reveal-delay-1">Lo que puedes confirmar mirando la moneda, en orden, antes de pensar en precios.</p>
+        </div>
+        <ol class="steps-grid">
+          <li class="step-card reveal">
+            <span class="step-card__num" aria-hidden="true">01</span>
+            <h3>Denominación y año</h3>
+            <p>Lee el valor facial y el año en el reverso. Con eso ya puedes abrir la ficha exacta de tu moneda.</p>
+          </li>
+          <li class="step-card reveal reveal-delay-1">
+            <span class="step-card__num" aria-hidden="true">02</span>
+            <h3>Acuñación de ese año</h3>
+            <p>Si ese año se acuñaron millones, la pieza común apenas supera el valor nominal. Si fueron pocos millones, empieza el interés.</p>
+          </li>
+          <li class="step-card reveal reveal-delay-2">
+            <span class="step-card__num" aria-hidden="true">03</span>
+            <h3>¿Error real o desgaste?</h3>
+            <p>Compara con la sección de <a href="/es/numismatica/errores/">errores frecuentes</a>: gran parte de lo que se publica como “error” es desgaste, golpes o limpieza.</p>
+          </li>
+          <li class="step-card reveal reveal-delay-3">
+            <span class="step-card__num" aria-hidden="true">04</span>
+            <h3>Estado de conservación</h3>
+            <p>Una moneda sin circular de un año escaso es otra pieza. Revisa la <a href="/es/numismatica/conservacion/">guía de estados</a> antes de poner precio.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="section section--alt" id="denominaciones">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="section-eyebrow reveal">02 / Catálogo</span>
+            <h2 class="section-heading reveal">Monedas por denominación</h2>
+          </div>
+          <p class="section-lead reveal reveal-delay-1">Seis denominaciones, 1975–hoy. Cada una abre su catálogo año por año con variantes, acuñación y valores referenciales.</p>
+        </div>
+        <div class="denom-grid">
+          {denomCards.map(({ d, rep, minYear, maxYear, yearCount }, i) => (
+            <article class={`denom-card reveal reveal-delay-${(i % 2) + 1}`}>
+              <figure class="denom-figure">
+                <CoinPhoto
+                  slug={rep.wcSlug}
+                  class="denom-type-photo"
+                  alt={'Moneda de ' + d.label + ' (' + rep.era + '): anverso y reverso'}
+                  width={600}
+                  height={305}
+                />
+                <figcaption>
+                  <span>{rep.era}</span>
+                  <span>{rep.diameterMm} mm</span>
+                </figcaption>
+              </figure>
+              <div class="denom-body">
+                <div class="denom-top">
+                  <h3 class="denom-title">
+                    <a href={`/es/numismatica/${d.slug}/`}>
+                      <span class="denom-value">{d.label}</span>
+                      <span class="denom-name">{d.name}</span>
+                    </a>
+                  </h3>
+                  <span class={`status-pill${d.currentlyMinted ? ' status-pill--live' : ''}`}>
+                    {d.currentlyMinted ? 'Emisión vigente' : 'Sin nueva emisión'}
+                  </span>
+                </div>
+                <p class="denom-meta">
+                  {minYear}–{maxYear} · {yearCount} {yearCount === 1 ? 'ficha' : 'fichas'} · {d.types.length} {d.types.length === 1 ? 'tipo' : 'tipos'}
+                  {d.nickname !== '—' && <> · {d.nickname}</>}
+                </p>
+                <p class="denom-summary">{d.intro}</p>
+                <span class="denom-cta" aria-hidden="true">
+                  Ver años y acuñación
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+                </span>
+              </div>
+            </article>
+          ))}
         </div>
       </div>
     </section>
 
     <section class="section" id="identificar">
       <div class="container">
-        <h2 class="section-heading reveal">Identifícala sin saber el año</h2>
-        <p class="section-subtitle reveal">Si solo tienes la moneda en la mano: elige color, tamaño y motivo que ves. Acotamos los tipos posibles y de ahí saltas a su catálogo.</p>
-        <div class="reveal">
-          <NumismaticaIdentifier idPrefix="hub" />
+        <div class="section-head">
+          <div>
+            <span class="section-eyebrow reveal">03 / Identificación</span>
+            <h2 class="section-heading reveal">Identifícala sin saber el año</h2>
+          </div>
+          <p class="section-lead reveal reveal-delay-1">Si solo tienes la moneda en la mano: elige color, tamaño y motivo que ves. Acotamos los tipos posibles y de ahí saltas a su catálogo.</p>
         </div>
+        <div class="reveal">
+          <NumismaticaIdentifier idPrefix="hub" collapseUntilFiltered={true} />
+        </div>
+        <p class="section-footlink reveal">
+          ¿Prefieres una guía paso a paso? <a href="/es/numismatica/identificar/">Abre el identificador completo</a> o revisa la <a href="/es/numismatica/conservacion/">guía de conservación</a>.
+        </p>
       </div>
     </section>
 
-    <section class="section" id="coleccionables">
+    <section class="section rarity-section" id="coleccionables">
       <div class="container">
-        <h2 class="section-heading reveal">Las que se buscan: acuñaciones más bajas</h2>
-        <p class="section-subtitle reveal">Los años con menos ejemplares acuñados de cada denominación. Ojo: acuñación baja no basta — el valor también exige buen estado y demanda.</p>
-        <div class="featured-list reveal">
-          {featured.map(({ e, y }) => (
-            <a class="featured-item" href={`/es/numismatica/${e.denomination.slug}/${e.year}/`}>
-              <strong>{e.denomination.label} {e.year}</strong>
-              <span>{formatMintage(y.mintage)} acuñadas · {y.mint}</span>
-            </a>
-          ))}
-          <a class="featured-item featured-item--hot" href="/es/numismatica/errores/#chiie">
-            <strong>$50 2008 con la leyenda “CHIIE”</strong>
-            <span>El error tipográfico más famoso del catálogo moderno</span>
-          </a>
+        <div class="section-head">
+          <div>
+            <span class="section-eyebrow reveal">04 / Índice de rarezas</span>
+            <h2 class="section-heading reveal">Las que se buscan: acuñaciones más bajas</h2>
+          </div>
+          <p class="section-lead reveal reveal-delay-1">Los años con menos ejemplares acuñados de cada denominación. Ojo: acuñación baja no basta — el valor también exige buen estado y demanda.</p>
         </div>
+        <ol class="rarity-list reveal">
+          {featured.map(({ e, y }, i) => (
+            <li>
+              <a class="rarity-row" href={`/es/numismatica/${e.denomination.slug}/${e.year}/`}>
+                <span class="rarity-rank" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+                <span class="rarity-coin">
+                  <strong>{e.denomination.label} {e.year}</strong>
+                  <small>{e.denomination.name} · {y.mint}</small>
+                </span>
+                <span class="rarity-bar" aria-hidden="true">
+                  <span style={`width:${Math.max(6, Math.round(((y.mintage as number) / maxFeaturedMintage) * 100))}%`}></span>
+                </span>
+                <span class="rarity-mintage">
+                  <strong>{formatMintage(y.mintage)}</strong>
+                  <small>acuñadas</small>
+                </span>
+                <span class="rarity-arrow" aria-hidden="true">↗</span>
+              </a>
+            </li>
+          ))}
+          <li>
+            <a class="rarity-row rarity-row--hot" href="/es/numismatica/errores/#chiie">
+              <span class="rarity-rank rarity-rank--code" aria-hidden="true">ERR</span>
+              <span class="rarity-coin">
+                <strong>$50 2008 con la leyenda “CHIIE”</strong>
+                <small>El error tipográfico más famoso del catálogo moderno</small>
+              </span>
+              <span class="rarity-tag">Error de cuño</span>
+              <span class="rarity-arrow" aria-hidden="true">↗</span>
+            </a>
+          </li>
+        </ol>
+        <p class="rarity-note reveal">La barra compara la acuñación entre estos seis años; el número exacto manda.</p>
       </div>
     </section>
 
     <section class="section" id="faq">
-      <div class="container">
-        <h2 class="section-heading reveal">Preguntas frecuentes de los grupos</h2>
-        {commonQuestions.map(([q, a], i) => (
-          <details class={`faq-item card-glass reveal reveal-delay-${(i % 2) + 1}`}>
-            <summary>{q}</summary>
-            <p>{a}</p>
-          </details>
-        ))}
-        <p class="method-link reveal">
-          ¿De dónde salen los valores? Revisa la <a href="/es/numismatica/metodologia/">metodología, fuentes y límites</a> de este catálogo.
-        </p>
+      <div class="container faq-layout">
+        <aside class="faq-aside">
+          <span class="section-eyebrow reveal">05 / Preguntas frecuentes</span>
+          <h2 class="section-heading reveal">Preguntas frecuentes de los grupos</h2>
+          <p class="section-lead reveal">Las dudas que más se repiten en grupos y mensajes, respondidas sin rodeos.</p>
+          <p class="method-link reveal">
+            ¿De dónde salen los valores? Revisa la <a href="/es/numismatica/metodologia/">metodología, fuentes y límites</a> de este catálogo.
+          </p>
+        </aside>
+        <div class="faq-list">
+          {commonQuestions.map(([q, a], i) => (
+            <details class={`faq-item reveal reveal-delay-${(i % 2) + 1}`}>
+              <summary>
+                <span class="faq-num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+                <span>{q}</span>
+                <span class="faq-icon" aria-hidden="true"></span>
+              </summary>
+              <p>{a}</p>
+            </details>
+          ))}
+        </div>
       </div>
     </section>
 
     <section class="section" id="aportar">
       <div class="container">
-        <div class="card-glass contribute reveal">
-          <h2 class="section-heading">Correcciones y fotografías</h2>
-          <p>¿Viste una acuñación distinta, una variante no listada o tienes una foto nítida de anverso/reverso? Envíala: se revisa antes de publicar y se acredita a quien corresponda.</p>
+        <div class="contribute reveal">
+          <div class="contribute__intro">
+            <span class="section-eyebrow">06 / Archivo colaborativo</span>
+            <h2 class="section-heading">Correcciones y fotografías</h2>
+            <p>¿Viste una acuñación distinta, una variante no listada o tienes una foto nítida de anverso/reverso? Envíala: se revisa antes de publicar y se acredita a quien corresponda.</p>
+            <p class="contribute-note">Este catálogo no compra monedas ni realiza tasaciones individuales. Los envíos se moderan antes de publicarse.</p>
+          </div>
           <form class="contribute-form" action="https://formspree.io/f/mgorrygb" method="POST">
             <input type="hidden" name="_subject" value="Numismática: corrección o fotografía" />
             <div class="field">
@@ -335,7 +497,6 @@ const breadcrumbJsonLd = {
               <button class="btn btn-primary" type="submit">Enviar para revisión</button>
             </div>
           </form>
-          <p class="contribute-note">Este catálogo no compra monedas ni realiza tasaciones individuales. Los envíos se moderan antes de publicarse.</p>
         </div>
       </div>
     </section>
@@ -347,349 +508,1141 @@ const breadcrumbJsonLd = {
 <script is:inline src="/assets/js/numismatica-search.js" defer></script>
 
 <style>
+  /* ---- Hub: archival mint ledger ---- */
   .num-hero {
-    padding-top: calc(var(--nav-height) + 5rem);
-    padding-bottom: 3rem;
+    position: relative;
+    overflow: hidden;
+    padding-top: calc(var(--nav-height) + 1.25rem);
     border-bottom: 1px solid var(--clr-border);
+    background:
+      radial-gradient(ellipse 58% 60% at 82% 24%, rgb(212 174 84 / 11%), transparent 68%),
+      linear-gradient(180deg, var(--clr-bg) 0%, var(--clr-bg-elevated) 100%);
+  }
+  .num-hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image:
+      linear-gradient(rgb(203 213 225 / 4%) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(203 213 225 / 4%) 1px, transparent 1px);
+    background-size: 64px 64px;
+    -webkit-mask-image: radial-gradient(ellipse 75% 70% at 70% 30%, #000 20%, transparent 78%);
+    mask-image: radial-gradient(ellipse 75% 70% at 70% 30%, #000 20%, transparent 78%);
+  }
+  .num-hero > .container {
+    position: relative;
+    z-index: 1;
+  }
+  .num-hero__masthead {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.35rem 1.25rem;
+    padding-block: 0.7rem;
+    margin-bottom: clamp(2rem, 4.5vw, 3.25rem);
+    border-block: 1px solid var(--clr-border);
+    font-family: var(--ff-label);
+    font-size: 0.68rem;
+    letter-spacing: 0.11em;
+    text-transform: uppercase;
+    color: var(--clr-text-faint);
+  }
+  .num-hero__masthead-lead {
+    color: var(--clr-accent);
   }
   .num-hero__grid {
     display: grid;
-    grid-template-columns: 1.1fr 0.9fr;
-    gap: 2.5rem;
-    align-items: center;
+    grid-template-columns: minmax(0, 1.05fr) minmax(380px, 0.95fr);
+    gap: clamp(2rem, 4vw, 4rem);
+    align-items: start;
+  }
+  .num-hero__copy {
+    padding-top: clamp(1.25rem, 4vw, 4rem);
+  }
+  .hero-title {
+    font-family: var(--ff-heading);
+    font-size: clamp(2.55rem, 5.2vw, 4.5rem);
+    font-weight: 800;
+    line-height: 0.96;
+    letter-spacing: -0.05em;
+    color: var(--clr-text);
+    text-wrap: balance;
+    margin-bottom: 1.15rem;
+  }
+  .hero-title__sub {
+    display: block;
+    margin-top: 0.85rem;
+    font-size: clamp(1.12rem, 1.7vw, 1.5rem);
+    font-weight: 500;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+    color: var(--clr-text-muted);
+    max-width: 26ch;
+  }
+  .hero-lede {
+    max-width: 54ch;
+    color: var(--clr-text-muted);
+    font-size: 1rem;
+    line-height: 1.68;
   }
   .num-hero__ctas {
     display: flex;
-    gap: 0.75rem;
     flex-wrap: wrap;
-    margin-top: 1.25rem;
-  }
-  .num-hero__photo {
-    margin: 0;
-  }
-  .num-hero__photo img {
-    width: 100%;
-    height: auto;
-    border-radius: 1rem;
-    border: 1px solid var(--clr-border);
-  }
-  .num-hero__photo figcaption {
-    margin-top: 0.6rem;
-    font-size: 0.85rem;
-    color: var(--clr-text-muted);
-  }
-  .photo-credit {
-    display: block;
-    margin-top: 0.25rem;
-    font-size: 0.75rem;
-    color: var(--clr-text-faint);
-  }
-  .steps-grid {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: var(--sp-5);
-  }
-  .step-card p {
-    color: var(--clr-text-muted);
-    font-size: 0.92rem;
-    line-height: 1.6;
-  }
-  .denom-grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--sp-6);
-    margin-top: 2rem;
-  }
-  .denom-card {
-    display: flex;
-    flex-direction: column;
-    gap: 0.7rem;
-    align-items: center;
-    text-align: center;
-  }
-  .denom-card .card-title a {
-    color: var(--clr-text);
-    text-decoration: none;
-  }
-  .denom-card .card-title a:hover {
-    color: var(--clr-accent);
-  }
-  .denom-figure picture {
-    display: block;
-    width: 100%;
-    background: #fff;
-    border: 1px solid var(--clr-border);
-    border-radius: 12px;
-    padding: 14px;
-    box-sizing: border-box;
-  }
-  .denom-figure {
-    margin: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 0.45rem;
-    align-items: center;
-    width: 100%;
-  }
-  .denom-figure figcaption {
-    font-size: 0.78rem;
-    color: var(--clr-text-faint);
-    text-align: center;
-  }
-  .denom-type-photo {
-    width: 100%;
-    height: auto;
-    border-radius: 0.75rem;
-    border: 1px solid var(--clr-border);
-    background: transparent;
-  }
-  .denom-card__meta {
-    margin: 0;
-    font-size: 0.8rem;
-    color: var(--clr-text-faint);
-  }
-  .denom-card__summary {
-    margin: 0;
-    font-size: 0.9rem;
-    line-height: 1.6;
-    color: var(--clr-text-muted);
-    flex: 1;
-  }
-  .search-box {
-    padding: 1.5rem;
-    display: flex;
-    flex-direction: column;
     gap: 0.75rem;
+    margin-top: 1.4rem;
+  }
+
+  /* Finder panel (hero) */
+  .finder-panel {
+    position: relative;
+    padding: clamp(1.25rem, 2.4vw, 1.75rem);
+    border: 1px solid var(--clr-border-strong);
+    border-radius: var(--radius-sm);
+    background: linear-gradient(180deg, rgb(17 25 43 / 96%), rgb(11 17 33 / 98%));
+    box-shadow: 0 28px 64px rgb(0 0 0 / 38%);
+    scroll-margin-top: calc(var(--nav-height) + 1rem);
+  }
+  .finder-panel::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--clr-accent), rgb(212 174 84 / 12%) 72%, transparent);
+  }
+  .finder-panel::after {
+    content: '';
+    position: absolute;
+    inset: 7px;
+    border: 1px solid rgb(212 174 84 / 12%);
+    pointer-events: none;
+  }
+  .finder-panel > * {
+    position: relative;
+    z-index: 1;
+  }
+  .finder-panel__head {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    font-family: var(--ff-label);
+    font-size: 0.66rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--clr-accent);
+    margin-bottom: 0.65rem;
+  }
+  .finder-panel__title {
+    font-family: var(--ff-heading);
+    font-size: clamp(1.35rem, 2vw, 1.6rem);
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    line-height: 1.15;
+    color: var(--clr-text);
+    margin-bottom: 0.35rem;
+  }
+  .finder-panel__lead {
+    color: var(--clr-text-muted);
+    font-size: 0.9rem;
+    line-height: 1.5;
+    margin-bottom: 1.05rem;
+    max-width: 42ch;
   }
   .finder-form {
     display: grid;
-    grid-template-columns: 1fr 220px auto;
-    gap: 1rem;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    gap: 0.75rem;
     align-items: end;
   }
   .finder-form .field {
     display: flex;
     flex-direction: column;
-    gap: 0.4rem;
+    gap: 0.35rem;
+    min-width: 0;
+  }
+  .finder-form .field--action {
+    grid-column: 1 / -1;
   }
   .finder-form label {
+    font-size: 0.82rem;
     font-weight: 600;
-    font-size: 0.9rem;
+    color: var(--clr-text);
   }
-  .finder-form select {
-    padding: 0.7rem 0.8rem;
-    border-radius: 0.6rem;
-    border: 1px solid var(--clr-border);
-    background: rgba(255, 255, 255, 0.04);
+  .finder-form select,
+  .contribute-form input,
+  .contribute-form select,
+  .contribute-form textarea {
+    width: 100%;
+    min-height: 46px;
+    padding: 0.65rem 0.8rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--clr-border-strong);
+    background-color: rgb(255 255 255 / 4%);
     color: var(--clr-text);
     font: inherit;
     font-size: 1rem;
-    width: 100%;
+    line-height: 1.35;
+    transition: border-color var(--dur-fast), background var(--dur-fast);
+  }
+  .finder-form select {
+    appearance: none;
+    -webkit-appearance: none;
+    padding-right: 2.2rem;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5l5-5' fill='none' stroke='%23d4ae54' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.8rem center;
+  }
+  .finder-form select:hover,
+  .contribute-form input:hover,
+  .contribute-form select:hover,
+  .contribute-form textarea:hover {
+    border-color: rgb(203 213 225 / 38%);
+  }
+  .finder-form select:focus-visible,
+  .contribute-form input:focus-visible,
+  .contribute-form select:focus-visible,
+  .contribute-form textarea:focus-visible {
+    outline: 2px solid var(--clr-accent);
+    outline-offset: 2px;
+    border-color: var(--clr-accent);
   }
   .finder-submit {
-    white-space: nowrap;
+    width: 100%;
+    min-height: 48px;
   }
-  @media (max-width: 640px) {
-    .finder-form {
-      grid-template-columns: 1fr;
-    }
-    .finder-submit {
-      width: 100%;
-    }
+  .finder-submit svg {
+    transition: transform var(--dur-fast) var(--ease-out);
   }
-  .finder-result {
-    border: 1px solid var(--clr-accent);
-    border-radius: 0.85rem;
-    padding: 1rem 1.1rem;
-    background: rgba(255, 255, 255, 0.03);
+  .finder-submit:hover svg {
+    transform: translateX(3px);
+  }
+  .search-count {
+    margin: 0.6rem 0 0;
+    min-height: 1.25em;
+    font-size: 0.82rem;
+    line-height: 1.45;
+    color: var(--clr-text-faint);
+  }
+  .finder-stage {
+    margin-top: 0.85rem;
+    min-height: 188px;
+  }
+  .finder-intro {
     display: grid;
-    grid-template-columns: 150px 1fr;
-    gap: 1.1rem;
+    grid-template-columns: minmax(128px, 0.9fr) 1.1fr;
+    gap: 1rem;
     align-items: center;
+  }
+  .finder-intro[hidden] {
+    display: none;
+  }
+  .finder-intro__plate {
+    margin: 0;
+  }
+  .finder-intro__plate :global(picture) {
+    padding: 0.55rem;
+    background: #f7f4ec;
+    border: 1px solid rgb(212 174 84 / 35%);
+    border-radius: 2px;
+  }
+  .finder-intro__plate figcaption {
+    margin-top: 0.45rem;
+    font-family: var(--ff-label);
+    font-size: 0.64rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--clr-text-faint);
+  }
+  .finder-intro__copy {
+    font-size: 0.84rem;
+    line-height: 1.55;
+    color: var(--clr-text-muted);
+  }
+  .finder-intro__copy p {
+    margin: 0;
+  }
+  .finder-intro__title {
+    font-family: var(--ff-heading);
+    font-size: 0.98rem;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    color: var(--clr-text);
+    margin-bottom: 0.3rem !important;
+  }
+  .finder-intro__copy a {
+    color: var(--clr-accent);
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
+  }
+
+  .finder-result {
+    display: grid;
+    grid-template-columns: 146px minmax(0, 1fr);
+    gap: 1rem;
+    align-items: start;
+    padding: 1rem;
+    border: 1px solid var(--clr-border-glow);
+    border-radius: var(--radius-sm);
+    background: rgb(212 174 84 / 5%);
   }
   .finder-result[hidden] {
     display: none;
   }
   .finder-result :global(img) {
-    width: 150px;
-    height: 110px;
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: 112px;
     object-fit: contain;
-    background: #fff;
-    border-radius: 10px;
-    border: 1px solid var(--clr-border);
+    padding: 0.45rem;
+    border: 1px solid rgb(9 14 26 / 10%);
+    border-radius: 2px;
+    background: #f7f4ec;
   }
-  :global(.finder-result__body) :global(h3) {
+  .finder-result :global(.finder-result__kicker) {
+    display: block;
+    font-family: var(--ff-label);
+    font-size: 0.6rem;
+    letter-spacing: 0.11em;
+    text-transform: uppercase;
+    color: var(--clr-accent);
+    margin-bottom: 0.2rem;
+  }
+  .finder-result :global(h3) {
     margin: 0 0 0.25rem;
-    font-size: 1.1rem;
+    font-family: var(--ff-heading);
+    font-size: 1.02rem;
+    font-weight: 700;
+    line-height: 1.25;
     color: var(--clr-text);
   }
-  :global(.finder-result__tier) {
-    color: var(--clr-accent);
-    font-weight: 700;
+  .finder-result :global(.finder-result__tier) {
     margin: 0 0 0.35rem;
+    color: var(--clr-accent);
+    font-size: 0.86rem;
+    font-weight: 700;
+    line-height: 1.35;
   }
-  :global(.finder-result__body) :global(p) {
-    margin: 0.15rem 0;
-    font-size: 0.9rem;
+  .finder-result :global(.finder-result__detail) {
+    margin: 0 0 0.5rem;
+    font-size: 0.8rem;
+    line-height: 1.45;
     color: var(--clr-text-muted);
   }
-  :global(.finder-result__body) :global(.btn) {
-    margin-top: 0.6rem;
+  .finder-result :global(.finder-result__stats) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.35rem 0.75rem;
+    margin: 0.5rem 0 0.7rem;
   }
-  .search-count {
-    margin: 0;
-    min-height: 1.2em;
-    font-size: 0.85rem;
-    color: var(--clr-text-muted);
+  .finder-result :global(.finder-result__stats dt) {
+    font-family: var(--ff-label);
+    font-size: 0.58rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--clr-text-faint);
   }
+  .finder-result :global(.finder-result__stats dd) {
+    margin: 0.1rem 0 0;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--clr-text);
+  }
+  .finder-result :global(.btn) {
+    width: 100%;
+    min-height: 42px;
+  }
+
   .finder-cards {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
-    gap: 0.85rem;
+    grid-template-columns: repeat(auto-fill, minmax(148px, 1fr));
+    gap: 0.7rem;
   }
   .finder-cards[hidden] {
     display: none;
   }
-  :global(.fcard) {
+  .finder-cards :global(.fcard) {
     display: flex;
     flex-direction: column;
-    gap: 0.35rem;
-    padding: 0.75rem;
+    gap: 0.3rem;
+    padding: 0.65rem;
     border: 1px solid var(--clr-border);
-    border-radius: 0.75rem;
-    background: rgba(255, 255, 255, 0.03);
+    border-radius: var(--radius-sm);
+    background: rgb(241 245 249 / 3%);
     color: var(--clr-text);
     text-decoration: none;
-    transition: border-color 0.15s ease;
+    transition: border-color var(--dur-fast), background var(--dur-fast), transform var(--dur-fast);
   }
-  :global(.fcard):hover {
+  .finder-cards :global(.fcard):hover {
     border-color: var(--clr-accent);
+    background: rgb(212 174 84 / 7%);
   }
-  :global(.fcard) :global(img) {
+  .finder-cards :global(.fcard):active {
+    transform: scale(0.99);
+  }
+  .finder-cards :global(.fcard img) {
     width: 100%;
-    height: 118px;
+    height: 96px;
     object-fit: contain;
-    background: #fff;
-    border-radius: 0.5rem;
+    padding: 0.35rem;
+    border-radius: 2px;
+    background: #f7f4ec;
   }
-  :global(.fcard__title) {
-    display: block;
+  .finder-cards :global(.fcard__title) {
     font-weight: 700;
-    font-size: 0.95rem;
+    font-size: 0.9rem;
+    line-height: 1.25;
   }
-  :global(.fcard__tier) {
-    display: block;
-    font-size: 0.78rem;
+  .finder-cards :global(.fcard__tier) {
+    font-size: 0.74rem;
     color: var(--clr-accent);
     font-weight: 600;
+    line-height: 1.3;
   }
-  :global(.fcard__meta) {
-    display: block;
-    font-size: 0.78rem;
+  .finder-cards :global(.fcard__meta) {
+    font-size: 0.72rem;
+    line-height: 1.4;
     color: var(--clr-text-faint);
   }
 
-  .featured-list {
+  /* Hero stats ledger */
+  .hero-stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin-top: clamp(2.25rem, 4vw, 3.5rem);
+    border-top: 1px solid var(--clr-border);
+    border-bottom: 1px solid var(--clr-border);
+  }
+  .hero-stat {
+    padding: 1rem 1.25rem 1.05rem;
+    border-left: 1px solid var(--clr-border);
+  }
+  .hero-stat:first-child {
+    border-left: 0;
+    padding-left: 0;
+  }
+  .hero-stat dt {
+    font-family: var(--ff-label);
+    font-size: 0.62rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--clr-text-faint);
+    margin-bottom: 0.25rem;
+  }
+  .hero-stat dd {
+    font-family: var(--ff-heading);
+    font-size: clamp(1.45rem, 2.4vw, 1.95rem);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1.05;
+    color: var(--clr-text);
+    font-variant-numeric: tabular-nums;
+  }
+  .hero-stat:first-child dd {
+    color: var(--clr-accent);
+  }
+  .hero-source {
+    margin: 0;
+    padding: 0.85rem 0 1.15rem;
+    font-size: 0.78rem;
+    line-height: 1.5;
+    color: var(--clr-text-faint);
+  }
+  .hero-source a {
+    color: var(--clr-text-muted);
+    text-decoration: underline;
+    text-decoration-color: var(--clr-accent);
+    text-underline-offset: 0.18em;
+  }
+  .hero-source a:hover {
+    color: var(--clr-accent);
+  }
+
+  /* Section scaffolding */
+  .section-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(220px, 0.65fr);
+    align-items: end;
+    gap: 0.65rem 2.5rem;
+    margin-bottom: clamp(1.75rem, 3vw, 2.5rem);
+  }
+  .section-head > div {
+    min-width: 0;
+  }
+  .section-heading {
+    font-family: var(--ff-heading);
+    font-size: clamp(1.7rem, 3vw, 2.45rem);
+    font-weight: 700;
+    line-height: 1.06;
+    letter-spacing: -0.035em;
+    color: var(--clr-text);
+    text-wrap: balance;
+    margin: 0;
+  }
+  .section-lead {
+    max-width: 44ch;
+    color: var(--clr-text-muted);
+    font-size: 0.95rem;
+    line-height: 1.62;
+    margin: 0;
+  }
+  .section-footlink {
+    margin: 1.4rem 0 0;
+    font-size: 0.88rem;
+    line-height: 1.55;
+    color: var(--clr-text-faint);
+  }
+  .section-footlink a {
+    color: var(--clr-text-muted);
+    text-decoration: underline;
+    text-decoration-color: var(--clr-accent);
+    text-underline-offset: 0.18em;
+  }
+  .section-footlink a:hover {
+    color: var(--clr-accent);
+  }
+
+  /* 4-step ledger rail */
+  .steps-grid {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: clamp(1.25rem, 2.4vw, 2rem);
+    margin: 0;
+  }
+  .step-card {
+    padding-top: 1rem;
+    border-top: 1px solid var(--clr-border-strong);
+  }
+  .step-card__num {
+    display: block;
+    font-family: var(--ff-label);
+    font-size: 0.7rem;
+    letter-spacing: 0.12em;
+    color: var(--clr-accent);
+    margin-bottom: 0.7rem;
+  }
+  .step-card h3 {
+    font-family: var(--ff-heading);
+    font-size: 1.04rem;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    line-height: 1.25;
+    color: var(--clr-text);
+    margin-bottom: 0.45rem;
+  }
+  .step-card p {
+    margin: 0;
+    color: var(--clr-text-muted);
+    font-size: 0.9rem;
+    line-height: 1.62;
+  }
+  .step-card a {
+    color: var(--clr-accent);
+    text-decoration: underline;
+    text-underline-offset: 0.16em;
+  }
+
+  /* Denomination catalogue cards */
+  .denom-grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 0.75rem;
-    margin-top: 1.5rem;
+    gap: clamp(1rem, 2vw, 1.5rem);
   }
-  .featured-item {
+  .denom-card {
+    position: relative;
     display: flex;
     flex-direction: column;
-    gap: 0.2rem;
-    padding: 0.9rem 1rem;
+    gap: 1rem;
+    padding: 1rem 1rem 1.15rem;
+    background: rgb(9 14 26 / 55%);
     border: 1px solid var(--clr-border);
-    border-radius: 0.75rem;
+    border-radius: var(--radius-sm);
+    transition: border-color var(--dur-fast), background var(--dur-fast), transform var(--dur-fast) var(--ease-out);
+  }
+  .denom-card:hover,
+  .denom-card:focus-within {
+    border-color: var(--clr-border-glow);
+    background: rgb(17 25 43 / 78%);
+    transform: translateY(-2px);
+  }
+  .denom-figure {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+  .denom-figure :global(picture) {
+    padding: 0.9rem;
+    background: #f7f4ec;
+    border: 1px solid rgb(9 14 26 / 12%);
+    border-radius: 2px;
+    box-shadow: 0 12px 26px rgb(0 0 0 / 22%);
+  }
+  .denom-figure figcaption {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.2rem 0.75rem;
+    font-family: var(--ff-label);
+    font-size: 0.65rem;
+    letter-spacing: 0.04em;
+    line-height: 1.45;
+    color: var(--clr-text-faint);
+  }
+  .denom-body {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 0;
+  }
+  .denom-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 0.75rem;
+    margin-bottom: 0.4rem;
+  }
+  .denom-title {
+    margin: 0;
+    min-width: 0;
+  }
+  .denom-title a {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
     color: var(--clr-text);
     text-decoration: none;
   }
-  .featured-item span {
-    font-size: 0.82rem;
-    color: var(--clr-text-muted);
+  .denom-title a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: var(--radius-sm);
   }
-  .featured-item:hover {
-    border-color: var(--clr-accent);
+  .denom-title a:focus-visible {
+    outline: none;
   }
-  .featured-item--hot {
-    border-color: var(--clr-accent);
+  .denom-card:has(.denom-title a:focus-visible) {
+    outline: 2px solid var(--clr-accent);
+    outline-offset: 3px;
   }
-  .faq-item {
-    padding: 1rem 1.25rem;
-    margin-bottom: 0.75rem;
+  .denom-value {
+    font-family: var(--ff-heading);
+    font-size: clamp(1.75rem, 2.6vw, 2.15rem);
+    font-weight: 800;
+    letter-spacing: -0.045em;
+    line-height: 1;
+    color: var(--clr-accent);
   }
-  .faq-item summary {
-    cursor: pointer;
+  .denom-name {
+    font-family: var(--ff-heading);
+    font-size: 1rem;
     font-weight: 700;
+    letter-spacing: -0.015em;
+    line-height: 1.2;
     color: var(--clr-text);
   }
-  .faq-item p {
+  .status-pill {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    padding: 0.22rem 0.45rem;
+    border: 1px solid var(--clr-border);
+    border-radius: 2px;
+    font-family: var(--ff-label);
+    font-size: 0.6rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: var(--clr-text-faint);
+  }
+  .status-pill--live {
+    color: var(--clr-accent);
+    border-color: rgb(212 174 84 / 34%);
+    background: rgb(212 174 84 / 7%);
+  }
+  .denom-meta {
+    margin: 0 0 0.55rem;
+    font-family: var(--ff-label);
+    font-size: 0.68rem;
+    letter-spacing: 0.03em;
+    line-height: 1.5;
+    color: var(--clr-text-faint);
+  }
+  .denom-summary {
+    margin: 0 0 0.85rem;
+    flex: 1;
+    font-size: 0.88rem;
+    line-height: 1.6;
     color: var(--clr-text-muted);
-    line-height: 1.65;
-    margin-bottom: 0;
+  }
+  .denom-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--clr-accent);
+  }
+  .denom-cta svg {
+    transition: transform var(--dur-fast) var(--ease-out);
+  }
+  .denom-card:hover .denom-cta svg {
+    transform: translateX(3px);
+  }
+
+  /* Rarity ledger */
+  .rarity-list {
+    list-style: none;
+    margin: 0;
+    border-top: 1px solid var(--clr-border-strong);
+  }
+  .rarity-list li {
+    border-bottom: 1px solid var(--clr-border);
+  }
+  .rarity-row {
+    display: grid;
+    grid-template-columns: 2.5rem minmax(0, 1.15fr) minmax(70px, 0.85fr) auto 1.25rem;
+    align-items: center;
+    gap: 1rem;
+    min-height: 68px;
+    padding: 0.75rem 0.5rem;
+    color: var(--clr-text);
+    text-decoration: none;
+    transition: background var(--dur-fast), padding-left var(--dur-fast);
+  }
+  .rarity-row:hover {
+    background: rgb(212 174 84 / 6%);
+    padding-left: 0.85rem;
+  }
+  .rarity-row--hot {
+    background: rgb(212 174 84 / 5%);
+  }
+  .rarity-rank {
+    font-family: var(--ff-label);
+    font-size: 0.68rem;
+    letter-spacing: 0.08em;
+    white-space: nowrap;
+    color: var(--clr-accent);
+  }
+  .rarity-rank--code {
+    font-size: 0.56rem;
+    letter-spacing: 0.06em;
+  }
+  .rarity-coin {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    min-width: 0;
+  }
+  .rarity-coin strong {
+    font-family: var(--ff-heading);
+    font-size: 0.98rem;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    line-height: 1.3;
+  }
+  .rarity-coin small {
+    font-size: 0.78rem;
+    line-height: 1.4;
+    color: var(--clr-text-faint);
+  }
+  .rarity-bar {
+    display: block;
+    height: 6px;
+    background: rgb(203 213 225 / 10%);
+    border-radius: 1px;
+    overflow: hidden;
+  }
+  .rarity-bar span {
+    display: block;
+    height: 100%;
+    background: linear-gradient(90deg, var(--clr-accent-2), var(--clr-accent-hover));
+  }
+  .rarity-mintage {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.1rem;
+    text-align: right;
+    white-space: nowrap;
+  }
+  .rarity-mintage strong {
+    font-family: var(--ff-label);
+    font-size: 0.82rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--clr-text);
+  }
+  .rarity-mintage small {
+    font-size: 0.65rem;
+    color: var(--clr-text-faint);
+  }
+  .rarity-tag {
+    justify-self: end;
+    padding: 0.25rem 0.5rem;
+    border: 1px solid var(--clr-border-glow);
+    border-radius: 2px;
+    font-family: var(--ff-label);
+    font-size: 0.62rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--clr-accent);
+    white-space: nowrap;
+  }
+  .rarity-arrow {
+    font-size: 1rem;
+    color: var(--clr-accent);
+    text-align: right;
+    transition: transform var(--dur-fast) var(--ease-out);
+  }
+  .rarity-row:hover .rarity-arrow {
+    transform: translate(2px, -2px);
+  }
+  .rarity-note {
+    margin: 0.9rem 0 0;
+    font-size: 0.78rem;
+    line-height: 1.5;
+    color: var(--clr-text-faint);
+  }
+
+  /* FAQ */
+  .faq-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 0.78fr) minmax(0, 1.22fr);
+    gap: clamp(2rem, 4.5vw, 4.5rem);
+    align-items: start;
+  }
+  .faq-aside {
+    position: sticky;
+    top: calc(var(--nav-height) + 1.5rem);
+  }
+  .faq-aside .section-heading {
+    margin-bottom: 0.75rem;
   }
   .method-link {
-    margin-top: 1.25rem;
+    margin: 1.4rem 0 0;
+    padding: 0.9rem 1rem;
+    max-width: 38ch;
+    border-left: 2px solid var(--clr-accent);
+    background: rgb(212 174 84 / 6%);
     color: var(--clr-text-muted);
+    font-size: 0.88rem;
+    line-height: 1.55;
   }
+  .method-link a {
+    color: var(--clr-text);
+    text-decoration: underline;
+    text-decoration-color: var(--clr-accent);
+    text-underline-offset: 0.18em;
+  }
+  .method-link a:hover {
+    color: var(--clr-accent);
+  }
+  .faq-list {
+    border-top: 1px solid var(--clr-border-strong);
+  }
+  .faq-item {
+    border-bottom: 1px solid var(--clr-border);
+    background: transparent;
+  }
+  .faq-item summary {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.85rem;
+    min-height: 56px;
+    padding: 1rem 0;
+    cursor: pointer;
+    list-style: none;
+    font-family: var(--ff-heading);
+    font-size: 0.98rem;
+    font-weight: 600;
+    line-height: 1.45;
+    color: var(--clr-text);
+    transition: color var(--dur-fast);
+  }
+  .faq-item summary::-webkit-details-marker {
+    display: none;
+  }
+  .faq-item summary:hover {
+    color: var(--clr-accent-hover);
+  }
+  .faq-num {
+    flex: none;
+    padding-top: 0.2rem;
+    font-family: var(--ff-label);
+    font-size: 0.62rem;
+    letter-spacing: 0.08em;
+    color: var(--clr-accent);
+  }
+  .faq-icon {
+    position: relative;
+    flex: none;
+    width: 16px;
+    height: 16px;
+    margin: 0.2rem 0 0 auto;
+  }
+  .faq-icon::before,
+  .faq-icon::after {
+    content: '';
+    position: absolute;
+    background: var(--clr-accent);
+    transition: transform var(--dur-fast) var(--ease-out);
+  }
+  .faq-icon::before {
+    top: 50%;
+    left: 0;
+    right: 0;
+    height: 1px;
+  }
+  .faq-icon::after {
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    width: 1px;
+  }
+  .faq-item[open] .faq-icon::after {
+    transform: scaleY(0);
+  }
+  .faq-item p {
+    margin: 0;
+    padding: 0 2rem 1.15rem 2.45rem;
+    color: var(--clr-text-muted);
+    font-size: 0.92rem;
+    line-height: 1.68;
+    max-width: 70ch;
+  }
+
+  /* Contribute */
   .contribute {
-    padding: 2rem;
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr);
+    gap: clamp(1.75rem, 4vw, 4rem);
+    padding: clamp(1.35rem, 3vw, 2.75rem);
+    border: 1px solid var(--clr-border-strong);
+    border-radius: var(--radius-sm);
+    background: linear-gradient(180deg, rgb(17 25 43 / 82%), rgb(11 17 33 / 70%));
+  }
+  .contribute::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--clr-accent), transparent 58%);
+  }
+  .contribute__intro p {
+    margin: 0 0 0.75rem;
+    color: var(--clr-text-muted);
+    font-size: 0.93rem;
+    line-height: 1.65;
+  }
+  .contribute__intro .section-heading {
+    margin-bottom: 0.75rem;
+  }
+  .contribute-note {
+    color: var(--clr-text-faint) !important;
+    font-size: 0.78rem !important;
+    line-height: 1.5 !important;
+    margin-bottom: 0 !important;
   }
   .contribute-form {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 1rem;
-    margin-top: 1rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.9rem 1rem;
+    align-content: start;
   }
   .contribute-form .field {
     display: flex;
     flex-direction: column;
     gap: 0.35rem;
+    min-width: 0;
   }
   .contribute-form .field--full {
     grid-column: 1 / -1;
   }
-  .contribute-form label {
-    font-size: 0.85rem;
-    font-weight: 600;
-  }
-  .contribute-form input,
-  .contribute-form select,
-  .contribute-form textarea {
-    padding: 0.6rem 0.75rem;
-    border-radius: 0.5rem;
-    border: 1px solid var(--clr-border);
-    background: rgba(255, 255, 255, 0.04);
-    color: var(--clr-text);
-    font: inherit;
-    font-size: 0.92rem;
-  }
-  .field--actions {
+  .contribute-form .field--actions {
     justify-content: flex-end;
   }
-  .contribute-note {
-    font-size: 0.82rem;
-    color: var(--clr-text-faint);
+  .contribute-form textarea {
+    min-height: 120px;
+    resize: vertical;
   }
+  .contribute-form label {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--clr-text);
+  }
+  .contribute-form .btn {
+    width: 100%;
+    min-height: 46px;
+  }
+
   @media (max-width: 980px) {
-    .denom-grid,
-    .featured-list {
+    .num-hero__grid {
+      grid-template-columns: 1fr;
+    }
+    .num-hero__copy {
+      padding-top: 0;
+    }
+    .section-head {
+      grid-template-columns: 1fr;
+    }
+    .section-lead {
+      max-width: 58ch;
+    }
+    .finder-panel {
+      max-width: 640px;
+    }
+    .hero-stats {
       grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .hero-stat:nth-child(3) {
+      border-left: 0;
+      padding-left: 0;
+    }
+    .hero-stat:nth-child(n + 3) {
+      border-top: 1px solid var(--clr-border);
     }
     .steps-grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
-    .num-hero__grid {
+    .denom-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .faq-layout,
+    .contribute {
       grid-template-columns: 1fr;
     }
+    .faq-aside {
+      position: static;
+    }
+    .faq-aside .section-lead {
+      max-width: 58ch;
+    }
   }
+
+  @media (max-width: 720px) {
+    .rarity-row {
+      grid-template-columns: 2rem minmax(0, 1fr) auto 1rem;
+      gap: 0.5rem 0.75rem;
+      padding: 0.85rem 0.25rem;
+    }
+    .rarity-row:hover {
+      padding-left: 0.45rem;
+    }
+    .rarity-bar {
+      grid-column: 2 / -1;
+      grid-row: 2;
+    }
+    .rarity-mintage {
+      grid-column: 3;
+      grid-row: 1;
+    }
+    .rarity-tag {
+      grid-column: 3;
+      grid-row: 1;
+    }
+    .rarity-arrow {
+      grid-column: 4;
+      grid-row: 1;
+    }
+    .rarity-rank {
+      grid-row: 1 / span 2;
+      align-self: start;
+      padding-top: 0.2rem;
+    }
+    .rarity-row--hot {
+      grid-template-columns: 2.6rem minmax(0, 1fr) auto 1rem;
+    }
+    .rarity-row--hot .rarity-coin {
+      grid-column: 2;
+      grid-row: 1 / span 2;
+    }
+  }
+
   @media (max-width: 640px) {
-    .denom-grid,
-    .featured-list,
+    .num-hero {
+      padding-top: calc(var(--nav-height) + 0.75rem);
+    }
+    .num-hero__masthead {
+      font-size: 0.58rem;
+      letter-spacing: 0.08em;
+    }
+    .hero-title {
+      font-size: clamp(2.35rem, 12vw, 3.1rem);
+    }
     .steps-grid,
+    .denom-grid {
+      grid-template-columns: 1fr;
+    }
+    .finder-form {
+      grid-template-columns: 1fr;
+    }
+    .finder-panel {
+      padding: 1.15rem;
+    }
+    .finder-intro {
+      grid-template-columns: minmax(112px, 0.85fr) 1.15fr;
+      gap: 0.8rem;
+    }
+    .finder-result {
+      grid-template-columns: 1fr;
+    }
+    .finder-result :global(img) {
+      max-width: 220px;
+      max-height: 120px;
+    }
+    .finder-cards {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .hero-stats {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .hero-stat {
+      padding: 0.85rem 0.85rem 0.9rem;
+    }
     .contribute-form {
       grid-template-columns: 1fr;
+    }
+    .contribute-form .field--actions {
+      justify-content: stretch;
+    }
+    .faq-aside {
+      position: static;
+    }
+    .faq-item p {
+      padding-left: 0;
+      padding-right: 0;
+    }
+  }
+
+  @media (max-width: 420px) {
+    .finder-cards {
+      grid-template-columns: 1fr;
+    }
+    .finder-intro {
+      grid-template-columns: 1fr;
+    }
+    .finder-intro__plate {
+      max-width: 240px;
+    }
+    .hero-stats {
+      grid-template-columns: 1fr 1fr;
+    }
+    .hero-stat {
+      padding-left: 0;
+      border-left: 0;
+    }
+    .hero-stat:nth-child(even) {
+      padding-left: 0.85rem;
+      border-left: 1px solid var(--clr-border);
     }
   }
 </style>

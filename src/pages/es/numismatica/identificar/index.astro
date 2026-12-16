@@ -1,0 +1,120 @@
+---
+import BaseLayout from '../../../../layouts/BaseLayout.astro';
+import Navbar from '../../../../components/Navbar.astro';
+import Footer from '../../../../components/Footer.astro';
+import NumismaticaIdentifier from '../../../../components/NumismaticaIdentifier.astro';
+import { photos } from '../../../../data/numismatica';
+import { alternatesFor } from '../../../../data/routes';
+import '../../../../styles/global.css';
+
+const canonical = 'https://tooltician.com/es/numismatica/identificar/';
+const alternates = alternatesFor('numismatica-identificar');
+
+const navItems = [
+  { href: '#herramienta', label: 'Identificar' },
+  { href: '/es/numismatica/conservacion/', label: 'Conservación' },
+  { href: '/es/numismatica/errores/', label: 'Errores' },
+  { href: '/es/numismatica/', label: 'Catálogo' },
+];
+---
+<BaseLayout
+  title="Identificar una moneda chilena sin saber el año | Tooltician"
+  description="Identifica una moneda chilena por color, tamaño y motivo sin saber el año, y acota los tipos posibles antes de ver su ficha por año."
+  lang="es"
+  canonical={canonical}
+  alternates={alternates}
+>
+  <Navbar lang="es" items={navItems} ctaHref="/es/numismatica/" ctaLabel="Ir al catálogo" />
+
+  <main id="main">
+    <section class="page-hero">
+      <div class="container">
+        <span class="section-eyebrow reveal">Numismática · Identificación</span>
+        <h1 class="section-title enter-now enter-now--delay-1">Tengo una moneda: ¿qué es?</h1>
+        <div class="divider reveal"></div>
+        <p class="section-subtitle reveal reveal-delay-2">
+          No necesitas saber el año ni el nombre del personaje. Describe lo que ves —color, tamaño
+          aproximado y motivo principal— y filtra los tipos del catálogo. Después confirma con el año
+          en el reverso y abre la ficha exacta.
+        </p>
+      </div>
+    </section>
+
+    <section class="section" id="herramienta">
+      <div class="container">
+        <NumismaticaIdentifier idPrefix="page" />
+
+        <div class="tips-grid">
+          <article class="card-glass reveal">
+            <h3>Compara el tamaño</h3>
+            <p>La moneda de $100 actual mide 23,5 mm y la de $500, 26 mm. Una moneda de $1 de aluminio (15,5 mm) parece claramente más chica que ambas; las de $10 actuales miden 21 mm. Coloca tu moneda junto a una $100 conocida: la diferencia de diámetro se ve al instante.</p>
+          </article>
+          <article class="card-glass reveal reveal-delay-1">
+            <h3>Lee año y ceca en el reverso</h3>
+            <p>El reverso muestra el valor rodeado de laureles y el año bajo el número. Ese año, junto con la denominación, lleva directo a la ficha: es el dato más importante de todos.</p>
+          </article>
+          <article class="card-glass reveal reveal-delay-2">
+            <h3>¿Bimetálica?</h3>
+            <p>Si el centro y el anillo tienen tonos distintos, solo puede ser la $100 con la mujer mapuche (desde 2001) o la $500 con Silva Henríquez (desde 2000). No hay más opciones en el catálogo moderno.</p>
+          </article>
+          <article class="card-glass reveal reveal-delay-3">
+            <h3>¿Dorada o plateada?</h3>
+            <p>Plateadas fueron las primeras emisiones (1975–1980) y la $1 de aluminio. Doradas, la gran mayoría desde 1981. El color acota la época antes de cualquier otra pista.</p>
+          </article>
+        </div>
+
+        <figure class="guide-photo reveal">
+          <img src={photos.bancoCentralSet.src} alt={photos.bancoCentralSet.alt} width="1000" height="594" loading="lazy" />
+          <figcaption>
+            {photos.bancoCentralSet.caption} Foto: {photos.bancoCentralSet.credit} ({photos.bancoCentralSet.license}), vía Wikimedia Commons.
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+  </main>
+
+  <Footer lang="es" />
+</BaseLayout>
+
+<style>
+  .page-hero {
+    padding-top: calc(var(--nav-height) + 5rem);
+    padding-bottom: 3rem;
+    border-bottom: 1px solid var(--clr-border);
+  }
+  .tips-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--sp-6);
+    margin-top: 2rem;
+  }
+  .tips-grid p {
+    color: var(--clr-text-muted);
+    line-height: 1.65;
+    font-size: 0.94rem;
+  }
+  .guide-photo {
+    margin: 2rem 0 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.6rem;
+  }
+  .guide-photo img {
+    max-width: 100%;
+    height: auto;
+    border-radius: 1rem;
+    border: 1px solid var(--clr-border);
+  }
+  .guide-photo figcaption {
+    font-size: 0.85rem;
+    color: var(--clr-text-muted);
+    text-align: center;
+    max-width: 46rem;
+  }
+  @media (max-width: 900px) {
+    .tips-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

@@ -11,6 +11,8 @@
 // - Monolingual ES groups (guides): es + x-default = the ES URL itself.
 // Never hardcode an alternate set anywhere else.
 
+import { numismaticaRouteGroups } from './numismatica.ts';
+
 export type Locale = 'en' | 'es';
 
 export interface RouteGroup {
@@ -94,6 +96,9 @@ export const routeGroups: RouteGroup[] = [
     id: 'blog:python-a-rust-ai-publicist',
     paths: { en: '/en/blog/python-a-rust-ai-publicist/', es: '/blog/python-a-rust-ai-publicist/', xDefault: '/blog/python-a-rust-ai-publicist/' },
   },
+  // Numismática de Chile: grupos estáticos + una ficha por año/denominación,
+  // generados desde el catálogo (fuente única de verdad del contenido).
+  ...numismaticaRouteGroups,
 ];
 
 /** Prototype-only public paths. Kept OUT of indexable routeGroups and sitemap.

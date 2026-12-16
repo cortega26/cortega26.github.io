@@ -1,0 +1,377 @@
+---
+import BaseLayout from '../../../../../layouts/BaseLayout.astro';
+import Navbar from '../../../../../components/Navbar.astro';
+import Footer from '../../../../../components/Footer.astro';
+import {
+  coinYearEntries,
+  formatCLP,
+  formatMintage,
+  photos,
+  PRICE_REF_DATE,
+  scarcityLabel,
+  usdToClpRef,
+  valueTier,
+  type CoinYearEntry,
+} from '../../../../../data/numismatica';
+import { alternatesFor } from '../../../../../data/routes';
+import '../../../../../styles/global.css';
+
+export function getStaticPaths() {
+  return coinYearEntries().map((entry) => ({
+    params: { denominacion: entry.denomination.slug, anio: String(entry.year) },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props as { entry: CoinYearEntry };
+const { denomination: d, year, variants, years } = entry;
+const canonical = `https://tooltician.com/es/numismatica/${d.slug}/${year}/`;
+const alternates = alternatesFor(`numismatica-year:${d.slug}-${year}`);
+
+const navItems = [
+  { href: '#valor', label: '¿Vale algo?' },
+  { href: '#variantes', label: 'Variantes' },
+  { href: '/es/numismatica/errores/', label: 'Errores' },
+  { href: `/es/numismatica/${d.slug}/`, label: d.label },
+  { href: '/es/numismatica/', label: 'Catálogo' },
+];
+
+const tier = valueTier(entry);
+const siblings = coinYearEntries().filter((e) => e.denomination.slug === d.slug).sort((a, b) => a.year - b.year);
+const idx = siblings.findIndex((s) => s.year === year);
+const prev = idx > 0 ? siblings[idx - 1] : null;
+const next = idx < siblings.length - 1 ? siblings[idx + 1] : null;
+const isChiieYear = d.slug === '50-pesos' && (year === 2008 || year === 2009);
+const show1976Photos = d.slug === '1-peso' && year === 1976;
+
+const breadcrumbJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Tooltician', item: 'https://tooltician.com/es/' },
+    { '@type': 'ListItem', position: 2, name: 'Numismática de Chile', item: 'https://tooltician.com/es/numismatica/' },
+    { '@type': 'ListItem', position: 3, name: `${d.label} (${d.name})`, item: `https://tooltician.com/es/numismatica/${d.slug}/` },
+    { '@type': 'ListItem', position: 4, name: `Año ${year}`, item: canonical },
+  ],
+};
+
+const faqJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: [
+    {
+      '@type': 'Question',
+      name: `¿Cuánto vale una moneda chilena de ${d.label} de ${year}?`,
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: `${tier.label}. ${tier.detail} Valores referenciales de catálogo de ${PRICE_REF_DATE}; no constituyen una tasación.`,
+      },
+    },
+    {
+      '@type': 'Question',
+      name: `¿Cuántas monedas de ${d.label} se acuñaron en ${year}?`,
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: years.map((y) => formatMintage(y.mintage)).join('; ') + ' (según la fuente citada en la ficha).',
+      },
+    },
+  ],
+};
+
+function money(usd: number | null): string {
+  const clp = usdToClpRef(usd);
+  return clp === null ? 'Sin dato' : `≈ ${formatCLP(clp)}`;
+}
+---
+<BaseLayout
+  title={`Moneda de ${d.label} ${year}: acuñación, variantes y valor | Tooltician`}
+  description={`Moneda de ${d.label} de ${year} (Chile): acuñación, variantes y valor referencial (${PRICE_REF_DATE}). ${tier.label}.`}
+  lang="es"
+  canonical={canonical}
+  alternates={alternates}
+>
+  <Fragment slot="head">
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(breadcrumbJsonLd)} />
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(faqJsonLd)} />
+  </Fragment>
+
+  <Navbar lang="es" items={navItems} ctaHref={`/es/numismatica/${d.slug}/`} ctaLabel={`Más ${d.label}`} />
+
+  <main id="main">
+    <section class="year-hero">
+      <div class="container">
+        <p class="crumb reveal">
+          <a href="/es/numismatica/">Numismática de Chile</a> ›
+          <a href={`/es/numismatica/${d.slug}/`}>{d.label} — {d.name}</a> › {year}
+        </p>
+        <span class="section-eyebrow reveal">Moneda de {d.label} · {year}</span>
+        <h1 class="section-title enter-now enter-now--delay-1">{d.label} de {year}: acuñación y valor referencial</h1>
+        <div class="divider reveal"></div>
+        <p class="section-subtitle reveal reveal-delay-2">
+          {d.intro}
+        </p>
+      </div>
+    </section>
+
+    <section class="section" id="valor">
+      <div class="container">
+        <div class="card-glass verdict reveal">
+          <h2>{tier.label}</h2>
+          <p>{tier.detail}</p>
+          {isChiieYear && (
+            <p class="verdict-hot">
+              Ojo con este año: algunas piezas de $50 de 2008 traen la leyenda <strong>“REPÚBLICA DE CHIIE”</strong>.
+              Si el anverso de la tuya dice “CHIIE”, eso cambia por completo el panorama: revisa
+              <a href="/es/numismatica/errores/#chiie">la ficha del error CHIIE</a> antes de venderla como moneda común.
+            </p>
+          )}
+          <p class="verdict-note">
+            Nivel calculado sobre el valor referencial UNC de catálogo ({PRICE_REF_DATE}) frente al valor facial de ${d.value}.
+            No es una tasación: el precio real en Chile depende del estado, la variante exacta y el comprador.
+            Ver <a href="/es/numismatica/metodologia/">metodología y límites</a>.
+          </p>
+        </div>
+
+        <div class="card-glass table-wrap reveal reveal-delay-1">
+          <table>
+            <thead>
+              <tr>
+                <th>Variante / tipo</th><th>Acuñación</th><th>Ceca</th>
+                <th>Ref. UNC</th><th>Ref. XF</th><th>Ref. VF</th>
+              </tr>
+            </thead>
+            <tbody>
+              {years.map((y, i) => {
+                const v = variants[i] ?? variants[0];
+                return (
+                  <tr>
+                    <td>
+                      <strong>KM {v?.km}</strong> — {v?.era}
+                      <span class="cell-sub">{scarcityLabel(y.mintage)}</span>
+                    </td>
+                    <td>{formatMintage(y.mintage)}</td>
+                    <td>{y.mint}</td>
+                    <td>{money(y.uncRefUSD)}</td>
+                    <td>{money(y.xfRefUSD)}</td>
+                    <td>{money(y.vfRefUSD)}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+          <p class="table-note">
+            Referencias: UNC = sin circular; XF/VF = grados intermedios de desgaste (ver
+            <a href="/es/numismatica/conservacion/">guía de conservación</a>). Equivalencias CLP aproximadas
+            calculadas por este sitio desde la referencia en USD de la fuente ({PRICE_REF_DATE}).
+          </p>
+        </div>
+      </div>
+    </section>
+
+    {show1976Photos && (
+      <section class="section" id="fotos">
+        <div class="container">
+          <h2 class="section-heading reveal">Fotografías de referencia</h2>
+          <div class="photo-pair reveal">
+            <figure>
+              <img src={photos.onePeso1976Obverse.src} alt={photos.onePeso1976Obverse.alt} width="999" height="1000" loading="lazy" />
+              <figcaption>{photos.onePeso1976Obverse.caption}</figcaption>
+            </figure>
+            <figure>
+              <img src={photos.onePeso1976Reverse.src} alt={photos.onePeso1976Reverse.alt} width="1000" height="975" loading="lazy" />
+              <figcaption>{photos.onePeso1976Reverse.caption}</figcaption>
+            </figure>
+          </div>
+          <p class="photo-credit reveal">Fotos: {photos.onePeso1976Obverse.credit} ({photos.onePeso1976Obverse.license}), vía Wikimedia Commons.</p>
+        </div>
+      </section>
+    )}
+
+    <section class="section" id="variantes">
+      <div class="container">
+        <h2 class="section-heading reveal">Las variantes de {year} en detalle</h2>
+        <div class="types-grid">
+          {variants.map((v, i) => (
+            <article class={`card-glass type-card reveal reveal-delay-${(i % 2) + 1}`}>
+              <h3>KM {v.km} — {v.era}</h3>
+              <dl class="spec-list">
+                <div><dt>Anverso</dt><dd>{v.portrait}</dd></div>
+                <div><dt>Diámetro</dt><dd>{v.diameterMm} mm</dd></div>
+                <div><dt>Composición</dt><dd>{v.composition}</dd></div>
+                <div><dt>Canto</dt><dd>{v.edge}</dd></div>
+              </dl>
+              <p class="type-note">{v.note}</p>
+              <p class="type-source">Foto de anverso/reverso y detalle de la ficha en <a href={v.sourceUrl} rel="noopener">World Coins Catalog</a> (KM {v.km}).</p>
+            </article>
+          ))}
+        </div>
+
+        <div class="card-glass checklist reveal">
+          <h3>Antes de ofrecerla o comprarla</h3>
+          <ul>
+            <li>Confirma la <strong>variante</strong>: en años de transición puede haber dos cuños distintos.</li>
+            <li>Revisa el <strong>estado</strong> con la <a href="/es/numismatica/conservacion/">guía de conservación</a>: una circulada común no alcanza los valores UNC de la tabla.</li>
+            <li>Descarta daños: rayones, golpes, limpieza o corrosión. Contrasta con <a href="/es/numismatica/errores/">errores frecuentes</a>.</li>
+            <li><strong>No la limpies.</strong> La superficie original es parte de su valor.</li>
+          </ul>
+        </div>
+
+        <nav class="year-nav reveal" aria-label="Años vecinos">
+          {prev ? <a href={`/es/numismatica/${d.slug}/${prev.year}/`}>← {d.label} {prev.year}</a> : <span></span>}
+          <a href={`/es/numismatica/${d.slug}/`}>Todas las {d.label}</a>
+          {next ? <a href={`/es/numismatica/${d.slug}/${next.year}/`}>{d.label} {next.year} →</a> : <span></span>}
+        </nav>
+      </div>
+    </section>
+  </main>
+
+  <Footer lang="es" />
+</BaseLayout>
+
+<style>
+  .year-hero {
+    padding-top: calc(var(--nav-height) + 5rem);
+    padding-bottom: 2.5rem;
+    border-bottom: 1px solid var(--clr-border);
+  }
+  .crumb {
+    font-size: 0.85rem;
+    color: var(--clr-text-faint);
+    margin-bottom: 1rem;
+  }
+  .verdict {
+    padding: 1.75rem;
+    margin-bottom: 1.5rem;
+  }
+  .verdict h2 {
+    margin-top: 0;
+  }
+  .verdict p {
+    color: var(--clr-text-muted);
+    line-height: 1.65;
+  }
+  .verdict-hot {
+    border: 1px solid var(--clr-accent);
+    border-radius: 0.75rem;
+    padding: 1rem;
+  }
+  .verdict-note {
+    font-size: 0.88rem;
+  }
+  .table-wrap {
+    padding: 0.5rem 1.25rem;
+    overflow-x: auto;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.92rem;
+  }
+  th, td {
+    padding: 0.7rem 0.6rem;
+    text-align: left;
+    border-bottom: 1px solid var(--clr-border);
+    vertical-align: top;
+    color: var(--clr-text-muted);
+  }
+  th {
+    color: var(--clr-text);
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .cell-sub {
+    display: block;
+    font-size: 0.8rem;
+    color: var(--clr-text-faint);
+    margin-top: 0.2rem;
+  }
+  .table-note {
+    font-size: 0.85rem;
+    color: var(--clr-text-faint);
+    padding: 0.5rem 0;
+  }
+  .photo-pair {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.5rem;
+    margin-top: 1.5rem;
+  }
+  .photo-pair figure {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    align-items: center;
+  }
+  .photo-pair img {
+    max-width: 100%;
+    height: auto;
+    border-radius: 1rem;
+    border: 1px solid var(--clr-border);
+  }
+  .photo-pair figcaption {
+    font-size: 0.85rem;
+    color: var(--clr-text-muted);
+    text-align: center;
+  }
+  .photo-credit {
+    font-size: 0.75rem;
+    color: var(--clr-text-faint);
+    margin-top: 0.75rem;
+  }
+  .types-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--sp-6);
+    margin-top: 1.5rem;
+  }
+  .spec-list {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem 1rem;
+    margin: 0.75rem 0;
+  }
+  .spec-list dt {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--clr-text-faint);
+  }
+  .spec-list dd {
+    margin: 0.15rem 0 0;
+    font-size: 0.9rem;
+    color: var(--clr-text);
+  }
+  .type-note {
+    color: var(--clr-text-muted);
+    font-size: 0.92rem;
+    line-height: 1.6;
+  }
+  .type-source {
+    font-size: 0.82rem;
+    color: var(--clr-text-faint);
+  }
+  .checklist {
+    margin-top: 1.5rem;
+    padding: 1.5rem 1.75rem;
+  }
+  .checklist ul {
+    color: var(--clr-text-muted);
+    line-height: 1.7;
+    margin-bottom: 0;
+  }
+  .year-nav {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-top: 2rem;
+    font-weight: 600;
+  }
+  @media (max-width: 900px) {
+    .types-grid,
+    .photo-pair {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

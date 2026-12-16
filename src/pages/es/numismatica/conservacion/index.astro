@@ -1,0 +1,163 @@
+---
+import BaseLayout from '../../../../layouts/BaseLayout.astro';
+import Navbar from '../../../../components/Navbar.astro';
+import Footer from '../../../../components/Footer.astro';
+import { conservationGrades, photos } from '../../../../data/numismatica';
+import { alternatesFor } from '../../../../data/routes';
+import '../../../../styles/global.css';
+
+const canonical = 'https://tooltician.com/es/numismatica/conservacion/';
+const alternates = alternatesFor('numismatica-conservacion');
+
+const navItems = [
+  { href: '#estados', label: 'Estados' },
+  { href: '#cuidado', label: 'Cómo cuidarla' },
+  { href: '/es/numismatica/errores/', label: 'Errores' },
+  { href: '/es/numismatica/', label: 'Catálogo' },
+];
+---
+<BaseLayout
+  title="Estados de conservación de monedas chilenas: guía práctica | Tooltician"
+  description="Estados de conservación de monedas chilenas: circulada, sin circular (UNC) y flor de cuño; cómo reconocer cada grado y su efecto en el valor."
+  lang="es"
+  canonical={canonical}
+  alternates={alternates}
+>
+  <Navbar lang="es" items={navItems} ctaHref="/es/numismatica/" ctaLabel="Ir al catálogo" />
+
+  <main id="main">
+    <section class="page-hero">
+      <div class="container">
+        <span class="section-eyebrow reveal">Numismática · Conservación</span>
+        <h1 class="section-title enter-now enter-now--delay-1">Estados de conservación: por qué la misma moneda vale distinto</h1>
+        <div class="divider reveal"></div>
+        <p class="section-subtitle reveal reveal-delay-2">
+          Dos monedas de $100 de 1991 pueden diferir diez veces en precio según su estado. Esta guía
+          resume los grados que usa el catálogo y cómo reconocerlos con una moneda en la mano.
+        </p>
+      </div>
+    </section>
+
+    <section class="section" id="estados">
+      <div class="container">
+        <div class="grades-list">
+          {conservationGrades.map((g, i) => (
+            <article class={`card-glass grade-card reveal reveal-delay-${(i % 2) + 1}`}>
+              <div class="grade-head">
+                <h2>{g.name}</h2>
+                <span class="grade-short">{g.short}</span>
+              </div>
+              <p>{g.description}</p>
+              <p class="grade-effect"><strong>Efecto en el valor:</strong> {g.effect}</p>
+            </article>
+          ))}
+        </div>
+
+        <figure class="grade-photo reveal">
+          <img src={photos.bancoCentralSet.src} alt={photos.bancoCentralSet.alt} width="1000" height="594" loading="lazy" />
+          <figcaption>
+            Monedas de $1 y $5 en distinto estado y tamaño: el desgaste se nota primero en los puntos
+            altos del relieve y en las puntas de las letras. Foto: {photos.bancoCentralSet.credit} ({photos.bancoCentralSet.license}).
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="section" id="cuidado">
+      <div class="container">
+        <h2 class="section-heading reveal">Cómo cuidar una moneda de colección</h2>
+        <div class="card-glass care-card reveal">
+          <ul>
+            <li><strong>No la limpies.</strong> Ni con paños, cepillos ni químicos: el brillo original no vuelve y el daño es permanente.</li>
+            <li><strong>Sostén por el canto</strong>, con las manos limpias y secas. Evita tocar anverso y reverso con los dedos.</li>
+            <li><strong>Guárdala en cápsula, funda o libreta</strong> de archivos numismáticos. Nada de bolsillos ni cajones sueltos.</li>
+            <li><strong>No la expongas a humedad</strong>: el aluminio y el bronce de aluminio se corroen rápido en ambientes húmedos.</li>
+            <li><strong>Fotografía sobre fondo neutro</strong>, de frente y con luz difusa, si piensas consultarla o venderla. Una buena foto vale más que cualquier descripción.</li>
+          </ul>
+          <p>
+            ¿Dudas entre dos grados? Compara tu pieza con la ficha de su año en el
+            <a href="/es/numismatica/">catálogo</a>: los valores referenciales están tabulados por grado (UNC/XF/VF)
+            justo para hacer visible esa diferencia.
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <Footer lang="es" />
+</BaseLayout>
+
+<style>
+  .page-hero {
+    padding-top: calc(var(--nav-height) + 5rem);
+    padding-bottom: 3rem;
+    border-bottom: 1px solid var(--clr-border);
+  }
+  .grades-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+  .grade-card {
+    padding: 1.5rem 1.75rem;
+  }
+  .grade-head {
+    display: flex;
+    align-items: baseline;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+  }
+  .grade-head h2 {
+    margin: 0;
+    font-size: 1.25rem;
+  }
+  .grade-short {
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--clr-accent);
+    border: 1px solid var(--clr-accent);
+    border-radius: 999px;
+    padding: 0.15rem 0.6rem;
+  }
+  .grade-card p {
+    color: var(--clr-text-muted);
+    line-height: 1.65;
+    margin-bottom: 0.5rem;
+  }
+  .grade-effect {
+    margin-bottom: 0 !important;
+  }
+  .grade-photo {
+    margin: 2rem 0 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.6rem;
+  }
+  .grade-photo img {
+    max-width: 100%;
+    height: auto;
+    border-radius: 1rem;
+    border: 1px solid var(--clr-border);
+  }
+  .grade-photo figcaption {
+    font-size: 0.85rem;
+    color: var(--clr-text-muted);
+    text-align: center;
+    max-width: 46rem;
+  }
+  .care-card {
+    padding: 1.75rem;
+    margin-top: 1.5rem;
+  }
+  .care-card ul {
+    color: var(--clr-text-muted);
+    line-height: 1.75;
+  }
+  .care-card p {
+    color: var(--clr-text-muted);
+    line-height: 1.65;
+  }
+</style>

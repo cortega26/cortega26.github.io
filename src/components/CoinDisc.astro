@@ -1,0 +1,73 @@
+---
+interface Props {
+  label: string;
+  motifLabel: string;
+  color: 'dorada' | 'plateada' | 'bimetalica';
+  /** Diámetro relativo en mm, para escalar el disco entre denominaciones. */
+  diameterMm: number;
+  caption?: string;
+}
+
+const { label, motifLabel, color, diameterMm, caption } = Astro.props;
+// Escala visual: 15,5 mm -> 92 px, 28 mm -> 150 px (aprox. proporcional).
+const px = Math.round(56 + diameterMm * 3.4);
+const bg =
+  color === 'bimetalica'
+    ? 'conic-gradient(from 210deg, #c8a24a 0deg 130deg, #b9bec7 130deg 360deg)'
+    : color === 'plateada'
+      ? 'radial-gradient(circle at 35% 30%, #e8ebf0, #aab1bd 55%, #7d8592)'
+      : 'radial-gradient(circle at 35% 30%, #f3d68a, #c9a23f 55%, #8f6f1f)';
+---
+<figure class="coin-disc-figure">
+  <div
+    class="coin-disc"
+    style={`width:${px}px;height:${px}px;background:${bg}`}
+    role="img"
+    aria-label={`Representación esquemática de una moneda de ${label} con ${motifLabel}`}
+  >
+    <span class="coin-disc__value">{label}</span>
+    <span class="coin-disc__motif">{motifLabel}</span>
+  </div>
+  {caption && <figcaption>{caption}</figcaption>}
+</figure>
+
+<style>
+  .coin-disc-figure {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0;
+  }
+  .coin-disc {
+    border-radius: 50%;
+    border: 3px solid rgba(255, 255, 255, 0.35);
+    box-shadow: inset 0 0 0 6px rgba(0, 0, 0, 0.12), 0 10px 24px rgba(0, 0, 0, 0.35);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.1rem;
+    color: #161a22;
+    text-align: center;
+    padding: 0.5rem;
+  }
+  .coin-disc__value {
+    font-weight: 800;
+    font-size: 1.35rem;
+    line-height: 1;
+    letter-spacing: 0.02em;
+  }
+  .coin-disc__motif {
+    font-size: 0.62rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    opacity: 0.75;
+  }
+  .coin-disc-figure figcaption {
+    font-size: 0.8rem;
+    color: var(--clr-text-faint);
+    text-align: center;
+  }
+</style>

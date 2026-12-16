@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-16 — Numismática de Chile (`/es/numismatica/`)
+
+### Added
+- Monolingual-ES numismatics section: hub with year search + visual identifier, denomination pages, one fiche per year/denomination (~190 entries), errors & false errors (incl. $50 “CHIIE”), conservation guide, and a methodology page with dated, sourced reference values.
+- Catalog as single source of truth in `src/data/numismatica.ts` (mintages, variants, specs, photo credits); route groups generated from it and registered in `src/data/routes.ts`.
+- Locally licensed photos (Wikimedia Commons, CC0/CC BY) under `public/images/numismatica/`; schematic discs where no licensed photo exists, each linking the external reference photo.
+- `tests/numismatica.mjs` invariants wired into `npm test` (source + built modes); footer link (ES).
+
 ## 2026-12-07 — Remote Fit Report proposal and analytics policy repair
 
 ### Added

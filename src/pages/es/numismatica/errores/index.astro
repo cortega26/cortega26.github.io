@@ -1,0 +1,144 @@
+---
+import BaseLayout from '../../../../layouts/BaseLayout.astro';
+import Navbar from '../../../../components/Navbar.astro';
+import Footer from '../../../../components/Footer.astro';
+import { coinErrors } from '../../../../data/numismatica';
+import { alternatesFor } from '../../../../data/routes';
+import '../../../../styles/global.css';
+
+const canonical = 'https://tooltician.com/es/numismatica/errores/';
+const alternates = alternatesFor('numismatica-errores');
+
+const navItems = [
+  { href: '#chiie', label: '“CHIIE”' },
+  { href: '#errores-reales', label: 'Errores reales' },
+  { href: '#no-es-error', label: 'No es error' },
+  { href: '/es/numismatica/', label: 'Catálogo' },
+];
+
+const real = coinErrors.filter((e) => e.kind === 'acuñación');
+const notErrors = coinErrors.filter((e) => e.kind === 'no-es-error');
+---
+<BaseLayout
+  title="Errores en monedas chilenas: reales y falsos (incl. $50 «CHIIE») | Tooltician"
+  description="Errores de acuñación en monedas chilenas y falsos errores frecuentes: la $50 «CHIIE» de 2008, descentrados, cuño roto, desgaste y limpieza."
+  lang="es"
+  canonical={canonical}
+  alternates={alternates}
+>
+  <Navbar lang="es" items={navItems} ctaHref="/es/numismatica/" ctaLabel="Buscar mi moneda" />
+
+  <main id="main">
+    <section class="page-hero">
+      <div class="container">
+        <span class="section-eyebrow reveal">Numismática · Errores</span>
+        <h1 class="section-title enter-now enter-now--delay-1">Errores de acuñación… y falsos errores</h1>
+        <div class="divider reveal"></div>
+        <p class="section-subtitle reveal reveal-delay-2">
+          La mitad de las consultas en los grupos son «¿esto es un error?». Aquí están los errores
+          reales documentados en monedas chilenas modernas y, sobre todo, cómo reconocer el daño
+          normal de circulación para no confundirlo con uno.
+        </p>
+      </div>
+    </section>
+
+    <section class="section" id="errores-reales">
+      <div class="container">
+        <h2 class="section-heading reveal">Errores reales de acuñación</h2>
+        <div class="errors-grid">
+          {real.map((e, i) => (
+            <article id={e.anchor} class={`card-glass error-card reveal reveal-delay-${(i % 2) + 1}`}>
+              <span class="error-kind">Error de acuñación</span>
+              <h3>{e.title}</h3>
+              <p class="error-denom">{e.denomination}</p>
+              <p>{e.detail}</p>
+              <p class="error-value"><strong>En la práctica:</strong> {e.collectible}</p>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="no-es-error">
+      <div class="container">
+        <h2 class="section-heading reveal">No es error: daño y desgaste</h2>
+        <p class="section-subtitle reveal">Publicar estas piezas como “errores” es la fuente número uno de conflictos en grupos de compraventa. Si tu moneda muestra esto, su valor de colección probablemente cayó, no subió.</p>
+        <div class="errors-grid">
+          {notErrors.map((e, i) => (
+            <article id={e.anchor} class={`card-glass error-card error-card--fake reveal reveal-delay-${(i % 2) + 1}`}>
+              <span class="error-kind error-kind--fake">No es error</span>
+              <h3>{e.title}</h3>
+              <p class="error-denom">{e.denomination}</p>
+              <p>{e.detail}</p>
+              <p class="error-value"><strong>En la práctica:</strong> {e.collectible}</p>
+            </article>
+          ))}
+        </div>
+        <p class="page-note reveal">
+          ¿Tienes una pieza que no calza en ninguna categoría? Contrasta primero con la <a href="/es/numismatica/conservacion/">guía de estados de conservación</a>
+          y con la ficha de tu año en el <a href="/es/numismatica/">catálogo</a>. Si aun así crees que hay una variante nueva,
+          puedes enviarla desde la sección de correcciones del catálogo: todo se revisa antes de publicarse.
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <Footer lang="es" />
+</BaseLayout>
+
+<style>
+  .page-hero {
+    padding-top: calc(var(--nav-height) + 5rem);
+    padding-bottom: 3rem;
+    border-bottom: 1px solid var(--clr-border);
+  }
+  .errors-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--sp-6);
+    margin-top: 1.5rem;
+  }
+  .error-card {
+    scroll-margin-top: calc(var(--nav-height) + 1.5rem);
+  }
+  .error-kind {
+    display: inline-block;
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--clr-accent);
+    border: 1px solid var(--clr-accent);
+    border-radius: 999px;
+    padding: 0.2rem 0.6rem;
+    margin-bottom: 0.75rem;
+  }
+  .error-kind--fake {
+    color: var(--clr-text-faint);
+    border-color: var(--clr-border);
+  }
+  .error-denom {
+    font-size: 0.85rem;
+    color: var(--clr-text-faint);
+    margin-top: -0.25rem;
+  }
+  .error-card p {
+    color: var(--clr-text-muted);
+    line-height: 1.65;
+    font-size: 0.94rem;
+  }
+  .error-value {
+    border-top: 1px solid var(--clr-border);
+    padding-top: 0.75rem;
+  }
+  .page-note {
+    margin-top: 1.5rem;
+    color: var(--clr-text-muted);
+    line-height: 1.65;
+  }
+  @media (max-width: 900px) {
+    .errors-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

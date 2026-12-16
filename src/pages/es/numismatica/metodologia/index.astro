@@ -1,0 +1,184 @@
+---
+import BaseLayout from '../../../../layouts/BaseLayout.astro';
+import Navbar from '../../../../components/Navbar.astro';
+import Footer from '../../../../components/Footer.astro';
+import { denominations, photos, PRICE_EXCHANGE_CLP_PER_USD, PRICE_REF_DATE, PRICE_SOURCE_LABEL } from '../../../../data/numismatica';
+import { alternatesFor } from '../../../../data/routes';
+import '../../../../styles/global.css';
+
+const canonical = 'https://tooltician.com/es/numismatica/metodologia/';
+const alternates = alternatesFor('numismatica-metodologia');
+
+const navItems = [
+  { href: '#fuentes', label: 'Fuentes' },
+  { href: '#valores', label: 'Valores' },
+  { href: '#fotos', label: 'Fotografías' },
+  { href: '/es/numismatica/', label: 'Catálogo' },
+];
+
+const photoList = Object.values(photos);
+---
+<BaseLayout
+  title="Metodología, fuentes y límites del catálogo de numismática | Tooltician"
+  description="Fuentes, fecha de referencia, conversión a CLP y límites de los valores de este catálogo de monedas chilenas modernas (1975–hoy)."
+  lang="es"
+  canonical={canonical}
+  alternates={alternates}
+>
+  <Navbar lang="es" items={navItems} ctaHref="/es/numismatica/" ctaLabel="Ir al catálogo" />
+
+  <main id="main">
+    <section class="page-hero">
+      <div class="container">
+        <span class="section-eyebrow reveal">Numismática · Metodología</span>
+        <h1 class="section-title enter-now enter-now--delay-1">Fuentes, valores y límites de este catálogo</h1>
+        <div class="divider reveal"></div>
+        <p class="section-subtitle reveal reveal-delay-2">
+          Este catálogo es un recurso gratuito de orientación. Para que puedas juzgar cada cifra,
+          aquí queda declarado de dónde sale, qué significa y qué no pretende ser.
+        </p>
+      </div>
+    </section>
+
+    <section class="section" id="fuentes">
+      <div class="container prose">
+        <h2 class="section-heading reveal">Fuentes de los datos</h2>
+        <div class="card-glass prose-card reveal">
+          <ul>
+            <li>
+              <strong>Cantidad acuñada por año, ceca y valores referenciales por grado:</strong>
+              {PRICE_SOURCE_LABEL}, consultado el 16 de diciembre de 2026. Cada tipo enlaza a su ficha
+              en la fuente desde la página de su denominación y de su año. Cuando la fuente no publica
+              una cifra, la ficha dice «Sin dato en la fuente» en vez de estimarla.
+            </li>
+            <li>
+              <strong>Especificaciones por tipo</strong> (diámetro, composición, canto, personaje y
+              fechas de circulación): tablas de referencia del peso chileno elaboradas a partir de
+              información del Banco Central de Chile.
+            </li>
+            <li>
+              <strong>Error «CHIIE» ($50, 2008):</strong> variedad documentada por prensa nacional al
+              momento de su descubrimiento (febrero de 2010) y catalogada como tipo propio por la
+              fuente de valores.
+            </li>
+            <li>
+              <strong>Emisión conmemorativa $100 (2025):</strong> anuncio del Banco Central de Chile
+              del 24 de junio de 2025 (30 millones de unidades en circulación desde el 21 de julio).
+            </li>
+          </ul>
+          <p>
+            Cobertura: monedas de $1, $5, $10, $50, $100 y $500 del peso moderno (1975–hoy), solo años
+            y variantes presentes en la fuente o en la referencia oficial citada. La ausencia de un año
+            en una ficha significa que la fuente no lo tabla, no necesariamente que no se haya emitido.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="valores">
+      <div class="container prose">
+        <h2 class="section-heading reveal">Cómo leer los valores</h2>
+        <div class="card-glass prose-card reveal">
+          <ul>
+            <li>
+              <strong>Referencia de catálogo internacional, no precio de venta en Chile.</strong>
+              Los valores provienen de un catálogo en dólares (UNC/XF/VF) pensado para el mercado
+              internacional de coleccionismo. En Chile, una moneda común circulada se transa cerca de
+              su valor nominal, muy por debajo de la referencia UNC.
+            </li>
+            <li>
+              <strong>Fecha de referencia: {PRICE_REF_DATE}.</strong> Los precios de colección cambian;
+              trata cualquier cifra de este sitio como una foto fechada, no como un precio vigente garantizado.
+            </li>
+            <li>
+              <strong>Equivalencia en pesos:</strong> las fichas convierten la referencia en USD a CLP a
+              un tipo de cambio fijo de {PRICE_EXCHANGE_CLP_PER_USD} CLP por dólar, solo para que la
+              magnitud sea legible. Es una cuenta de este sitio, no un dato de la fuente.
+            </li>
+            <li>
+              <strong>Niveles («Común», «Buscada», «Escasa»…)</strong> se calculan comparando la
+              referencia UNC equivalente contra el valor facial de la moneda. Son una brújula editorial,
+              no una tasación.
+            </li>
+            <li>
+              <strong>El estado manda.</strong> Los valores tabulados corresponden a ejemplares sin
+              circular (UNC). Una moneda circulada, limpiada o golpeada vale sensiblemente menos que
+              la referencia de su año. Ver la <a href="/es/numismatica/conservacion/">guía de conservación</a>.
+            </li>
+          </ul>
+          <p class="warn">
+            <strong>Este sitio no compra monedas, no vende piezas ni realiza tasaciones individuales</strong>,
+            ni siquiera a partir de fotografías. Para valorar una pieza concreta se requiere examen en
+            persona de variante, estado y mercado vigente.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="fotos">
+      <div class="container prose">
+        <h2 class="section-heading reveal">Fotografías y créditos</h2>
+        <div class="card-glass prose-card reveal">
+          <p>
+            Las fotografías locales provienen de Wikimedia Commons con licencia verificable, y se
+            acreditan en cada imagen. Para los tipos sin foto local equivalente, cada ficha enlaza a la
+            fotografía de referencia de la fuente de datos. Los discos con el valor facial que verás en
+            algunas tarjetas son representaciones esquemáticas (sin valor fotográfico), así rotulados.
+          </p>
+          <ul class="credit-list">
+            {photoList.map((p) => (
+              <li>
+                <a href={p.sourcePage} rel="noopener">{p.caption}</a> — {p.credit}, licencia {p.license}.
+              </li>
+            ))}
+          </ul>
+          <p>
+            Si eres autor de una fotografía de monedas chilenas con licencia libre y quieres sumarla,
+            o detectas un error nuestro, usa el formulario de correcciones del
+            <a href="/es/numismatica/#aportar">catálogo</a>: cada envío se revisa manualmente antes de
+            publicarse y se acredita a su autor.
+          </p>
+        </div>
+
+        <div class="card-glass prose-card reveal">
+          <h3>Denominaciones cubiertas</h3>
+          <ul>
+            {denominations.map((d) => (
+              <li><a href={`/es/numismatica/${d.slug}/`}>{d.label} — {d.name}</a>: {d.types.length} tipos catalogados.</li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <Footer lang="es" />
+</BaseLayout>
+
+<style>
+  .page-hero {
+    padding-top: calc(var(--nav-height) + 5rem);
+    padding-bottom: 3rem;
+    border-bottom: 1px solid var(--clr-border);
+  }
+  .prose-card {
+    padding: 1.75rem;
+    margin-top: 1.5rem;
+  }
+  .prose-card ul {
+    color: var(--clr-text-muted);
+    line-height: 1.7;
+  }
+  .prose-card p {
+    color: var(--clr-text-muted);
+    line-height: 1.65;
+  }
+  .warn {
+    border: 1px solid var(--clr-accent);
+    border-radius: 0.75rem;
+    padding: 1rem;
+  }
+  .credit-list {
+    font-size: 0.92rem;
+  }
+</style>

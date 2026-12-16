@@ -1,0 +1,380 @@
+---
+import BaseLayout from '../../../../layouts/BaseLayout.astro';
+import Navbar from '../../../../components/Navbar.astro';
+import Footer from '../../../../components/Footer.astro';
+import CoinDisc from '../../../../components/CoinDisc.astro';
+import { alternatesFor } from '../../../../data/routes';
+import {
+  coinYearEntries,
+  denominationBySlug,
+  denominations,
+  formatCLP,
+  formatMintage,
+  photos,
+  usdToClpRef,
+  type Denomination,
+} from '../../../../data/numismatica';
+import '../../../../styles/global.css';
+
+export function getStaticPaths() {
+  return denominations.map((d) => ({ params: { denominacion: d.slug } }));
+}
+
+const { denominacion } = Astro.params;
+const d: Denomination = denominationBySlug(denominacion as string);
+const canonical = `https://tooltician.com/es/numismatica/${d.slug}/`;
+const alternates = alternatesFor(`numismatica:${d.slug}`);
+
+const navItems = [
+  { href: '#tipos', label: 'Tipos' },
+  { href: '#acuna', label: 'Acuñación' },
+  { href: '#anos', label: 'Por año' },
+  { href: '/es/numismatica/errores/', label: 'Errores' },
+  { href: '/es/numismatica/', label: 'Catálogo' },
+];
+
+const entries = coinYearEntries().filter((e) => e.denomination.slug === d.slug);
+const allYears = d.types.flatMap((t) => t.years);
+const minYear = Math.min(...allYears.map((y) => y.year));
+const maxYear = Math.max(...allYears.map((y) => y.year));
+const maxMintage = Math.max(...allYears.map((y) => y.mintage ?? 0));
+
+// Acuñación máxima por año (para el gráfico), con su etiqueta de tipo.
+const chart = entries.map((e) => {
+  const best = e.years.reduce((acc, y) => (y.mintage !== null && (acc === null || y.mintage > (acc.mintage as number)) ? { ...y } : acc), null as null | { year: number; mintage: number | null; mint: string; uncRefUSD: number | null; xfRefUSD: number | null; vfRefUSD: number | null });
+  return { entry: e, row: best };
+});
+
+const rep = d.types[d.types.length - 1]!;
+
+const breadcrumbJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Tooltician', item: 'https://tooltician.com/es/' },
+    { '@type': 'ListItem', position: 2, name: 'Numismática de Chile', item: 'https://tooltician.com/es/numismatica/' },
+    { '@type': 'ListItem', position: 3, name: `${d.label} (${d.name})`, item: canonical },
+  ],
+};
+
+const itemListJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  numberOfItems: entries.length,
+  itemListElement: entries.map((e, i) => ({
+    '@type': 'ListItem',
+    position: i + 1,
+    item: {
+      '@type': 'Thing',
+      name: `Moneda de ${d.label} de ${e.year}`,
+      url: `https://tooltician.com/es/numismatica/${d.slug}/${e.year}/`,
+    },
+  })),
+};
+---
+<BaseLayout
+  title={`Moneda de ${d.label} de Chile por año: acuñación y variantes | Tooltician`}
+  description={`Moneda de ${d.label} de Chile (${minYear}–${maxYear}): acuñación por año, variantes de cuño, errores y valor referencial.`}
+  lang="es"
+  canonical={canonical}
+  alternates={alternates}
+>
+  <Fragment slot="head">
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(breadcrumbJsonLd)} />
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(itemListJsonLd)} />
+  </Fragment>
+
+  <Navbar lang="es" items={navItems} ctaHref="#anos" ctaLabel="Ver por año" />
+
+  <main id="main">
+    <section class="den-hero">
+      <div class="container den-hero__grid">
+        <div>
+          <span class="section-eyebrow reveal">Numismática · {d.currentlyMinted ? 'En emisión' : 'Fuera de emisión, curso legal'}</span>
+          <h1 class="section-title enter-now enter-now--delay-1">Moneda de {d.label}: {d.name}</h1>
+          <div class="divider reveal"></div>
+          <p class="section-subtitle reveal reveal-delay-2">{d.intro}</p>
+          <p class="den-hero__meta reveal reveal-delay-2">
+            {minYear}–{maxYear} · {d.types.length} tipos · {entries.length} años catalogados
+            {d.nickname !== '—' && <> · Apodo: {d.nickname}</>}
+          </p>
+          <div class="den-hero__ctas reveal reveal-delay-3">
+            <a class="btn btn-primary" href="#anos">Ir a las fichas por año</a>
+            <a class="btn btn-ghost" href="/es/numismatica/errores/">¿Tiene un error?</a>
+          </div>
+        </div>
+        <div class="den-hero__visual reveal reveal-delay-2">
+          {d.slug === '1-peso' ? (
+            <div class="photo-pair">
+              <figure>
+                <img src={photos.onePeso1976Obverse.src} alt={photos.onePeso1976Obverse.alt} width="999" height="1000" loading="lazy" />
+                <figcaption>{photos.onePeso1976Obverse.caption}</figcaption>
+              </figure>
+              <figure>
+                <img src={photos.onePeso1976Reverse.src} alt={photos.onePeso1976Reverse.alt} width="1000" height="975" loading="lazy" />
+                <figcaption>{photos.onePeso1976Reverse.caption}</figcaption>
+              </figure>
+              <p class="photo-credit">Fotos: {photos.onePeso1976Obverse.credit} ({photos.onePeso1976Obverse.license}), vía Wikimedia Commons.</p>
+            </div>
+          ) : d.slug === '100-pesos' ? (
+            <figure>
+              <img src={photos.hundredMapucheDetail.src} alt={photos.hundredMapucheDetail.alt} width="500" height="500" loading="lazy" />
+              <figcaption>{photos.hundredMapucheDetail.caption} Foto: {photos.hundredMapucheDetail.credit} ({photos.hundredMapucheDetail.license}), vía <a href={photos.hundredMapucheDetail.sourcePage} rel="noopener">Wikimedia Commons</a>.</figcaption>
+            </figure>
+          ) : d.slug === '5-pesos' ? (
+            <figure>
+              <img src={photos.bancoCentralSet.src} alt={photos.bancoCentralSet.alt} width="1000" height="594" loading="lazy" />
+              <figcaption>{photos.bancoCentralSet.caption} Foto: {photos.bancoCentralSet.credit} ({photos.bancoCentralSet.license}).</figcaption>
+            </figure>
+          ) : (
+            <CoinDisc label={d.label} motifLabel={rep.portrait} color={rep.color} diameterMm={rep.diameterMm} caption="Representación esquemática del tipo más difundido; la fotografía de referencia está enlazada en cada tipo." />
+          )}
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="tipos">
+      <div class="container">
+        <h2 class="section-heading reveal">Tipos y variantes de cuño</h2>
+        <div class="types-grid">
+          {d.types.map((t, i) => (
+            <article class={`card-glass type-card reveal reveal-delay-${(i % 2) + 1}`}>
+              <h3>{t.era}</h3>
+              <dl class="spec-list">
+                <div><dt>Anverso</dt><dd>{t.portrait}</dd></div>
+                <div><dt>Diámetro</dt><dd>{t.diameterMm} mm</dd></div>
+                <div><dt>Composición</dt><dd>{t.composition}</dd></div>
+                <div><dt>Canto</dt><dd>{t.edge}</dd></div>
+                <div><dt>Referencia</dt><dd>KM {t.km}</dd></div>
+              </dl>
+              <p class="type-note">{t.note}</p>
+              <p class="type-source">Foto de referencia y detalle en <a href={t.sourceUrl} rel="noopener">World Coins Catalog</a>.</p>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="acuna">
+      <div class="container">
+        <h2 class="section-heading reveal">Cantidad acuñada por año</h2>
+        <p class="section-subtitle reveal">Comparación visual dentro de la denominación (máximo: {formatMintage(maxMintage)} en un año). «Sin dato» indica que la fuente consultada no publica la cifra para ese año.</p>
+        <div class="card-glass chart reveal">
+          {chart.map(({ entry, row }) => (
+            <a class="chart-row" href={`/es/numismatica/${d.slug}/${entry.year}/`}>
+              <span class="chart-year">{entry.year}</span>
+              <span class="chart-track">
+                <span
+                  class="chart-bar"
+                  style={`width:${row?.mintage ? Math.max(2, Math.round((row.mintage / maxMintage) * 100)) : 0}%`}
+                ></span>
+              </span>
+              <span class="chart-value">{row ? formatMintage(row.mintage) : 'Sin dato'}</span>
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="anos">
+      <div class="container">
+        <h2 class="section-heading reveal">Fichas por año</h2>
+        <div class="card-glass table-wrap reveal">
+          <table>
+            <thead>
+              <tr><th>Año</th><th>Acuñación según variante</th><th>Referencia UNC aprox.</th><th></th></tr>
+            </thead>
+            <tbody>
+              {entries.map((e) => {
+                let bestUsd: number | null = null;
+                for (const y of e.years) {
+                  if (y.uncRefUSD !== null && (bestUsd === null || y.uncRefUSD > bestUsd)) bestUsd = y.uncRefUSD;
+                }
+                const clp = usdToClpRef(bestUsd);
+                const refLabel = clp !== null ? '≈ ' + formatCLP(clp) : 'Sin valor en la fuente';
+                return (
+                  <tr>
+                    <td><strong>{e.year}</strong></td>
+                    <td>{e.years.map((y) => formatMintage(y.mintage)).join(' · ')}</td>
+                    <td>{refLabel}</td>
+                    <td><a href={`/es/numismatica/${d.slug}/${e.year}/`}>Ver ficha</a></td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+        <p class="table-note reveal">
+          Valores referenciales de catálogo internacional (UNC), convertidos a CLP con fines orientativos.
+          Metodología, límites y aviso de no-tasación en <a href="/es/numismatica/metodologia/">Metodología</a>.
+          ¿Sospechas un error? Contrástalo en <a href="/es/numismatica/errores/">errores frecuentes</a> antes de publicar o comprar.
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <Footer lang="es" />
+</BaseLayout>
+
+<style>
+  .den-hero {
+    padding-top: calc(var(--nav-height) + 5rem);
+    padding-bottom: 3rem;
+    border-bottom: 1px solid var(--clr-border);
+  }
+  .den-hero__grid {
+    display: grid;
+    grid-template-columns: 1.1fr 0.9fr;
+    gap: 2.5rem;
+    align-items: center;
+  }
+  .den-hero__meta {
+    color: var(--clr-text-muted);
+    font-size: 0.92rem;
+  }
+  .den-hero__ctas {
+    display: flex;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    margin-top: 1.25rem;
+  }
+  .den-hero__visual figure {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .den-hero__visual img {
+    max-width: 100%;
+    height: auto;
+    border-radius: 1rem;
+    border: 1px solid var(--clr-border);
+  }
+  .den-hero__visual figcaption {
+    font-size: 0.85rem;
+    color: var(--clr-text-muted);
+    text-align: center;
+  }
+  .photo-pair {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+  }
+  .photo-credit {
+    grid-column: 1 / -1;
+    font-size: 0.75rem;
+    color: var(--clr-text-faint);
+    text-align: center;
+  }
+  .types-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--sp-6);
+    margin-top: 1.5rem;
+  }
+  .spec-list {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem 1rem;
+    margin: 0.75rem 0;
+  }
+  .spec-list dt {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--clr-text-faint);
+  }
+  .spec-list dd {
+    margin: 0.15rem 0 0;
+    font-size: 0.9rem;
+    color: var(--clr-text);
+  }
+  .type-note {
+    color: var(--clr-text-muted);
+    font-size: 0.92rem;
+    line-height: 1.6;
+  }
+  .type-source {
+    font-size: 0.82rem;
+    color: var(--clr-text-faint);
+  }
+  .chart {
+    padding: 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    margin-top: 1.5rem;
+  }
+  .chart-row {
+    display: grid;
+    grid-template-columns: 3.5rem 1fr 11rem;
+    align-items: center;
+    gap: 0.75rem;
+    text-decoration: none;
+    color: var(--clr-text-muted);
+    font-size: 0.88rem;
+    padding: 0.2rem 0.25rem;
+    border-radius: 0.4rem;
+  }
+  .chart-row:hover {
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--clr-text);
+  }
+  .chart-year {
+    font-weight: 700;
+    color: var(--clr-text);
+  }
+  .chart-track {
+    height: 0.85rem;
+    background: rgba(255, 255, 255, 0.06);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .chart-bar {
+    display: block;
+    height: 100%;
+    background: linear-gradient(90deg, var(--clr-accent), #9d8bff);
+    border-radius: 999px;
+  }
+  .chart-value {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+  .table-wrap {
+    padding: 0.5rem 1.25rem;
+    margin-top: 1.5rem;
+    overflow-x: auto;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.92rem;
+  }
+  th, td {
+    padding: 0.65rem 0.5rem;
+    text-align: left;
+    border-bottom: 1px solid var(--clr-border);
+    color: var(--clr-text-muted);
+  }
+  th {
+    color: var(--clr-text);
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .table-note {
+    margin-top: 1rem;
+    font-size: 0.88rem;
+    color: var(--clr-text-faint);
+  }
+  @media (max-width: 900px) {
+    .den-hero__grid,
+    .types-grid {
+      grid-template-columns: 1fr;
+    }
+    .chart-row {
+      grid-template-columns: 3rem 1fr 8rem;
+    }
+  }
+</style>

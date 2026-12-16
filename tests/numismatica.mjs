@@ -1,0 +1,156 @@
+#!/usr/bin/env node
+/**
+ * Numismática de Chile — catálogo invariants.
+ * Run: node tests/numismatica.mjs           (source/data checks)
+ * Run: node tests/numismatica.mjs --built   (source + dist output checks)
+ */
+
+import { existsSync, readFileSync } from 'fs';
+import { join } from 'path';
+
+const ROOT = new URL('..', import.meta.url).pathname.replace(/\/$/, '');
+const BUILT = process.argv.includes('--built');
+
+let passed = 0;
+let failed = 0;
+const failures = [];
+
+function assert(name, condition, detail = '') {
+  if (condition) {
+    console.log(`  ✓  ${name}`);
+    passed++;
+  } else {
+    console.log(`  ✗  ${name}${detail ? '\n       → ' + detail : ''}`);
+    failed++;
+    failures.push(name);
+  }
+}
+
+function read(relPath) {
+  const abs = join(ROOT, relPath);
+  return existsSync(abs) ? readFileSync(abs, 'utf8') : null;
+}
+
+const data = await import(join(ROOT, 'src/data/numismatica.ts'));
+
+const { denominations, coinYearEntries, coinErrors, photos, numismaticaRouteGroups } = data;
+const groupPaths = new Set(numismaticaRouteGroups.map((g) => g.paths.es));
+
+// ─── Data model ─────────────────────────────────────────────────────────────
+
+console.log('\n── Numismática: catálogo');
+assert(
+  'six denominations 1/5/10/50/100/500',
+  JSON.stringify(denominations.map((d) => d.value)) === JSON.stringify([1, 5, 10, 50, 100, 500]),
+  `got ${denominations.map((d) => d.value).join(',')}`,
+);
+
+assert(
+  'every denomination has types with years in 1975..2026',
+  denominations.every(
+    (d) =>
+      d.types.length >= 1 &&
+      d.types.every(
+        (t) =>
+          t.years.length >= 1 &&
+          t.years.every((y) => y.year >= 1975 && y.year <= 2026 && (y.mintage === null || y.mintage > 0)),
+      ),
+  ),
+);
+
+const entries = coinYearEntries();
+assert('year entries exceed 150 (full modern catalog)', entries.length > 150, `got ${entries.length}`);
+
+assert(
+  'year entries are unique per denomination-year',
+  new Set(entries.map((e) => `${e.denomination.slug}-${e.year}`)).size === entries.length,
+);
+
+const find = (slug, year) => entries.find((e) => e.denomination.slug === slug && e.year === year);
+assert('$50 2008 entry exists (CHIIE year)', !!find('50-pesos', 2008));
+assert('$100 2025 commemorative entry exists', !!find('100-pesos', 2025));
+
+const centennial = find('100-pesos', 2025);
+assert(
+  '$100 2025 mintage is the announced 30,000,000',
+  centennial?.years.some((y) => y.mintage === 30000000),
+  centennial ? JSON.stringify(centennial.years) : 'entry missing',
+);
+
+assert(
+  'CHIIE error is documented',
+  coinErrors.some((e) => e.anchor === 'chiie' && e.detail.includes('CHIIE')),
+);
+
+assert(
+  'every local photo carries a license credit',
+  Object.values(photos).every((p) => p.credit && p.license && p.sourcePage.startsWith('https://commons.wikimedia.org/')),
+);
+
+// ─── Routing ────────────────────────────────────────────────────────────────
+
+console.log('\n── Numismática: rutas');
+const routesSrc = read('src/data/routes.ts') || '';
+assert('routes.ts registers generated numismatica groups', routesSrc.includes('numismaticaRouteGroups'));
+
+assert(
+  'every year entry resolves to a route group',
+  entries.every((e) => groupPaths.has(`/es/numismatica/${e.denomination.slug}/${e.year}/`)),
+);
+
+for (const path of [
+  '/es/numismatica/',
+  '/es/numismatica/errores/',
+  '/es/numismatica/conservacion/',
+  '/es/numismatica/identificar/',
+  '/es/numismatica/metodologia/',
+  ...denominations.map((d) => `/es/numismatica/${d.slug}/`),
+]) {
+  assert(`route group for ${path}`, groupPaths.has(path));
+}
+
+assert(
+  'footer links the section (ES)',
+  (read('src/components/Footer.astro') || '').includes('/es/numismatica/'),
+);
+
+// ─── Built output ───────────────────────────────────────────────────────────
+
+if (BUILT) {
+  console.log('\n── Numismática: salida compilada');
+  const hub = read('dist/es/numismatica/index.html');
+  assert('[built] hub exists', !!hub, 'run npm run build first');
+  assert('[built] hub mentions CHIIE and denominations', !!hub && hub.includes('CHIIE') && hub.includes('/es/numismatica/100-pesos/'));
+
+  for (const rel of [
+    'dist/es/numismatica/errores/index.html',
+    'dist/es/numismatica/conservacion/index.html',
+    'dist/es/numismatica/identificar/index.html',
+    'dist/es/numismatica/metodologia/index.html',
+    'dist/es/numismatica/50-pesos/2008/index.html',
+    'dist/es/numismatica/100-pesos/1991/index.html',
+    'dist/es/numismatica/10-pesos/1976/index.html',
+    'dist/es/numismatica/100-pesos/2025/index.html',
+  ]) {
+    assert(`[built] ${rel} exists`, !!read(rel));
+  }
+
+  const chiiePage = read('dist/es/numismatica/50-pesos/2008/index.html') || '';
+  assert('[built] $50 2008 warns about CHIIE', chiiePage.includes('CHIIE'));
+
+  const sitemap = read('dist/sitemap-0.xml') || read('dist/sitemap.xml') || '';
+  assert(
+    '[built] sitemap includes numismatica year pages',
+    sitemap.includes('https://tooltician.com/es/numismatica/50-pesos/2008/') &&
+      sitemap.includes('https://tooltician.com/es/numismatica/100-pesos/1991/'),
+  );
+
+  const localImg = 'dist/images/numismatica/monedas-1-y-5-pesos.jpg';
+  assert('[built] local photo copied to dist', existsSync(join(ROOT, localImg)));
+}
+
+console.log(`\n${passed} passed, ${failed} failed`);
+if (failed) {
+  console.log('Failures:', failures.join(' | '));
+  process.exit(1);
+}

@@ -20,6 +20,8 @@ Tooltician provides operations teams, founders, and finance teams with high-reli
   - Portfolio, track record, and intake brief for English-speaking clients.
 - **Spanish Home:** [tooltician.com/es](https://tooltician.com/es/)
   - Evidencia de trabajo en producción y brief para el mercado hispanohablante.
+- **Numismática de Chile (ES-only):** [tooltician.com/es/numismatica/](https://tooltician.com/es/numismatica/)
+  - Free catalog of modern Chilean coins (1975–today): mintage by year, variants, common mint errors vs. circulation damage, conservation grades, and dated catalogue reference values with sources.
 - **Python Automation & Data Pipelines**
   - Robust, automated workflows that replace manual data entry and fragile scripts.
   - EN: [Python Automation](https://tooltician.com/en/services/python-automation/)

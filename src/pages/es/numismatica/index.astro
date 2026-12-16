@@ -1,0 +1,535 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import Navbar from '../../../components/Navbar.astro';
+import Footer from '../../../components/Footer.astro';
+import CoinDisc from '../../../components/CoinDisc.astro';
+import NumismaticaIdentifier from '../../../components/NumismaticaIdentifier.astro';
+import {
+  alternatesFor,
+} from '../../../data/routes';
+import {
+  coinYearEntries,
+  commonQuestions,
+  denominations,
+  formatMintage,
+  photos,
+} from '../../../data/numismatica';
+import '../../../styles/global.css';
+
+const canonical = 'https://tooltician.com/es/numismatica/';
+const alternates = alternatesFor('numismatica-hub');
+
+const navItems = [
+  { href: '#denominaciones', label: 'Denominaciones' },
+  { href: '#buscador', label: 'Buscar por año' },
+  { href: '#identificar', label: 'Identificar' },
+  { href: '/es/numismatica/errores/', label: 'Errores' },
+  { href: '#faq', label: 'FAQ' },
+];
+
+const entries = coinYearEntries();
+
+const repType: Record<string, number> = {
+  '1-peso': -1,
+  '5-pesos': -1,
+  '10-pesos': -1,
+  '50-pesos': -1,
+  '100-pesos': 2,
+  '500-pesos': 0,
+};
+const motifShort: Record<string, string> = {
+  ohiggins: 'O’Higgins',
+  mapuche: 'Mapuche',
+  silva: 'Silva Henríquez',
+  alegoria: 'Libertad',
+  escudo: 'Laureles',
+  'escudo-grande': 'Escudo',
+  centenario: 'Centenario BCCh',
+};
+
+const featured = entries
+  .flatMap((e) => e.years.filter((y) => y.mintage !== null).map((y) => ({ e, y })))
+  .sort((a, b) => (a.y.mintage as number) - (b.y.mintage as number))
+  .slice(0, 6);
+
+const collectionJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  name: 'Numismática de Chile: catálogo de monedas modernas',
+  url: canonical,
+  inLanguage: 'es',
+  isPartOf: { '@type': 'WebSite', name: 'Tooltician', url: 'https://tooltician.com/' },
+  mainEntity: {
+    '@type': 'ItemList',
+    numberOfItems: denominations.length,
+    itemListElement: denominations.map((d, i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      item: {
+        '@type': 'Thing',
+        name: `${d.name} de Chile`,
+        url: `https://tooltician.com/es/numismatica/${d.slug}/`,
+        description: d.intro,
+      },
+    })),
+  },
+};
+
+const faqJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: commonQuestions.map(([q, a]) => ({
+    '@type': 'Question',
+    name: q,
+    acceptedAnswer: { '@type': 'Answer', text: a },
+  })),
+};
+
+const breadcrumbJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Tooltician', item: 'https://tooltician.com/es/' },
+    { '@type': 'ListItem', position: 2, name: 'Numismática de Chile', item: canonical },
+  ],
+};
+---
+<BaseLayout
+  title="Numismática de Chile: monedas por año, acuñación y valor | Tooltician"
+  description="Monedas chilenas modernas (1975–hoy) por año: acuñación, variantes, errores frecuentes, conservación y valores referenciales fechados. ¿Vale algo?"
+  lang="es"
+  canonical={canonical}
+  alternates={alternates}
+  hasForm={true}
+>
+  <Fragment slot="head">
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(collectionJsonLd)} />
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(faqJsonLd)} />
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(breadcrumbJsonLd)} />
+  </Fragment>
+
+  <Navbar lang="es" items={navItems} ctaHref="#buscador" ctaLabel="Buscar mi moneda" />
+
+  <main id="main">
+    <section class="num-hero" id="hero">
+      <div class="container num-hero__grid">
+        <div>
+          <span class="section-eyebrow reveal">Numismática de Chile</span>
+          <h1 class="section-title enter-now enter-now--delay-1">¿Esta moneda vale algo? Revisa el año, la acuñación y el estado</h1>
+          <div class="divider reveal"></div>
+          <p class="section-subtitle reveal reveal-delay-2">
+            Catálogo de las monedas chilenas modernas (1975–hoy) año por año: cuánto se acuñó, qué
+            variantes y errores existen, cómo distinguir el desgaste de un error real y valores
+            referenciales de catálogo, siempre con su fuente y su fecha.
+          </p>
+          <div class="num-hero__ctas reveal reveal-delay-3">
+            <a class="btn btn-primary" href="#buscador">Buscar por denominación y año</a>
+            <a class="btn btn-ghost" href="#identificar">No sé qué moneda es</a>
+          </div>
+        </div>
+        <figure class="num-hero__photo reveal reveal-delay-2">
+          <img src={photos.bancoCentralSet.src} alt={photos.bancoCentralSet.alt} width="1000" height="594" loading="eager" />
+          <figcaption>
+            {photos.bancoCentralSet.caption}
+            <span class="photo-credit">Foto: {photos.bancoCentralSet.credit} ({photos.bancoCentralSet.license}), vía <a href={photos.bancoCentralSet.sourcePage} rel="noopener">Wikimedia Commons</a>.</span>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="section" id="vale-algo">
+      <div class="container">
+        <h2 class="section-heading reveal">El chequeo rápido de 4 pasos</h2>
+        <div class="steps-grid">
+          <article class="card-glass step-card reveal">
+            <h3>1. Denominación y año</h3>
+            <p>Lee el valor facial y el año en el reverso. Con eso ya puedes abrir la ficha exacta de tu moneda.</p>
+          </article>
+          <article class="card-glass step-card reveal reveal-delay-1">
+            <h3>2. Acuñación de ese año</h3>
+            <p>Si ese año se acuñaron millones, la pieza común apenas supera el valor nominal. Si fueron pocos millones, empieza el interés.</p>
+          </article>
+          <article class="card-glass step-card reveal reveal-delay-2">
+            <h3>3. ¿Error real o desgaste?</h3>
+            <p>Compara con la sección de <a href="/es/numismatica/errores/">errores frecuentes</a>: gran parte de lo que se publica como “error” es desgaste, golpes o limpieza.</p>
+          </article>
+          <article class="card-glass step-card reveal reveal-delay-3">
+            <h3>4. Estado de conservación</h3>
+            <p>Una moneda sin circular de un año escaso es otra pieza. Revisa la <a href="/es/numismatica/conservacion/">guía de estados</a> antes de poner precio.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="denominaciones">
+      <div class="container">
+        <h2 class="section-heading reveal">Monedas por denominación</h2>
+        <p class="section-subtitle reveal">Seis denominaciones, 1975–hoy. Cada una abre su catálogo año por año con variantes, acuñación y valores referenciales.</p>
+        <div class="denom-grid">
+          {denominations.map((d, i) => {
+            const years = d.types.flatMap((t) => t.years.map((y) => y.year));
+            const rep = (d.types[repType[d.slug] ?? -1] ?? d.types[0])!;
+            return (
+              <article class={`card-glass denom-card reveal reveal-delay-${(i % 2) + 1}`}>
+                {d.slug === '100-pesos' ? (
+                  <figure class="coin-disc-figure">
+                    <img class="denom-photo" src={photos.hundredMapucheDetail.src} alt={photos.hundredMapucheDetail.alt} width="500" height="500" loading="lazy" />
+                    <figcaption>Detalle de la $100 mapuche. Foto: {photos.hundredMapucheDetail.credit} ({photos.hundredMapucheDetail.license}).</figcaption>
+                  </figure>
+                ) : (
+                  <CoinDisc label={d.label} motifLabel={motifShort[rep.motif] ?? ''} color={rep.color} diameterMm={rep.diameterMm} />
+                )}
+                <h3 class="card-title"><a href={`/es/numismatica/${d.slug}/`}>{d.label} — {d.name}</a></h3>
+                <p class="denom-card__meta">{Math.min(...years)}–{Math.max(...years)} · {d.types.length} tipos · {d.nickname !== '—' && d.nickname}</p>
+                <p class="denom-card__summary">{d.intro}</p>
+                <a class="btn btn-ghost btn-sm" href={`/es/numismatica/${d.slug}/`}>Ver años y acuñación</a>
+              </article>
+            );
+          })}
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="buscador">
+      <div class="container">
+        <h2 class="section-heading reveal">Busca tu moneda por año</h2>
+        <p class="section-subtitle reveal">Escribe la denominación o el año (por ejemplo: «100 1991»). Cada ficha muestra la acuñación de ese año, sus variantes y el nivel de valor referencial.</p>
+        <div class="card-glass search-box reveal">
+          <label for="coin-search">Moneda buscada</label>
+          <input id="coin-search" type="search" placeholder="Ej.: 50 2008, 10 1976, 500 2000…" autocomplete="off" />
+          <p class="search-count" data-search-count aria-live="polite"></p>
+          <div class="year-chips">
+            {entries.map((e) => (
+              <a
+                class="year-chip"
+                href={`/es/numismatica/${e.denomination.slug}/${e.year}/`}
+                data-search={`${e.denomination.label} ${e.denomination.value} ${e.year} ${e.variants.map((v) => v.portrait).join(' ')}`}
+              >
+                {e.denomination.label} · {e.year}
+              </a>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="identificar">
+      <div class="container">
+        <h2 class="section-heading reveal">Identifícala sin saber el año</h2>
+        <p class="section-subtitle reveal">Si solo tienes la moneda en la mano: elige color, tamaño y motivo que ves. Acotamos los tipos posibles y de ahí saltas a su catálogo.</p>
+        <div class="reveal">
+          <NumismaticaIdentifier idPrefix="hub" />
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="coleccionables">
+      <div class="container">
+        <h2 class="section-heading reveal">Las que se buscan: acuñaciones más bajas</h2>
+        <p class="section-subtitle reveal">Los años con menos ejemplares acuñados de cada denominación. Ojo: acuñación baja no basta — el valor también exige buen estado y demanda.</p>
+        <div class="featured-list reveal">
+          {featured.map(({ e, y }) => (
+            <a class="featured-item" href={`/es/numismatica/${e.denomination.slug}/${e.year}/`}>
+              <strong>{e.denomination.label} {e.year}</strong>
+              <span>{formatMintage(y.mintage)} acuñadas · {y.mint}</span>
+            </a>
+          ))}
+          <a class="featured-item featured-item--hot" href="/es/numismatica/errores/#chiie">
+            <strong>$50 2008 con la leyenda “CHIIE”</strong>
+            <span>El error tipográfico más famoso del catálogo moderno</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="faq">
+      <div class="container">
+        <h2 class="section-heading reveal">Preguntas frecuentes de los grupos</h2>
+        {commonQuestions.map(([q, a], i) => (
+          <details class={`faq-item card-glass reveal reveal-delay-${(i % 2) + 1}`}>
+            <summary>{q}</summary>
+            <p>{a}</p>
+          </details>
+        ))}
+        <p class="method-link reveal">
+          ¿De dónde salen los valores? Revisa la <a href="/es/numismatica/metodologia/">metodología, fuentes y límites</a> de este catálogo.
+        </p>
+      </div>
+    </section>
+
+    <section class="section" id="aportar">
+      <div class="container">
+        <div class="card-glass contribute reveal">
+          <h2 class="section-heading">Correcciones y fotografías</h2>
+          <p>¿Viste una acuñación distinta, una variante no listada o tienes una foto nítida de anverso/reverso? Envíala: se revisa antes de publicar y se acredita a quien corresponda.</p>
+          <form class="contribute-form" action="https://formspree.io/f/mgorrygb" method="POST">
+            <input type="hidden" name="_subject" value="Numismática: corrección o fotografía" />
+            <div class="field">
+              <label for="num-denom">Denominación y año (si lo sabes)</label>
+              <input id="num-denom" name="denominacion" type="text" placeholder="Ej.: $50 de 2008" />
+            </div>
+            <div class="field">
+              <label for="num-type">Tipo de aporte</label>
+              <select id="num-type" name="tipo">
+                <option>Corrección de un dato</option>
+                <option>Fotografía de anverso</option>
+                <option>Fotografía de reverso</option>
+                <option>Variante o error no listado</option>
+                <option>Otra consulta</option>
+              </select>
+            </div>
+            <div class="field field--full">
+              <label for="num-msg">Detalle</label>
+              <textarea id="num-msg" name="mensaje" rows="4" required placeholder="Cuéntanos qué debería corregirse o adjunta en el mensaje cómo contactarte para recibir la foto."></textarea>
+            </div>
+            <div class="field">
+              <label for="num-mail">Correo (opcional, solo para responderte)</label>
+              <input id="num-mail" name="email" type="email" autocomplete="email" />
+            </div>
+            <div class="field field--actions">
+              <button class="btn btn-primary" type="submit">Enviar para revisión</button>
+            </div>
+          </form>
+          <p class="contribute-note">Este catálogo no compra monedas ni realiza tasaciones individuales. Los envíos se moderan antes de publicarse.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <Footer lang="es" />
+</BaseLayout>
+
+<script is:inline src="/assets/js/numismatica-search.js" defer></script>
+
+<style>
+  .num-hero {
+    padding-top: calc(var(--nav-height) + 5rem);
+    padding-bottom: 3rem;
+    border-bottom: 1px solid var(--clr-border);
+  }
+  .num-hero__grid {
+    display: grid;
+    grid-template-columns: 1.1fr 0.9fr;
+    gap: 2.5rem;
+    align-items: center;
+  }
+  .num-hero__ctas {
+    display: flex;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    margin-top: 1.25rem;
+  }
+  .num-hero__photo {
+    margin: 0;
+  }
+  .num-hero__photo img {
+    width: 100%;
+    height: auto;
+    border-radius: 1rem;
+    border: 1px solid var(--clr-border);
+  }
+  .num-hero__photo figcaption {
+    margin-top: 0.6rem;
+    font-size: 0.85rem;
+    color: var(--clr-text-muted);
+  }
+  .photo-credit {
+    display: block;
+    margin-top: 0.25rem;
+    font-size: 0.75rem;
+    color: var(--clr-text-faint);
+  }
+  .steps-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--sp-5);
+  }
+  .step-card p {
+    color: var(--clr-text-muted);
+    font-size: 0.92rem;
+    line-height: 1.6;
+  }
+  .denom-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--sp-6);
+    margin-top: 2rem;
+  }
+  .denom-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+    align-items: center;
+    text-align: center;
+  }
+  .denom-card .card-title a {
+    color: var(--clr-text);
+    text-decoration: none;
+  }
+  .denom-card .card-title a:hover {
+    color: var(--clr-accent);
+  }
+  .denom-photo {
+    width: 150px;
+    height: 150px;
+    object-fit: cover;
+    border-radius: 50%;
+    border: 3px solid rgba(255, 255, 255, 0.35);
+  }
+  .denom-card__meta {
+    margin: 0;
+    font-size: 0.8rem;
+    color: var(--clr-text-faint);
+  }
+  .denom-card__summary {
+    margin: 0;
+    font-size: 0.9rem;
+    line-height: 1.6;
+    color: var(--clr-text-muted);
+    flex: 1;
+  }
+  .search-box {
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+  .search-box label {
+    font-weight: 600;
+  }
+  .search-box input[type='search'] {
+    padding: 0.7rem 0.9rem;
+    border-radius: 0.6rem;
+    border: 1px solid var(--clr-border);
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--clr-text);
+    font: inherit;
+    font-size: 1rem;
+  }
+  .search-count {
+    margin: 0;
+    min-height: 1.2em;
+    font-size: 0.85rem;
+    color: var(--clr-text-muted);
+  }
+  .year-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+  .year-chip {
+    padding: 0.35rem 0.7rem;
+    border: 1px solid var(--clr-border);
+    border-radius: 999px;
+    font-size: 0.85rem;
+    color: var(--clr-text-muted);
+    text-decoration: none;
+  }
+  .year-chip:hover {
+    color: var(--clr-accent);
+    border-color: var(--clr-accent);
+  }
+  .featured-list {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+  }
+  .featured-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    padding: 0.9rem 1rem;
+    border: 1px solid var(--clr-border);
+    border-radius: 0.75rem;
+    color: var(--clr-text);
+    text-decoration: none;
+  }
+  .featured-item span {
+    font-size: 0.82rem;
+    color: var(--clr-text-muted);
+  }
+  .featured-item:hover {
+    border-color: var(--clr-accent);
+  }
+  .featured-item--hot {
+    border-color: var(--clr-accent);
+  }
+  .faq-item {
+    padding: 1rem 1.25rem;
+    margin-bottom: 0.75rem;
+  }
+  .faq-item summary {
+    cursor: pointer;
+    font-weight: 700;
+    color: var(--clr-text);
+  }
+  .faq-item p {
+    color: var(--clr-text-muted);
+    line-height: 1.65;
+    margin-bottom: 0;
+  }
+  .method-link {
+    margin-top: 1.25rem;
+    color: var(--clr-text-muted);
+  }
+  .contribute {
+    padding: 2rem;
+  }
+  .contribute-form {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin-top: 1rem;
+  }
+  .contribute-form .field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+  .contribute-form .field--full {
+    grid-column: 1 / -1;
+  }
+  .contribute-form label {
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+  .contribute-form input,
+  .contribute-form select,
+  .contribute-form textarea {
+    padding: 0.6rem 0.75rem;
+    border-radius: 0.5rem;
+    border: 1px solid var(--clr-border);
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--clr-text);
+    font: inherit;
+    font-size: 0.92rem;
+  }
+  .field--actions {
+    justify-content: flex-end;
+  }
+  .contribute-note {
+    font-size: 0.82rem;
+    color: var(--clr-text-faint);
+  }
+  @media (max-width: 980px) {
+    .denom-grid,
+    .featured-list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .steps-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .num-hero__grid {
+      grid-template-columns: 1fr;
+    }
+  }
+  @media (max-width: 640px) {
+    .denom-grid,
+    .featured-list,
+    .steps-grid,
+    .contribute-form {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

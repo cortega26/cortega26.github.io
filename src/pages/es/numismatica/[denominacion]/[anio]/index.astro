@@ -42,10 +42,28 @@ const navItems = [
 ];
 
 const tier = valueTier(entry);
+let bestUsd: number | null = null;
+for (const y of years) {
+  if (y.uncRefUSD !== null && (bestUsd === null || y.uncRefUSD > bestUsd)) bestUsd = y.uncRefUSD;
+}
+const bestClp = usdToClpRef(bestUsd);
+const mintageSummary = years.map((y) => formatMintage(y.mintage)).join(' · ');
+const shareText = `Moneda de ${d.label} de ${year}: ${tier.label}. Acuñación: ${mintageSummary}.${bestClp !== null ? ` Ref. catálogo UNC ≈ ${formatCLP(bestClp)} (${PRICE_REF_DATE}).` : ''} Ficha: ${canonical}`;
 const siblings = coinYearEntries().filter((e) => e.denomination.slug === d.slug).sort((a, b) => a.year - b.year);
 const idx = siblings.findIndex((s) => s.year === year);
 const prev = idx > 0 ? siblings[idx - 1] : null;
 const next = idx < siblings.length - 1 ? siblings[idx + 1] : null;
+const lowMintage: { year: number; mintage: number }[] = [];
+for (const s of siblings) {
+  if (s.year === year) continue;
+  let m: number | null = null;
+  for (const y of s.years) {
+    if (y.mintage !== null && (m === null || y.mintage > m)) m = y.mintage;
+  }
+  if (m !== null) lowMintage.push({ year: s.year, mintage: m });
+}
+lowMintage.sort((a, b) => a.mintage - b.mintage);
+const lowestSiblings = lowMintage.slice(0, 5);
 const isChiieYear = d.slug === '50-pesos' && (year === 2008 || year === 2009);
 const show1976Photos = d.slug === '1-peso' && year === 1976;
 const yearPhotoKey = `${d.slug}-${year}`;
@@ -101,6 +119,7 @@ function money(usd: number | null): string {
   <Fragment slot="head">
     <script type="application/ld+json" is:inline set:html={JSON.stringify(breadcrumbJsonLd)} />
     <script type="application/ld+json" is:inline set:html={JSON.stringify(faqJsonLd)} />
+    <script is:inline src="/assets/js/numismatica-share.js" defer></script>
   </Fragment>
 
   <Navbar lang="es" items={navItems} ctaHref={`/es/numismatica/${d.slug}/`} ctaLabel={`Más ${d.label}`} />
@@ -144,6 +163,10 @@ function money(usd: number | null): string {
             No es una tasación: el precio real en Chile depende del estado, la variante exacta y el comprador.
             Ver <a href="/es/numismatica/metodologia/">metodología y límites</a>.
           </p>
+          <div class="share-row">
+            <button class="btn btn-ghost btn-sm" type="button" data-share-text={shareText}>Compartir resumen</button>
+            <span class="share-feedback" data-share-feedback aria-live="polite"></span>
+          </div>
         </div>
 
         <div class="card-glass table-wrap reveal reveal-delay-1">
@@ -244,6 +267,18 @@ function money(usd: number | null): string {
             <li>Revisa el <strong>estado</strong> con la <a href="/es/numismatica/conservacion/">guía de conservación</a>: una circulada común no alcanza los valores UNC de la tabla.</li>
             <li>Descarta daños: rayones, golpes, limpieza o corrosión. Contrasta con <a href="/es/numismatica/errores/">errores frecuentes</a>.</li>
             <li><strong>No la limpies.</strong> La superficie original es parte de su valor.</li>
+          </ul>
+        </div>
+
+        <div class="card-glass low-mintage reveal">
+          <h3>Otras acuñaciones bajas de {d.label}</h3>
+          <p>Si tu moneda no es de {year}, estos años de {d.label} se acuñaron en menor cantidad y suelen buscarse más:</p>
+          <ul>
+            {lowestSiblings.map((item) => (
+              <li>
+                <a href={`/es/numismatica/${d.slug}/${item.year}/`}>{d.label} {item.year}</a> — {formatMintage(item.mintage)} acuñadas
+              </li>
+            ))}
           </ul>
         </div>
 
@@ -443,6 +478,35 @@ function money(usd: number | null): string {
     color: var(--clr-text-muted);
     line-height: 1.7;
     margin-bottom: 0;
+  }
+  .share-row {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    margin-top: 0.75rem;
+  }
+  .share-feedback {
+    font-size: 0.85rem;
+    color: var(--clr-accent);
+  }
+  .low-mintage {
+    margin-top: 1.5rem;
+    padding: 1.5rem 1.75rem;
+  }
+  .low-mintage p {
+    color: var(--clr-text-muted);
+    font-size: 0.92rem;
+  }
+  .low-mintage ul {
+    margin: 0.5rem 0 0;
+    padding-left: 1.2rem;
+    color: var(--clr-text-muted);
+    line-height: 1.8;
+  }
+  .low-mintage a {
+    color: var(--clr-accent);
+    font-weight: 600;
   }
   .year-nav {
     display: flex;

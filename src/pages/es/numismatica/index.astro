@@ -11,8 +11,13 @@ import {
   coinYearEntries,
   commonQuestions,
   denominations,
+  formatCLP,
   formatMintage,
   photos,
+  typePhotos,
+  usdToClpRef,
+  valueTier,
+  yearPhotos,
 } from '../../../data/numismatica';
 import '../../../styles/global.css';
 
@@ -29,6 +34,32 @@ const navItems = [
 
 const entries = coinYearEntries();
 const finderYears = Array.from({ length: 2026 - 1975 + 1 }, (_, i) => 1975 + i);
+
+const finderEntries = entries.map((e) => {
+  const tier = valueTier(e);
+  let bestUsd: number | null = null;
+  for (const y of e.years) {
+    if (y.uncRefUSD !== null && (bestUsd === null || y.uncRefUSD > bestUsd)) bestUsd = y.uncRefUSD;
+  }
+  const bestClp = usdToClpRef(bestUsd);
+  let mintage: number | null = null;
+  for (const y of e.years) {
+    if (y.mintage !== null && (mintage === null || y.mintage > mintage)) mintage = y.mintage;
+  }
+  const photo = yearPhotos[`${e.denomination.slug}-${e.year}`] ?? typePhotos[e.variants[0]?.wcSlug ?? ''] ?? '';
+  return {
+    slug: e.denomination.slug,
+    year: e.year,
+    label: e.denomination.label,
+    name: e.denomination.name,
+    href: `/es/numismatica/${e.denomination.slug}/${e.year}/`,
+    tierLabel: tier.label,
+    tierDetail: tier.detail,
+    mintageText: formatMintage(mintage),
+    refText: bestClp !== null ? `≈ ${formatCLP(bestClp)}` : 'Sin valor referencial en la fuente',
+    photo,
+  };
+});
 
 const repType: Record<string, number> = {
   '1-peso': -1,
@@ -114,7 +145,7 @@ const breadcrumbJsonLd = {
             referenciales de catálogo, siempre con su fuente y su fecha.
           </p>
           <div class="num-hero__ctas reveal reveal-delay-3">
-            <a class="btn btn-primary" href="#buscador">Buscar por denominación y año</a>
+            <a class="btn btn-primary" href="#buscador">¿Vale algo? Consulta en 2 datos</a>
             <a class="btn btn-ghost" href="#identificar">No sé qué moneda es</a>
           </div>
         </div>
@@ -179,7 +210,7 @@ const breadcrumbJsonLd = {
     <section class="section" id="buscador">
       <div class="container">
         <h2 class="section-heading reveal">Busca tu moneda por año</h2>
-        <p class="section-subtitle reveal">Elige la denominación y el año de tu moneda. Si ambos coinciden con una ficha del catálogo, el botón «Buscar» te lleva directo a ella; si no, filtra la lista de abajo. Cada ficha muestra la acuñación de ese año, sus variantes y el nivel de valor referencial.</p>
+        <p class="section-subtitle reveal">Elige la denominación y el año de tu moneda y pulsa «Buscar»: verás el veredicto al instante (nivel de valor referencial, acuñación del año y foto), con enlace a la ficha completa. Si la combinación no existe en el catálogo, la lista de abajo se filtra para mostrarte lo disponible.</p>
         <div class="card-glass search-box reveal">
           <form id="coin-finder" class="finder-form" method="get">
             <div class="field">
@@ -205,16 +236,24 @@ const breadcrumbJsonLd = {
             </div>
           </form>
           <p class="search-count" data-search-count aria-live="polite"></p>
+          <div class="finder-result" id="finder-result" hidden></div>
+          <p class="finder-or">O filtra la lista completa:</p>
           <div class="year-chips">
-            {entries.map((e) => (
+            {finderEntries.map((e) => (
               <a
                 class="year-chip"
-                href={`/es/numismatica/${e.denomination.slug}/${e.year}/`}
-                data-denom={e.denomination.slug}
+                href={e.href}
+                data-denom={e.slug}
                 data-year={e.year}
-                data-search={`${e.denomination.label} ${e.denomination.value} ${e.year} ${e.variants.map((v) => v.portrait).join(' ')}`}
+                data-label={e.label}
+                data-name={e.name}
+                data-tier={e.tierLabel}
+                data-detail={e.tierDetail}
+                data-mintage={e.mintageText}
+                data-ref={e.refText}
+                data-photo={e.photo}
               >
-                {e.denomination.label} · {e.year}
+                {e.label} · {e.year}
               </a>
             ))}
           </div>
@@ -460,6 +499,50 @@ const breadcrumbJsonLd = {
     .finder-submit {
       width: 100%;
     }
+  }
+  .finder-result {
+    border: 1px solid var(--clr-accent);
+    border-radius: 0.85rem;
+    padding: 1rem 1.1rem;
+    background: rgba(255, 255, 255, 0.03);
+    display: grid;
+    grid-template-columns: 150px 1fr;
+    gap: 1.1rem;
+    align-items: center;
+  }
+  .finder-result[hidden] {
+    display: none;
+  }
+  .finder-result img {
+    width: 150px;
+    height: 110px;
+    object-fit: contain;
+    background: #fff;
+    border-radius: 10px;
+    border: 1px solid var(--clr-border);
+  }
+  .finder-result__body h3 {
+    margin: 0 0 0.25rem;
+    font-size: 1.1rem;
+    color: var(--clr-text);
+  }
+  .finder-result__tier {
+    color: var(--clr-accent);
+    font-weight: 700;
+    margin: 0 0 0.35rem;
+  }
+  .finder-result__body p {
+    margin: 0.15rem 0;
+    font-size: 0.9rem;
+    color: var(--clr-text-muted);
+  }
+  .finder-result__body .btn {
+    margin-top: 0.6rem;
+  }
+  .finder-or {
+    margin: 0;
+    font-size: 0.82rem;
+    color: var(--clr-text-faint);
   }
   .search-count {
     margin: 0;

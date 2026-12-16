@@ -149,6 +149,10 @@ if (BUILT) {
     '[built] hub finder has denomination and year selects',
     !!hub && hub.includes('id="finder-denom"') && hub.includes('id="finder-year"'),
   );
+  assert(
+    '[built] hub finder ships instant verdict data and share script exists',
+    !!hub && hub.includes('id="finder-result"') && hub.includes('data-tier=') && (read('dist/assets/js/numismatica-share.js') || '').length > 100,
+  );
   assert('[built] hub mentions CHIIE and denominations', !!hub && hub.includes('CHIIE') && hub.includes('/es/numismatica/100-pesos/'));
 
   for (const rel of [
@@ -166,6 +170,11 @@ if (BUILT) {
 
   const chiiePage = read('dist/es/numismatica/50-pesos/2008/index.html') || '';
   assert('[built] $50 2008 warns about CHIIE', chiiePage.includes('CHIIE'));
+  const fiche1991 = read('dist/es/numismatica/100-pesos/1991/index.html') || '';
+  assert(
+    '[built] year fiche has share summary button and low-mintage suggestions',
+    fiche1991.includes('data-share-text=') && fiche1991.includes('Otras acuñaciones bajas de $100') && fiche1991.includes('/es/numismatica/100-pesos/1989/'),
+  );
   assert(
     '[built] year fiche embeds its specific-year photo and denom table has thumbs',
     (read('dist/es/numismatica/100-pesos/1991/index.html') || '').includes('/images/numismatica/anos/100-pesos-1991.avif') &&

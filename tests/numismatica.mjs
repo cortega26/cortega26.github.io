@@ -150,8 +150,8 @@ if (BUILT) {
     !!hub && hub.includes('id="finder-denom"') && hub.includes('id="finder-year"'),
   );
   assert(
-    '[built] hub finder ships instant verdict data and share script exists',
-    !!hub && hub.includes('id="finder-result"') && hub.includes('data-tier=') && (read('dist/assets/js/numismatica-share.js') || '').length > 100,
+    '[built] hub finder ships instant verdict data, cards container and share script',
+    !!hub && hub.includes('id="finder-result"') && hub.includes('id="finder-cards"') && hub.includes('data-tier=') && !hub.includes('year-chip') && (read('dist/assets/js/numismatica-share.js') || '').length > 100,
   );
   assert('[built] hub mentions CHIIE and denominations', !!hub && hub.includes('CHIIE') && hub.includes('/es/numismatica/100-pesos/'));
 

@@ -210,7 +210,7 @@ const breadcrumbJsonLd = {
     <section class="section" id="buscador">
       <div class="container">
         <h2 class="section-heading reveal">Busca tu moneda por año</h2>
-        <p class="section-subtitle reveal">Elige la denominación y el año de tu moneda y pulsa «Buscar»: verás el veredicto al instante (nivel de valor referencial, acuñación del año y foto), con enlace a la ficha completa. Si la combinación no existe en el catálogo, la lista de abajo se filtra para mostrarte lo disponible.</p>
+        <p class="section-subtitle reveal">Elige la denominación y el año de tu moneda y pulsa «Buscar». Verás al instante el nivel de valor, la acuñación de ese año, una foto y el enlace a la ficha completa.</p>
         <div class="card-glass search-box reveal">
           <form id="coin-finder" class="finder-form" method="get">
             <div class="field">
@@ -235,26 +235,23 @@ const breadcrumbJsonLd = {
               <button class="btn btn-primary finder-submit" type="submit">Buscar</button>
             </div>
           </form>
-          <p class="search-count" data-search-count aria-live="polite"></p>
+          <p class="search-count" data-search-count aria-live="polite">Elige denominación y año para ver el veredicto al instante.</p>
           <div class="finder-result" id="finder-result" hidden></div>
-          <p class="finder-or">O filtra la lista completa:</p>
-          <div class="year-chips">
+          <div class="finder-cards" id="finder-cards" hidden></div>
+          <div id="finder-data" hidden>
             {finderEntries.map((e) => (
-              <a
-                class="year-chip"
-                href={e.href}
+              <span
                 data-denom={e.slug}
                 data-year={e.year}
                 data-label={e.label}
                 data-name={e.name}
+                data-href={e.href}
                 data-tier={e.tierLabel}
                 data-detail={e.tierDetail}
                 data-mintage={e.mintageText}
                 data-ref={e.refText}
                 data-photo={e.photo}
-              >
-                {e.label} · {e.year}
-              </a>
+              ></span>
             ))}
           </div>
         </div>
@@ -513,7 +510,7 @@ const breadcrumbJsonLd = {
   .finder-result[hidden] {
     display: none;
   }
-  .finder-result img {
+  .finder-result :global(img) {
     width: 150px;
     height: 110px;
     object-fit: contain;
@@ -521,28 +518,23 @@ const breadcrumbJsonLd = {
     border-radius: 10px;
     border: 1px solid var(--clr-border);
   }
-  .finder-result__body h3 {
+  :global(.finder-result__body) :global(h3) {
     margin: 0 0 0.25rem;
     font-size: 1.1rem;
     color: var(--clr-text);
   }
-  .finder-result__tier {
+  :global(.finder-result__tier) {
     color: var(--clr-accent);
     font-weight: 700;
     margin: 0 0 0.35rem;
   }
-  .finder-result__body p {
+  :global(.finder-result__body) :global(p) {
     margin: 0.15rem 0;
     font-size: 0.9rem;
     color: var(--clr-text-muted);
   }
-  .finder-result__body .btn {
+  :global(.finder-result__body) :global(.btn) {
     margin-top: 0.6rem;
-  }
-  .finder-or {
-    margin: 0;
-    font-size: 0.82rem;
-    color: var(--clr-text-faint);
   }
   .search-count {
     margin: 0;
@@ -550,23 +542,53 @@ const breadcrumbJsonLd = {
     font-size: 0.85rem;
     color: var(--clr-text-muted);
   }
-  .year-chips {
+  .finder-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+    gap: 0.85rem;
+  }
+  .finder-cards[hidden] {
+    display: none;
+  }
+  :global(.fcard) {
     display: flex;
-    flex-wrap: wrap;
-    gap: 0.45rem;
-  }
-  .year-chip {
-    padding: 0.35rem 0.7rem;
+    flex-direction: column;
+    gap: 0.35rem;
+    padding: 0.75rem;
     border: 1px solid var(--clr-border);
-    border-radius: 999px;
-    font-size: 0.85rem;
-    color: var(--clr-text-muted);
+    border-radius: 0.75rem;
+    background: rgba(255, 255, 255, 0.03);
+    color: var(--clr-text);
     text-decoration: none;
+    transition: border-color 0.15s ease;
   }
-  .year-chip:hover {
-    color: var(--clr-accent);
+  :global(.fcard):hover {
     border-color: var(--clr-accent);
   }
+  :global(.fcard) :global(img) {
+    width: 100%;
+    height: 118px;
+    object-fit: contain;
+    background: #fff;
+    border-radius: 0.5rem;
+  }
+  :global(.fcard__title) {
+    display: block;
+    font-weight: 700;
+    font-size: 0.95rem;
+  }
+  :global(.fcard__tier) {
+    display: block;
+    font-size: 0.78rem;
+    color: var(--clr-accent);
+    font-weight: 600;
+  }
+  :global(.fcard__meta) {
+    display: block;
+    font-size: 0.78rem;
+    color: var(--clr-text-faint);
+  }
+
   .featured-list {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));

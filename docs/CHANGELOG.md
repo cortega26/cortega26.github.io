@@ -8,6 +8,7 @@
 - Locally licensed photos (Wikimedia Commons, CC0/CC BY) under `public/images/numismatica/`; schematic discs where no licensed photo exists, each linking the external reference photo.
 - Per-type photographs (obverse + reverse) for all 24 types plus the CHIIE variety, served as AVIF with WebP fallback via `CoinPhoto`; all photo credits centralized on the methodology page.
 - Type photos now cut out onto white plates (transparent AVIF/WebP) instead of black backgrounds; each fiche labels the year of the photographed specimen. Hub finder replaced with denomination + year selects and a Buscar button that navigates to the exact fiche.
+- Hub finder cleanup: removed the 208-chip wall; filtered results now render as photo cards (or the instant verdict on exact denom+year match), and the section stays compact until the user filters.
 - Growth pass: instant verdict card in the hub finder (photo, value tier, mintage, UNC reference and ficha CTA, no navigation needed), a "Compartir resumen" button on every year fiche (Web Share API with clipboard fallback, text includes URL), and "Otras acuñaciones bajas" internal links on each ficha.
 - Specific-year photographs for 197 of 208 fichas (sourced via image search from numismatic catalogues and marketplaces, mismatches audited out), shown on each year fiche and as thumbnails in the denomination year table.
 - `tests/numismatica.mjs` invariants wired into `npm test` (source + built modes); footer link (ES).

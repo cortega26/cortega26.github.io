@@ -2340,6 +2340,35 @@ export const typePhotos: Record<string, string> = {
   '341-500-pesos-cardinal-raul-silva-henriquez': '/images/numismatica/tipos/341-500-pesos-cardinal-raul-silva-henriquez.webp',
 };
 
+/** Año del ejemplar fotografiado en cada foto de tipo (verificado en la imagen). */
+export const typePhotoYears: Record<string, number> = {
+  '3381-1-peso': 1975,
+  '3077-1-peso': 1976,
+  '3078-1-peso': 1978,
+  '3025-1-peso': 1987,
+  '348-1-peso': 1992,
+  '349-1-peso': 1992,
+  '3080-5-pesos': 1977,
+  '3134-5-pesos': 1982,
+  '3135-5-pesos': 1990,
+  '9001-5-pesos': 1992,
+  '345-5-pesos': 1993,
+  '3079-10-pesos': 1977,
+  '3126-10-pesos': 1981,
+  '3119-10-pesos': 1988,
+  '6852-10-pesos': 1990,
+  '6854-10-pesos': 1990,
+  '344-10-pesos': 1991,
+  '3136-50-pesos': 1982,
+  '343-50-pesos': 1988,
+  '6853-50-pesos-error-chiie': 2008,
+  '4540-100-pesos': 1984,
+  '3137-100-pesos': 1992,
+  '342-100-pesos': 2004,
+  '29216-100-pesos-100-years-of-the-central-bank-of-chile': 2025,
+  '341-500-pesos-cardinal-raul-silva-henriquez': 2002,
+};
+
 export interface ErrorEntry {
   anchor: string;
   kind: 'acuñación' | 'no-es-error';

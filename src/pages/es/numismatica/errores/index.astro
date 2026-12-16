@@ -137,6 +137,11 @@ const notErrors = coinErrors.filter((e) => e.kind === 'no-es-error');
   .error-photo picture {
     display: block;
     width: 100%;
+    background: #fff;
+    border: 1px solid var(--clr-border);
+    border-radius: 12px;
+    padding: 14px;
+    box-sizing: border-box;
   }
   .error-photo {
     margin: 0 0 1rem;
@@ -149,7 +154,7 @@ const notErrors = coinErrors.filter((e) => e.kind === 'no-es-error');
     height: auto;
     border-radius: 0.75rem;
     border: 1px solid var(--clr-border);
-    background: #000;
+    background: transparent;
   }
   .error-photo figcaption {
     font-size: 0.82rem;

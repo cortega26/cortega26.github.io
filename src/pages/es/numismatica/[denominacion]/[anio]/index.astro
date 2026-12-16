@@ -10,6 +10,7 @@ import {
   photos,
   PRICE_REF_DATE,
   scarcityLabel,
+  typePhotoYears,
   usdToClpRef,
   valueTier,
   type CoinYearEntry,
@@ -201,6 +202,7 @@ function money(usd: number | null): string {
           {variants.map((v, i) => (
             <article class={`card-glass type-card reveal reveal-delay-${(i % 2) + 1}`}>
               <CoinPhoto slug={v.wcSlug} class="type-photo" alt={'Moneda de ' + d.label + ' de ' + year + ' (' + v.era + '): anverso y reverso'} width={600} height={305} />
+              <p class="photo-note">{typePhotoYears[v.wcSlug] === year ? 'Fotografía de un ejemplar del mismo año buscado.' : 'Fotografía de referencia del tipo (ejemplar de ' + (typePhotoYears[v.wcSlug] ?? '—') + '); el diseño se mantiene en ' + year + ' salvo la fecha.'}</p>
               <h3>KM {v.km} — {v.era}</h3>
               <dl class="spec-list">
                 <div><dt>Anverso</dt><dd>{v.portrait}</dd></div>
@@ -354,14 +356,24 @@ function money(usd: number | null): string {
   picture {
     display: block;
     width: 100%;
+    background: #fff;
+    border: 1px solid var(--clr-border);
+    border-radius: 12px;
+    padding: 14px;
+    box-sizing: border-box;
+  }
+  .photo-note {
+    font-size: 0.8rem;
+    color: var(--clr-text-faint);
+    margin: 0.45rem 0 0.6rem;
   }
   .type-photo {
     width: 100%;
     height: auto;
     border-radius: 0.75rem;
     border: 1px solid var(--clr-border);
-    background: #000;
-    margin-bottom: 0.75rem;
+    background: transparent;
+    margin-bottom: 0.25rem;
   }
   .chiie-figure {
     margin: 1rem 0 0;
@@ -376,7 +388,7 @@ function money(usd: number | null): string {
     height: auto;
     border-radius: 0.75rem;
     border: 1px solid var(--clr-border);
-    background: #000;
+    background: transparent;
   }
   .chiie-figure figcaption {
     font-size: 0.85rem;

@@ -28,6 +28,7 @@ const navItems = [
 ];
 
 const entries = coinYearEntries();
+const finderYears = Array.from({ length: 2026 - 1975 + 1 }, (_, i) => 1975 + i);
 
 const repType: Record<string, number> = {
   '1-peso': -1,
@@ -178,16 +179,39 @@ const breadcrumbJsonLd = {
     <section class="section" id="buscador">
       <div class="container">
         <h2 class="section-heading reveal">Busca tu moneda por año</h2>
-        <p class="section-subtitle reveal">Escribe la denominación o el año (por ejemplo: «100 1991»). Cada ficha muestra la acuñación de ese año, sus variantes y el nivel de valor referencial.</p>
+        <p class="section-subtitle reveal">Elige la denominación y el año de tu moneda. Si ambos coinciden con una ficha del catálogo, el botón «Buscar» te lleva directo a ella; si no, filtra la lista de abajo. Cada ficha muestra la acuñación de ese año, sus variantes y el nivel de valor referencial.</p>
         <div class="card-glass search-box reveal">
-          <label for="coin-search">Moneda buscada</label>
-          <input id="coin-search" type="search" placeholder="Ej.: 50 2008, 10 1976, 500 2000…" autocomplete="off" />
+          <form id="coin-finder" class="finder-form" method="get">
+            <div class="field">
+              <label for="finder-denom">Denominación</label>
+              <select id="finder-denom" name="denominacion">
+                <option value="">Todas</option>
+                {denominations.map((d) => (
+                  <option value={d.slug}>{d.label} — {d.name}</option>
+                ))}
+              </select>
+            </div>
+            <div class="field">
+              <label for="finder-year">Año</label>
+              <select id="finder-year" name="anio">
+                <option value="">Todos</option>
+                {finderYears.map((y) => (
+                  <option value={y}>{y}</option>
+                ))}
+              </select>
+            </div>
+            <div class="field field--action">
+              <button class="btn btn-primary finder-submit" type="submit">Buscar</button>
+            </div>
+          </form>
           <p class="search-count" data-search-count aria-live="polite"></p>
           <div class="year-chips">
             {entries.map((e) => (
               <a
                 class="year-chip"
                 href={`/es/numismatica/${e.denomination.slug}/${e.year}/`}
+                data-denom={e.denomination.slug}
+                data-year={e.year}
                 data-search={`${e.denomination.label} ${e.denomination.value} ${e.year} ${e.variants.map((v) => v.portrait).join(' ')}`}
               >
                 {e.denomination.label} · {e.year}
@@ -357,6 +381,11 @@ const breadcrumbJsonLd = {
   .denom-figure picture {
     display: block;
     width: 100%;
+    background: #fff;
+    border: 1px solid var(--clr-border);
+    border-radius: 12px;
+    padding: 14px;
+    box-sizing: border-box;
   }
   .denom-figure {
     margin: 0;
@@ -376,7 +405,7 @@ const breadcrumbJsonLd = {
     height: auto;
     border-radius: 0.75rem;
     border: 1px solid var(--clr-border);
-    background: #000;
+    background: transparent;
   }
   .denom-card__meta {
     margin: 0;
@@ -396,17 +425,41 @@ const breadcrumbJsonLd = {
     flex-direction: column;
     gap: 0.75rem;
   }
-  .search-box label {
-    font-weight: 600;
+  .finder-form {
+    display: grid;
+    grid-template-columns: 1fr 220px auto;
+    gap: 1rem;
+    align-items: end;
   }
-  .search-box input[type='search'] {
-    padding: 0.7rem 0.9rem;
+  .finder-form .field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+  .finder-form label {
+    font-weight: 600;
+    font-size: 0.9rem;
+  }
+  .finder-form select {
+    padding: 0.7rem 0.8rem;
     border-radius: 0.6rem;
     border: 1px solid var(--clr-border);
     background: rgba(255, 255, 255, 0.04);
     color: var(--clr-text);
     font: inherit;
     font-size: 1rem;
+    width: 100%;
+  }
+  .finder-submit {
+    white-space: nowrap;
+  }
+  @media (max-width: 640px) {
+    .finder-form {
+      grid-template-columns: 1fr;
+    }
+    .finder-submit {
+      width: 100%;
+    }
   }
   .search-count {
     margin: 0;

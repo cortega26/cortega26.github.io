@@ -7,6 +7,7 @@
 - Catalog as single source of truth in `src/data/numismatica.ts` (mintages, variants, specs, photo credits); route groups generated from it and registered in `src/data/routes.ts`.
 - Locally licensed photos (Wikimedia Commons, CC0/CC BY) under `public/images/numismatica/`; schematic discs where no licensed photo exists, each linking the external reference photo.
 - Per-type photographs (obverse + reverse) for all 24 types plus the CHIIE variety, served as AVIF with WebP fallback via `CoinPhoto`; all photo credits centralized on the methodology page.
+- Type photos now cut out onto white plates (transparent AVIF/WebP) instead of black backgrounds; each fiche labels the year of the photographed specimen. Hub finder replaced with denomination + year selects and a Buscar button that navigates to the exact fiche.
 - `tests/numismatica.mjs` invariants wired into `npm test` (source + built modes); footer link (ES).
 
 ## 2026-12-07 — Remote Fit Report proposal and analytics policy repair

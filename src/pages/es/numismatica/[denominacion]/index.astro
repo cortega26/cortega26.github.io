@@ -6,6 +6,7 @@ import CoinPhoto from '../../../../components/CoinPhoto.astro';
 import { alternatesFor } from '../../../../data/routes';
 import {
   coinYearEntries,
+  typePhotoYears,
   denominationBySlug,
   denominations,
   formatCLP,
@@ -44,7 +45,7 @@ const chart = entries.map((e) => {
   return { entry: e, row: best };
 });
 
-const rep = d.types[d.types.length - 1]!;
+const rep = (d.slug === '100-pesos' ? d.types.find((t) => t.wcSlug === '342-100-pesos') : undefined) ?? d.types[d.types.length - 1]!;
 
 const breadcrumbJsonLd = {
   '@context': 'https://schema.org',
@@ -118,6 +119,7 @@ const itemListJsonLd = {
           {d.types.map((t, i) => (
             <article class={`card-glass type-card reveal reveal-delay-${(i % 2) + 1}`}>
               <CoinPhoto slug={t.wcSlug} class="type-photo" alt={'Moneda de ' + d.label + ' (' + t.era + '): anverso y reverso'} width={600} height={305} />
+              <p class="photo-note">Anverso y reverso de un ejemplar de {typePhotoYears[t.wcSlug]}; el diseño se mantuvo en los demás años del tipo.</p>
               <h3>{t.era}</h3>
               <dl class="spec-list">
                 <div><dt>Anverso</dt><dd>{t.portrait}</dd></div>
@@ -272,14 +274,24 @@ const itemListJsonLd = {
   picture {
     display: block;
     width: 100%;
+    background: #fff;
+    border: 1px solid var(--clr-border);
+    border-radius: 12px;
+    padding: 14px;
+    box-sizing: border-box;
+  }
+  .photo-note {
+    font-size: 0.8rem;
+    color: var(--clr-text-faint);
+    margin: 0.45rem 0 0.6rem;
   }
   .type-photo {
     width: 100%;
     height: auto;
     border-radius: 0.75rem;
     border: 1px solid var(--clr-border);
-    background: #000;
-    margin-bottom: 0.75rem;
+    background: transparent;
+    margin-bottom: 0.25rem;
   }
   .type-note {
     color: var(--clr-text-muted);

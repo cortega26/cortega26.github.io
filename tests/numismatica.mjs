@@ -33,7 +33,7 @@ function read(relPath) {
 
 const data = await import(join(ROOT, 'src/data/numismatica.ts'));
 
-const { denominations, coinYearEntries, coinErrors, photos, typePhotos, numismaticaRouteGroups } = data;
+const { denominations, coinYearEntries, coinErrors, photos, typePhotos, typePhotoYears, numismaticaRouteGroups } = data;
 const groupPaths = new Set(numismaticaRouteGroups.map((g) => g.paths.es));
 
 // ─── Data model ─────────────────────────────────────────────────────────────
@@ -97,6 +97,11 @@ assert(
   ) && !!typePhotos['6853-50-pesos-error-chiie'],
 );
 
+assert(
+  'every type declares the year of its photographed specimen',
+  denominations.every((d) => d.types.every((t) => typeof typePhotoYears[t.wcSlug] === 'number')),
+);
+
 // ─── Routing ────────────────────────────────────────────────────────────────
 
 console.log('\n── Numismática: rutas');
@@ -130,6 +135,10 @@ if (BUILT) {
   console.log('\n── Numismática: salida compilada');
   const hub = read('dist/es/numismatica/index.html');
   assert('[built] hub exists', !!hub, 'run npm run build first');
+  assert(
+    '[built] hub finder has denomination and year selects',
+    !!hub && hub.includes('id="finder-denom"') && hub.includes('id="finder-year"'),
+  );
   assert('[built] hub mentions CHIIE and denominations', !!hub && hub.includes('CHIIE') && hub.includes('/es/numismatica/100-pesos/'));
 
   for (const rel of [

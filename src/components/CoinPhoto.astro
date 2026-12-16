@@ -19,3 +19,21 @@ const base = (typePhotos[slug] ?? '').replace(/\.(webp|jpg)$/, '');
   <source type="image/webp" srcset={`${base}.webp`} />
   <img class={cls} src={`${base}.webp`} alt={alt} width={width} height={height} loading={loading} />
 </picture>
+
+<style>
+  picture {
+    display: block;
+    width: 100%;
+    background: #fff;
+    border: 1px solid var(--clr-border);
+    border-radius: 12px;
+    padding: 14px;
+    box-sizing: border-box;
+  }
+  img {
+    display: block;
+    width: 100%;
+    height: auto;
+    background: transparent;
+  }
+</style>

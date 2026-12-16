@@ -2274,7 +2274,7 @@ export const photos: {
   hundredMapucheDetail: PhotoCredit;
 } = {
   bancoCentralSet: {
-    src: '/images/numismatica/monedas-1-y-5-pesos.webp',
+    src: '/images/numismatica/monedas-1-y-5-pesos.jpg',
     alt: 'Monedas chilenas de 1 y 5 pesos de distintos tamaños sobre fondo rojo',
     caption: 'Monedas de $1 y $5 de distintos años y tamaños: el cambio de módulo es la primera pista para datarlas.',
     credit: 'Banco Central de Chile, vía Wikimedia Commons',
@@ -2282,7 +2282,7 @@ export const photos: {
     sourcePage: 'https://commons.wikimedia.org/wiki/File:Chile_-_Monedas_de_1_y_5_pesos.webp',
   },
   onePeso1976Obverse: {
-    src: '/images/numismatica/un-peso-1976-anverso.webp',
+    src: '/images/numismatica/un-peso-1976-anverso.jpg',
     alt: 'Anverso de la moneda chilena de 1 peso de 1976 con el busto de Bernardo O’Higgins',
     caption: 'Anverso de la moneda de $1 de 1976: busto de Bernardo O’Higgins.',
     credit: 'Banco Central de Chile, vía Wikimedia Commons',
@@ -2290,7 +2290,7 @@ export const photos: {
     sourcePage: 'https://commons.wikimedia.org/wiki/File:1_peso_chileno_1976-A_(31366241784).webp',
   },
   onePeso1976Reverse: {
-    src: '/images/numismatica/un-peso-1976-reverso.webp',
+    src: '/images/numismatica/un-peso-1976-reverso.jpg',
     alt: 'Reverso de la moneda chilena de 1 peso de 1976 con el valor rodeado por una corona de laureles',
     caption: 'Reverso de la moneda de $1 de 1976: valor y año rodeados por una corona de laureles.',
     credit: 'Banco Central de Chile, vía Wikimedia Commons',
@@ -2298,7 +2298,7 @@ export const photos: {
     sourcePage: 'https://commons.wikimedia.org/wiki/File:1_peso_chileno_1976-R_(32207590515).webp',
   },
   hundredMapucheDetail: {
-    src: '/images/numismatica/cien-pesos-mapuche-detalle.webp',
+    src: '/images/numismatica/cien-pesos-mapuche-detalle.jpg',
     alt: 'Detalle macro de la leyenda MAPUCHE en una moneda chilena de $100 bimetálica',
     caption: 'Detalle macro de la moneda de $100 bimetálica: se lee la leyenda «MAPUCHE» junto al retrato.',
     credit: 'Diego Lazo, vía Wikimedia Commons',

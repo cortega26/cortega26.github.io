@@ -4,14 +4,20 @@
   if (!form) return;
   var denomSel = document.getElementById('finder-denom');
   var yearSel = document.getElementById('finder-year');
+  var submitBtn = form.querySelector('.finder-submit');
   var count = document.querySelector('[data-search-count]');
   var live = document.querySelector('[data-finder-live]');
   var intro = document.querySelector('[data-finder-intro]');
   var result = document.getElementById('finder-result');
   var cards = document.getElementById('finder-cards');
+  var more = document.getElementById('finder-more');
   var dataNodes = Array.prototype.slice.call(document.querySelectorAll('#finder-data [data-denom]'));
   var entries = dataNodes.map(function (n) { return n.dataset; });
   var MAX_CARDS = 6;
+  var supportsUrlState =
+    typeof URLSearchParams === 'function' &&
+    window.history &&
+    typeof window.history.replaceState === 'function';
 
   function el(tag, cls, text) {
     var n = document.createElement(tag);
@@ -25,6 +31,69 @@
     item.appendChild(el('dt', '', label));
     item.appendChild(el('dd', '', value));
     dl.appendChild(item);
+  }
+
+  // Años disponibles según la denominación elegida: nunca se ofrece una
+  // combinación denominación + año que no tenga ficha.
+  function refreshYearOptions() {
+    var denom = denomSel.value;
+    var current = yearSel.value;
+    var seen = {};
+    var years = [];
+    entries.forEach(function (e) {
+      if (denom && e.denom !== denom) return;
+      if (!seen[e.year]) {
+        seen[e.year] = true;
+        years.push(e.year);
+      }
+    });
+    years.sort(function (a, b) { return Number(a) - Number(b); });
+    yearSel.textContent = '';
+    var all = el('option', '', 'Todos');
+    all.value = '';
+    yearSel.appendChild(all);
+    years.forEach(function (y) {
+      var opt = el('option', '', y);
+      opt.value = y;
+      yearSel.appendChild(opt);
+    });
+    yearSel.value = years.indexOf(current) !== -1 ? current : '';
+    return years;
+  }
+
+  function syncUrl() {
+    if (!supportsUrlState) return;
+    var params = new URLSearchParams(window.location.search);
+    if (denomSel.value) params.set('denominacion', denomSel.value);
+    else params.delete('denominacion');
+    if (yearSel.value) params.set('anio', yearSel.value);
+    else params.delete('anio');
+    var qs = params.toString();
+    var next = window.location.pathname + (qs ? '?' + qs : '') + window.location.hash;
+    var current = window.location.pathname + window.location.search + window.location.hash;
+    if (next !== current) window.history.replaceState(null, '', next);
+  }
+
+  function readUrlState() {
+    if (!supportsUrlState) {
+      refreshYearOptions();
+      return;
+    }
+    var params = new URLSearchParams(window.location.search);
+    var denom = params.get('denominacion');
+    var year = params.get('anio');
+    if (denom && entries.some(function (e) { return e.denom === denom; })) {
+      denomSel.value = denom;
+    }
+    refreshYearOptions();
+    if (
+      year &&
+      entries.some(function (e) {
+        return (!denomSel.value || e.denom === denomSel.value) && e.year === year;
+      })
+    ) {
+      yearSel.value = year;
+    }
   }
 
   function renderVerdict(e) {
@@ -82,6 +151,19 @@
     cards.hidden = list.length === 0;
   }
 
+  function renderMore(denom, total, matched) {
+    if (!more) return;
+    more.textContent = '';
+    if (!denom || !matched.length) {
+      more.hidden = true;
+      return;
+    }
+    var a = el('a', 'btn btn-ghost btn-sm finder-more__link', 'Ver todas las fichas de ' + matched[0].label + ' (' + total + ')');
+    a.href = '/es/numismatica/' + denom + '/';
+    more.appendChild(a);
+    more.hidden = false;
+  }
+
   function showIntro(show) {
     if (intro) intro.hidden = !show;
   }
@@ -94,6 +176,12 @@
     });
     result.hidden = true;
     cards.hidden = true;
+    if (more) {
+      more.hidden = true;
+      more.textContent = '';
+    }
+    if (submitBtn) submitBtn.disabled = !denom && !year;
+    syncUrl();
     if (!denom && !year) {
       showIntro(true);
       count.textContent = 'Elige denominación y año para ver el veredicto al instante.';
@@ -114,11 +202,12 @@
     var shown = matched.slice(0, MAX_CARDS);
     var summary = matched.length + (matched.length === 1 ? ' ficha coincide' : ' fichas coinciden') + ' con el filtro actual.';
     if (matched.length > shown.length) {
-      summary += ' Mostrando ' + shown.length + '; elige un año para acotar.';
+      summary += ' Mostrando ' + shown.length + '; elige un año o abre el catálogo completo.';
     }
     count.textContent = summary;
     if (live) live.textContent = summary;
     renderCards(shown);
+    if (denom) renderMore(denom, matched.length, matched);
   }
 
   form.addEventListener('submit', function (event) {
@@ -127,7 +216,12 @@
     var target = !result.hidden ? result : (!cards.hidden ? cards : null);
     if (target && target.scrollIntoView) target.scrollIntoView({ behavior: 'smooth', block: 'center' });
   });
-  denomSel.addEventListener('change', apply);
+  denomSel.addEventListener('change', function () {
+    refreshYearOptions();
+    apply();
+  });
   yearSel.addEventListener('change', apply);
+
+  readUrlState();
   apply();
 })();

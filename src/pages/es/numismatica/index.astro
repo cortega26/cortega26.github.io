@@ -282,6 +282,7 @@ const breadcrumbJsonLd = {
 
               <div class="finder-result" id="finder-result" hidden></div>
               <div class="finder-cards" id="finder-cards" hidden></div>
+              <div class="finder-more" id="finder-more" hidden></div>
             </div>
 
             <div id="finder-data" hidden>
@@ -787,6 +788,14 @@ const breadcrumbJsonLd = {
   .finder-submit:hover svg {
     transform: translateX(3px);
   }
+  .finder-submit:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    box-shadow: none;
+  }
+  .finder-submit:disabled:hover svg {
+    transform: none;
+  }
   .search-count {
     margin: 0.6rem 0 0;
     min-height: 1.25em;
@@ -974,6 +983,16 @@ const breadcrumbJsonLd = {
     font-size: 0.72rem;
     line-height: 1.4;
     color: var(--clr-text-faint);
+  }
+  .finder-more {
+    margin-top: 0.7rem;
+  }
+  .finder-more[hidden] {
+    display: none;
+  }
+  .finder-more :global(.finder-more__link) {
+    width: 100%;
+    min-height: 42px;
   }
 
   .finder-nojs {

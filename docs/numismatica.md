@@ -57,8 +57,10 @@ Public section: `/es/numismatica/` (ES-only, like `/es/guias/`). Content source 
 
 ## Structure
 
-- Hub `index.astro`: denomination grid, year search chips, visual identifier, low-mintage
-  featured list, FAQ, moderated corrections form (existing Formspree endpoint, subject-tagged).
+- Hub `index.astro`: denomination grid, year search (denomination-dependent year options,
+  URL state `?denominacion=&anio=`, disabled submit until a selection, “Ver todas las fichas”
+  link for single-denomination filters), visual identifier, low-mintage featured list, FAQ,
+  moderated corrections form (existing Formspree endpoint, subject-tagged).
 - `[denominacion]/index.astro`: types, mintage chart, per-year table.
 - `[denominacion]/[anio]/index.astro`: per-year fiche (variants table, value tier, checklist).
 - Static subpages: `errores/`, `conservacion/identificar/`, `metodologia/`, `glosario/`.

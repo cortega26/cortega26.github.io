@@ -435,6 +435,18 @@ if (BUILT) {
       shareNoJsFiche.includes('El botón para compartir necesita JavaScript'),
   );
 
+  const finderJs = read('dist/assets/js/numismatica-search.js') || '';
+  assert(
+    '[built] hub finder has dependent years, URL state, disabled CTA until selection and view-all link',
+    !!hub &&
+      hub.includes('id="finder-more"') &&
+      finderJs.includes('function refreshYearOptions()') &&
+      finderJs.includes('new URLSearchParams(window.location.search)') &&
+      finderJs.includes('history.replaceState') &&
+      finderJs.includes('submitBtn.disabled = !denom && !year') &&
+      finderJs.includes('Ver todas las fichas de '),
+  );
+
   const yearSelect = (hub || '').match(/<select id="finder-year"[\s\S]*?<\/select>/)?.[0] || '';
   const optionYears = [...yearSelect.matchAll(/<option value="(\d{4})"/g)].map((m) => Number(m[1]));
   assert(

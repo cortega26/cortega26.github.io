@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-12-17 — Numismática: buscador dependiente con estado en URL
+
+### Changed
+- El selector de año del buscador del hub ahora se recalcula según la denominación elegida (`refreshYearOptions`): ya no se pueden elegir combinaciones sin ficha. Si el año seleccionado deja de existir al cambiar de denominación, vuelve a «Todos» y se muestran las fichas de esa denominación.
+- El estado del buscador se sincroniza con la URL mediante `history.replaceState` (`?denominacion=1-peso&anio=2011`): se puede compartir/recargar el veredicto o los resultados; al cargar se validan los parámetros y se limpian los inválidos. Sin selección, la URL vuelve a quedar limpia.
+- El botón «Ver veredicto» queda deshabilitado mientras no haya denominación ni año seleccionados.
+- Al filtrar solo por denominación se añade el enlace «Ver todas las fichas de $X (N)» hacia el catálogo de la denominación; el contador indica que se muestran 6 y sugiere año o catálogo completo.
+
+### Tests
+- `tests/numismatica.mjs --built` comprueba el contenedor `#finder-more` y las capacidades del script desplegado (años dependientes, `URLSearchParams`/`replaceState`, CTA deshabilitado, enlace «Ver todas las fichas»).
+
 ## 2026-12-17 — Numismática: tabla de valores de la ficha en tarjetas móviles
 
 ### Changed

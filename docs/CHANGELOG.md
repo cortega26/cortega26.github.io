@@ -19,6 +19,9 @@
 ### Added (glossary)
 - Numismatic glossary at `/es/numismatica/glosario/` with grade equivalences (UNC, AU, XF/EF, VF, F, VG, FDC, Proof) and coin terms (anverso, reverso, canto, ceca, módulo, acuñación, variante, error, desgaste, pátina, limpieza, KM, valor referencial), plus `GlossaryRef` links on abbreviations across the hub, conservation guide, methodology, denomination and year pages; `DefinedTermSet` JSON-LD, footer/nav entry, route registry and tests. Corrected conservation grade labels (XF/EF no longer labelled “casi sin circular”; Proof separated from UNC).
 
+### Added (errors expansion)
+- Expanded `/es/numismatica/errores/` from 6 to 20 documented real error types (CHIIE, $100 2006 legend, descentrado, núcleo descentrado, huevo frito, cospel equivocado, canto/collar, doble cuño DDO/DDR, doble acuñación, reverso rotado, cuño roto, cospel fisurado, cuño obstruido, acuñación débil, struck-through, brockage, mula, uniface, cospel recortado, marca de ceca) and 7 false errors (desgaste, rebote, limpieza, golpes, corrosión, pátina, falsificación), with 8 credited photos (CHIIE + seven Wikimedia Commons CC BY-SA 4.0 images by Jespinos), media cards, press sources for Chile cases, photo credits on metodología, and expanded tests.
+
 ## 2026-12-07 — Remote Fit Report proposal and analytics policy repair
 
 ### Added

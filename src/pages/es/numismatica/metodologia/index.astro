@@ -3,7 +3,7 @@ import BaseLayout from '../../../../layouts/BaseLayout.astro';
 import Navbar from '../../../../components/Navbar.astro';
 import Footer from '../../../../components/Footer.astro';
 import GlossaryRef from '../../../../components/NumismaticaGlossaryRef.astro';
-import { denominations, photos, PRICE_EXCHANGE_CLP_PER_USD, PRICE_REF_DATE, PRICE_SOURCE_LABEL } from '../../../../data/numismatica';
+import { coinErrors, denominations, photos, PRICE_EXCHANGE_CLP_PER_USD, PRICE_REF_DATE, PRICE_SOURCE_LABEL } from '../../../../data/numismatica';
 import { alternatesFor } from '../../../../data/routes';
 import '../../../../styles/global.css';
 
@@ -19,6 +19,7 @@ const navItems = [
 ];
 
 const photoList = Object.values(photos);
+const errorPhotoList = coinErrors.flatMap((e) => e.photos ?? []);
 ---
 <BaseLayout
   title="Metodología, fuentes y límites del catálogo de numismática | Tooltician"
@@ -152,6 +153,19 @@ const photoList = Object.values(photos);
           </p>
           <ul class="credit-list">
             {photoList.map((p) => (
+              <li>
+                <a href={p.sourcePage} rel="noopener">{p.caption}</a> — {p.credit}, licencia {p.license}.
+              </li>
+            ))}
+          </ul>
+          <p>
+            <strong>Fotografías de errores:</strong> las imágenes de errores de acuñación de la página
+            <a href="/es/numismatica/errores/">Errores reales y falsos errores</a> provienen de Wikimedia Commons
+            (autor Jespinos, licencia CC BY-SA 4.0) y se muestran re-codificadas en AVIF/WebP sin alterar su contenido.
+            La foto del error «CHIIE» corresponde a World Coins Catalog y figura en la lista de fotografías por tipo.
+          </p>
+          <ul class="credit-list">
+            {errorPhotoList.map((p) => (
               <li>
                 <a href={p.sourcePage} rel="noopener">{p.caption}</a> — {p.credit}, licencia {p.license}.
               </li>

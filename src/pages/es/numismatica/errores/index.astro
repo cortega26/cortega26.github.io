@@ -20,10 +20,23 @@ const navItems = [
 
 const real = coinErrors.filter((e) => e.kind === 'acuñación');
 const notErrors = coinErrors.filter((e) => e.kind === 'no-es-error');
+const hasMedia = (e: (typeof coinErrors)[number]) => Boolean(e.coinPhoto || (e.photos && e.photos.length > 0));
+const mediaCases = real.filter(hasMedia);
+const otherReal = real.filter((e) => !hasMedia(e));
+const photoCount = mediaCases.reduce(
+  (count, e) => count + (e.coinPhoto ? 1 : 0) + (e.photos?.length ?? 0),
+  0,
+);
+const jumpLabels: Record<string, string> = {
+  chiie: 'CHIIE',
+  'doble-cuno': 'Doble cuño',
+  'cospel-recortado': 'Cospel recortado',
+  'marca-ceca': 'Marca de ceca',
+};
 ---
 <BaseLayout
-  title="Errores en monedas chilenas: reales y falsos (incl. $50 «CHIIE») | Tooltician"
-  description="Errores de acuñación en monedas chilenas y falsos errores frecuentes: la $50 «CHIIE» de 2008, descentrados, cuño roto, desgaste y limpieza."
+  title="Errores en monedas chilenas: tipos, fotos y falsos errores (incl. $50 «CHIIE») | Tooltician"
+  description="Errores en monedas chilenas: CHIIE, descentradas, dobles cuños, cospel recortado y falsos errores; casos documentados con fotos y fuentes."
   lang="es"
   canonical={canonical}
   alternates={alternates}
@@ -33,48 +46,154 @@ const notErrors = coinErrors.filter((e) => e.kind === 'no-es-error');
   <main id="main">
     <section class="page-hero">
       <div class="container">
-        <span class="section-eyebrow reveal">Numismática · Errores</span>
-        <h1 class="section-title enter-now enter-now--delay-1">Errores de acuñación… y falsos errores</h1>
-        <div class="divider reveal"></div>
-        <p class="section-subtitle reveal reveal-delay-2">
-          La mitad de las consultas en los grupos son «¿esto es un error?». Aquí están los errores
-          reales documentados en monedas chilenas modernas y, sobre todo, cómo reconocer el daño
-          normal de circulación para no confundirlo con uno.
+        <p class="crumb enter-now">
+          <a href="/es/numismatica/">Numismática de Chile</a> › Errores
         </p>
+        <span class="section-eyebrow enter-now">Numismática · Errores</span>
+        <h1 class="section-title enter-now enter-now--delay-1">Errores de acuñación… y falsos errores</h1>
+        <div class="divider enter-now enter-now--delay-1"></div>
+        <p class="section-subtitle enter-now enter-now--delay-2">
+          La mitad de las consultas en los grupos son «¿esto es un error?». Aquí están los casos
+          documentados en monedas chilenas —modernas e históricas—, un catálogo de los tipos de error
+          que existen y, sobre todo, cómo reconocer el daño normal de circulación para no confundirlo
+          con uno. Los precios que circulan en prensa son referencias mediáticas, no tasaciones.
+        </p>
+        <dl class="error-stats enter-now enter-now--delay-2" aria-label="Contenido de esta guía">
+          <div><dt>Tipos de error</dt><dd>{real.length}</dd></div>
+          <div><dt>Casos con foto</dt><dd>{mediaCases.length}</dd></div>
+          <div><dt>Fotografías</dt><dd>{photoCount}</dd></div>
+          <div><dt>Falsos errores</dt><dd>{notErrors.length}</dd></div>
+        </dl>
+        <nav class="error-jump enter-now enter-now--delay-2" aria-label="Ir a una sección">
+          <span class="error-jump__label">Casos con foto</span>
+          {mediaCases.map((e) => (
+            <a class="term-chip" href={`#${e.anchor}`}>{jumpLabels[e.anchor] ?? e.title}</a>
+          ))}
+          <a class="term-chip" href="#tipos-errores">Todos los tipos</a>
+          <a class="term-chip" href="#no-es-error">No es error</a>
+        </nav>
       </div>
     </section>
 
     <section class="section" id="errores-reales">
       <div class="container">
-        <h2 class="section-heading reveal">Errores reales de acuñación</h2>
+        <div class="section-head">
+          <div>
+            <span class="section-eyebrow reveal">01 / Errores reales</span>
+            <h2 class="section-heading reveal">Errores documentados en monedas chilenas</h2>
+          </div>
+          <p class="section-lead reveal reveal-delay-1">Primero los casos con fotografía —incluidos dobles cuños, cospeles recortados y errores de ceca de la moneda chilena antigua— y después el resto de los tipos de error de acuñación.</p>
+        </div>
+
+        <div class="error-cases">
+          {mediaCases.map((e, i) => (
+            <article id={e.anchor} class={`error-case${e.photos && e.photos.length > 1 ? ' error-case--gallery' : ''} reveal reveal-delay-${(i % 2) + 1}`}>
+              <div class="error-case__text">
+                <div class="error-badges">
+                  <span class="error-kind">Error de acuñación</span>
+                  {e.chileCase && <span class="error-case-badge">Caso documentado en Chile</span>}
+                </div>
+                <h3>{e.title}</h3>
+                <p class="error-denom">{e.denomination}</p>
+                <p>{e.detail}</p>
+                <p class="error-value"><strong>En la práctica:</strong> {e.collectible}</p>
+                {e.sources && e.sources.length > 0 && (
+                  <p class="error-sources">
+                    <strong>Fuente:</strong>{' '}
+                    {e.sources.map((src, idx) => (
+                      <>
+                        {idx > 0 && ' · '}
+                        <a href={src.url} rel="noopener">{src.label}</a>
+                      </>
+                    ))}
+                  </p>
+                )}
+              </div>
+
+              <div class="error-case__media">
+                {e.coinPhoto && (
+                  <figure class="error-photo error-photo--single">
+                    <CoinPhoto
+                      slug={e.coinPhoto.slug}
+                      alt={e.coinPhoto.alt}
+                      width={600}
+                      height={290}
+                      loading={i === 0 ? 'eager' : 'lazy'}
+                    />
+                    <figcaption>{e.coinPhoto.caption}</figcaption>
+                  </figure>
+                )}
+                {e.photos && e.photos.length > 0 && (
+                  <div class={`error-photo__grid${e.photos.length === 1 ? ' error-photo__grid--single' : ''}`}>
+                    {e.photos.map((photo) => (
+                      <figure class="error-photo__item">
+                        <picture>
+                          <source type="image/avif" srcset={`${photo.src}.avif`} />
+                          <source type="image/webp" srcset={`${photo.src}.webp`} />
+                          <img src={`${photo.src}.webp`} alt={photo.alt} width={640} height={480} loading="lazy" />
+                        </picture>
+                        <figcaption>
+                          {photo.caption}{' '}
+                          <a href={photo.sourcePage} rel="noopener">{photo.credit} · {photo.license}</a>
+                        </figcaption>
+                      </figure>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </article>
+          ))}
+        </div>
+
+        <div id="tipos-errores" class="error-subhead">
+          <span class="section-eyebrow reveal">Catálogo de tipos</span>
+          <h3 class="subheading reveal">Otros tipos de error de acuñación</h3>
+          <p class="section-lead reveal">Estos son los errores que conviene saber reconocer aunque no tengan una foto propia en este catálogo. Varios tienen casos documentados en Chile y están marcados como tales.</p>
+        </div>
+
         <div class="errors-grid">
-          {real.map((e, i) => (
+          {otherReal.map((e, i) => (
             <article id={e.anchor} class={`card-glass error-card reveal reveal-delay-${(i % 2) + 1}`}>
-              <span class="error-kind">Error de acuñación</span>
-              <h3>{e.title}</h3>
+              <div class="error-badges">
+                <span class="error-kind">Error de acuñación</span>
+                {e.chileCase && <span class="error-case-badge">Caso documentado en Chile</span>}
+              </div>
+              <h4>{e.title}</h4>
               <p class="error-denom">{e.denomination}</p>
               <p>{e.detail}</p>
-              {e.anchor === 'chiie' && (
-                <figure class="error-photo">
-                  <CoinPhoto slug="6853-50-pesos-error-chiie" alt="Moneda chilena de $50 de 2008 con la leyenda CHIIE en el anverso, anverso y reverso" width={600} height={290} />
-                  <figcaption>Ejemplo documentado (2008): el anverso dice «CHIIE» en lugar de «CHILE».</figcaption>
-                </figure>
-              )}
               <p class="error-value"><strong>En la práctica:</strong> {e.collectible}</p>
+              {e.sources && e.sources.length > 0 && (
+                <p class="error-sources">
+                  <strong>Fuente:</strong>{' '}
+                  {e.sources.map((src, idx) => (
+                    <>
+                      {idx > 0 && ' · '}
+                      <a href={src.url} rel="noopener">{src.label}</a>
+                    </>
+                  ))}
+                </p>
+              )}
             </article>
           ))}
         </div>
       </div>
     </section>
 
-    <section class="section" id="no-es-error">
+    <section class="section section--alt" id="no-es-error">
       <div class="container">
-        <h2 class="section-heading reveal">No es error: daño y desgaste</h2>
-        <p class="section-subtitle reveal">Publicar estas piezas como “errores” es la fuente número uno de conflictos en grupos de compraventa. Si tu moneda muestra esto, su valor de colección probablemente cayó, no subió.</p>
+        <div class="section-head">
+          <div>
+            <span class="section-eyebrow reveal">02 / No es error</span>
+            <h2 class="section-heading reveal">Daño, desgaste y falsificaciones</h2>
+          </div>
+          <p class="section-lead reveal reveal-delay-1">Publicar estas piezas como “errores” es la fuente número uno de conflictos en grupos de compraventa. Si tu moneda muestra esto, su valor de colección probablemente cayó, no subió.</p>
+        </div>
         <div class="errors-grid">
           {notErrors.map((e, i) => (
             <article id={e.anchor} class={`card-glass error-card error-card--fake reveal reveal-delay-${(i % 2) + 1}`}>
-              <span class="error-kind error-kind--fake">No es error</span>
+              <div class="error-badges">
+                <span class="error-kind error-kind--fake">No es error</span>
+              </div>
               <h3>{e.title}</h3>
               <p class="error-denom">{e.denomination}</p>
               <p>{e.detail}</p>
@@ -83,9 +202,9 @@ const notErrors = coinErrors.filter((e) => e.kind === 'no-es-error');
           ))}
         </div>
         <p class="page-note reveal">
-          ¿Tienes una pieza que no calza en ninguna categoría? Contrasta primero con la <a href="/es/numismatica/conservacion/">guía de estados de conservación</a>
-          y con la ficha de tu año en el <a href="/es/numismatica/">catálogo</a>. Si aun así crees que hay una variante nueva,
-          puedes enviarla desde la sección de correcciones del catálogo: todo se revisa antes de publicarse.
+          ¿Tienes una pieza que no calza en ninguna categoría? Contrasta primero con la <a href="/es/numismatica/conservacion/">guía de estados de conservación</a>,
+          el <a href="/es/numismatica/glosario/">glosario numismático</a> y la ficha de tu año en el <a href="/es/numismatica/">catálogo</a>.
+          Si aun así crees que hay una variante nueva, puedes enviarla desde la sección de correcciones del catálogo: todo se revisa antes de publicarse.
         </p>
       </div>
     </section>
@@ -96,83 +215,380 @@ const notErrors = coinErrors.filter((e) => e.kind === 'no-es-error');
 
 <style>
   .page-hero {
-    padding-top: calc(var(--nav-height) + 5rem);
-    padding-bottom: 3rem;
+    padding-top: calc(var(--nav-height) + 3.5rem);
+    padding-bottom: 2rem;
+    border-bottom: 1px solid var(--clr-border);
+    background:
+      radial-gradient(ellipse 60% 70% at 82% 12%, rgb(212 174 84 / 9%), transparent 68%),
+      linear-gradient(180deg, var(--clr-bg) 0%, var(--clr-bg-elevated) 100%);
+  }
+  .crumb {
+    margin: 0 0 1.25rem;
+    font-size: 0.82rem;
+    color: var(--clr-text-faint);
+  }
+  .crumb a {
+    color: var(--clr-text-muted);
+    text-decoration: underline;
+    text-decoration-color: var(--clr-accent);
+    text-underline-offset: 0.18em;
+  }
+  .crumb a:hover {
+    color: var(--clr-accent);
+  }
+  .error-stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    max-width: 740px;
+    margin: 1.5rem 0 0;
+    border-top: 1px solid var(--clr-border);
     border-bottom: 1px solid var(--clr-border);
   }
-  .errors-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--sp-6);
-    margin-top: 1.5rem;
+  .error-stats > div {
+    padding: 0.75rem 1rem;
+    border-left: 1px solid var(--clr-border);
   }
-  .error-card {
+  .error-stats > div:first-child {
+    border-left: 0;
+    padding-left: 0;
+  }
+  .error-stats dt {
+    font-family: var(--ff-label);
+    font-size: 0.6rem;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--clr-text-faint);
+    margin-bottom: 0.2rem;
+  }
+  .error-stats dd {
+    margin: 0;
+    font-family: var(--ff-heading);
+    font-size: 1.55rem;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1;
+    color: var(--clr-accent);
+    font-variant-numeric: tabular-nums;
+  }
+  .error-jump {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 1.25rem;
+  }
+  .error-jump__label {
+    flex: 0 0 auto;
+    margin-right: 0.15rem;
+    font-family: var(--ff-label);
+    font-size: 0.62rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--clr-accent);
+  }
+  .term-chip {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+    padding: 0.35rem 0.7rem;
+    border: 1px solid var(--clr-border);
+    border-radius: var(--radius-sm);
+    background: rgb(241 245 249 / 3%);
+    font-family: var(--ff-label);
+    font-size: 0.68rem;
+    letter-spacing: 0.03em;
+    color: var(--clr-text-muted);
+    text-decoration: none;
+    transition: color var(--dur-fast), border-color var(--dur-fast), background var(--dur-fast);
+  }
+  .term-chip:hover {
+    color: var(--clr-accent);
+    border-color: var(--clr-border-glow);
+    background: rgb(212 174 84 / 7%);
+  }
+  .section-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(220px, 0.65fr);
+    align-items: end;
+    gap: 0.65rem 2.5rem;
+    margin-bottom: clamp(1.75rem, 3vw, 2.5rem);
+  }
+  .section-heading {
+    font-family: var(--ff-heading);
+    font-size: clamp(1.7rem, 3vw, 2.45rem);
+    font-weight: 700;
+    line-height: 1.06;
+    letter-spacing: -0.035em;
+    color: var(--clr-text);
+    text-wrap: balance;
+    margin: 0 0 0.55rem;
+  }
+  .section-lead {
+    max-width: 44ch;
+    margin: 0;
+    color: var(--clr-text-muted);
+    font-size: 0.95rem;
+    line-height: 1.62;
+  }
+  .error-cases {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+  .error-case {
     scroll-margin-top: calc(var(--nav-height) + 1.5rem);
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    gap: clamp(1.25rem, 2.5vw, 2rem);
+    align-items: start;
+    padding: clamp(1.15rem, 2.2vw, 1.75rem);
+    border: 1px solid var(--clr-border);
+    border-radius: var(--radius-sm);
+    background: rgb(9 14 26 / 55%);
+  }
+  .error-case--gallery {
+    grid-template-columns: 1fr;
+  }
+  .error-case--gallery .error-case__text {
+    max-width: 78ch;
+  }
+  .error-case--gallery .error-photo__grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .error-case__text {
+    min-width: 0;
+  }
+  .error-case__media {
+    min-width: 0;
+  }
+  .error-badges {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+    margin-bottom: 0.7rem;
+  }
+  .error-kind,
+  .error-case-badge {
+    display: inline-block;
+    font-family: var(--ff-label);
+    font-size: 0.62rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    border-radius: 2px;
+    padding: 0.28rem 0.55rem;
   }
   .error-kind {
-    display: inline-block;
-    font-size: 0.72rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
     color: var(--clr-accent);
-    border: 1px solid var(--clr-accent);
-    border-radius: 999px;
-    padding: 0.2rem 0.6rem;
-    margin-bottom: 0.75rem;
+    border: 1px solid rgb(212 174 84 / 55%);
+    background: rgb(212 174 84 / 7%);
+  }
+  .error-case-badge {
+    color: var(--clr-text-muted);
+    border: 1px solid var(--clr-border-strong);
+    background: rgb(241 245 249 / 4%);
   }
   .error-kind--fake {
     color: var(--clr-text-faint);
-    border-color: var(--clr-border);
+    border-color: var(--clr-border-strong);
+    background: rgb(241 245 249 / 3%);
+  }
+  .error-case h3,
+  .error-card h3,
+  .error-card h4 {
+    margin: 0 0 0.2rem;
+    font-family: var(--ff-heading);
+    font-size: 1.16rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.25;
+    color: var(--clr-text);
   }
   .error-denom {
-    font-size: 0.85rem;
-    color: var(--clr-text-faint);
-    margin-top: -0.25rem;
+    margin: 0 0 0.6rem !important;
+    font-family: var(--ff-label);
+    font-size: 0.66rem !important;
+    letter-spacing: 0.03em;
+    line-height: 1.5 !important;
+    color: var(--clr-text-faint) !important;
   }
+  .error-case p,
   .error-card p {
+    margin: 0 0 0.65rem;
     color: var(--clr-text-muted);
     line-height: 1.65;
-    font-size: 0.94rem;
+    font-size: 0.92rem;
   }
-  .error-photo picture {
-    display: block;
-    width: 100%;
-    background: #fff;
-    border: 1px solid var(--clr-border);
-    border-radius: 12px;
-    padding: 14px;
-    box-sizing: border-box;
+  .error-case p:last-child,
+  .error-card p:last-child {
+    margin-bottom: 0;
+  }
+  .error-value {
+    padding-top: 0.65rem;
+    border-top: 1px solid var(--clr-border);
+  }
+  .error-value strong,
+  .error-sources strong {
+    color: var(--clr-text);
+    font-weight: 600;
+  }
+  .error-sources {
+    font-size: 0.78rem !important;
+    line-height: 1.5 !important;
+    color: var(--clr-text-faint) !important;
+  }
+  .error-sources a {
+    color: var(--clr-text-muted);
+    text-decoration: underline;
+    text-decoration-color: rgb(212 174 84 / 65%);
+    text-underline-offset: 0.16em;
+  }
+  .error-sources a:hover {
+    color: var(--clr-accent);
   }
   .error-photo {
-    margin: 0 0 1rem;
+    margin: 0;
     display: flex;
     flex-direction: column;
     gap: 0.45rem;
   }
-  .error-photo img {
+  .error-photo :global(picture) {
+    display: block;
     width: 100%;
-    height: auto;
-    border-radius: 0.75rem;
+    background: #fff;
     border: 1px solid var(--clr-border);
-    background: transparent;
+    border-radius: 8px;
+    padding: 10px;
+    box-sizing: border-box;
   }
   .error-photo figcaption {
-    font-size: 0.82rem;
+    font-size: 0.8rem;
+    line-height: 1.5;
     color: var(--clr-text-faint);
   }
-  .error-value {
-    border-top: 1px solid var(--clr-border);
-    padding-top: 0.75rem;
+  .error-photo__grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.85rem;
+  }
+  .error-photo__grid--single {
+    grid-template-columns: 1fr;
+  }
+  .error-photo__item {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    min-width: 0;
+  }
+  .error-photo__item picture {
+    display: block;
+    width: 100%;
+    overflow: hidden;
+    border: 1px solid var(--clr-border);
+    border-radius: 8px;
+    background: #121a2c;
+  }
+  .error-photo__item img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+  }
+  .error-photo__item figcaption {
+    font-size: 0.78rem;
+    line-height: 1.5;
+    color: var(--clr-text-muted);
+  }
+  .error-photo__item figcaption a {
+    display: block;
+    margin-top: 0.1rem;
+    font-family: var(--ff-label);
+    font-size: 0.6rem;
+    letter-spacing: 0.02em;
+    color: var(--clr-text-faint);
+    text-decoration: underline;
+    text-decoration-color: rgb(212 174 84 / 55%);
+    text-underline-offset: 0.15em;
+  }
+  .error-photo__item figcaption a:hover {
+    color: var(--clr-accent);
+  }
+  .error-subhead {
+    scroll-margin-top: calc(var(--nav-height) + 1.5rem);
+    margin: 3rem 0 1.5rem;
+  }
+  .error-subhead .section-lead {
+    max-width: 70ch;
+  }
+  .subheading {
+    margin: 0 0 0.55rem;
+    font-family: var(--ff-heading);
+    font-size: clamp(1.35rem, 2.2vw, 1.75rem);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1.15;
+    color: var(--clr-text);
+  }
+  .errors-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem;
+  }
+  .error-card {
+    scroll-margin-top: calc(var(--nav-height) + 1.5rem);
+    padding: 1.25rem 1.35rem;
   }
   .page-note {
-    margin-top: 1.5rem;
+    margin: 1.75rem 0 0;
     color: var(--clr-text-muted);
     line-height: 1.65;
+    font-size: 0.92rem;
   }
-  @media (max-width: 900px) {
+  .page-note a {
+    color: var(--clr-text);
+    text-decoration: underline;
+    text-decoration-color: var(--clr-accent);
+    text-underline-offset: 0.18em;
+  }
+  .page-note a:hover {
+    color: var(--clr-accent);
+  }
+  @media (max-width: 980px) {
+    .section-head {
+      grid-template-columns: 1fr;
+    }
+    .section-lead {
+      max-width: 58ch;
+    }
+    .error-case {
+      grid-template-columns: 1fr;
+    }
+  }
+  @media (max-width: 720px) {
+    .error-stats {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .error-stats > div:nth-child(3) {
+      border-left: 0;
+      padding-left: 0;
+    }
+    .error-stats > div:nth-child(n + 3) {
+      border-top: 1px solid var(--clr-border);
+    }
     .errors-grid {
       grid-template-columns: 1fr;
+    }
+    .error-photo__grid,
+    .error-case--gallery .error-photo__grid {
+      grid-template-columns: 1fr;
+    }
+  }
+  @media (max-width: 480px) {
+    .page-hero {
+      padding-top: calc(var(--nav-height) + 2rem);
     }
   }
 </style>

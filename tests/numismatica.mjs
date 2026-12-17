@@ -34,6 +34,9 @@ function read(relPath) {
 const data = await import(join(ROOT, 'src/data/numismatica.ts'));
 
 const { denominations, coinYearEntries, coinErrors, photos, typePhotos, typePhotoYears, yearPhotos, numismaticaRouteGroups } = data;
+const realErrors = coinErrors.filter((e) => e.kind === 'acuñación');
+const falseErrors = coinErrors.filter((e) => e.kind === 'no-es-error');
+const errorPhotos = coinErrors.flatMap((e) => e.photos ?? []);
 const groupPaths = new Set(numismaticaRouteGroups.map((g) => g.paths.es));
 
 // ─── Data model ─────────────────────────────────────────────────────────────
@@ -80,6 +83,31 @@ assert(
 assert(
   'CHIIE error is documented',
   coinErrors.some((e) => e.anchor === 'chiie' && e.detail.includes('CHIIE')),
+);
+
+assert(
+  'error catalog covers at least 18 real error types and 6 false errors',
+  realErrors.length >= 18 && falseErrors.length >= 6,
+  `real ${realErrors.length}, false ${falseErrors.length}`,
+);
+
+assert(
+  'error photo galleries have >= 7 photos on disk (AVIF+WebP) with credit and license',
+  errorPhotos.length >= 7 &&
+    errorPhotos.every((p) => {
+      const base = p.src.replace(/^\//, '');
+      return (
+        p.credit && p.license && p.sourcePage && p.alt && p.caption &&
+        existsSync(join(ROOT, 'public', `${base}.webp`)) &&
+        existsSync(join(ROOT, 'public', `${base}.avif`))
+      );
+    }),
+  `photos ${errorPhotos.length}`,
+);
+
+assert(
+  'all photo-backed error cases are documented Chilean cases',
+  coinErrors.filter((e) => e.coinPhoto || (e.photos && e.photos.length > 0)).every((e) => e.chileCase === true),
 );
 
 assert(
@@ -201,6 +229,23 @@ if (BUILT) {
     '[built] hub and errors page embed per-type AVIF/WebP photos',
     (hub || '').includes('/images/numismatica/tipos/341-500-pesos-cardinal-raul-silva-henriquez.avif') &&
       (read('dist/es/numismatica/errores/index.html') || '').includes('6853-50-pesos-error-chiie.webp'),
+  );
+  const erroresPage = read('dist/es/numismatica/errores/index.html') || '';
+  assert(
+    '[built] errors page renders expanded catalog, photo galleries and glossary links',
+    [
+      '/images/numismatica/errores/doble-cuno-1951-ddo.avif',
+      '/images/numismatica/errores/doble-cuno-1958-ddr.webp',
+      '/images/numismatica/errores/ceca-1892.webp',
+      '/images/numismatica/errores/cospel-recortado-1934.avif',
+      'id="doble-cuno"',
+      'id="marca-ceca"',
+      'id="huevo-frito"',
+      'id="sobre-objeto"',
+      'id="falsificacion"',
+      'Caso documentado en Chile',
+      '/es/numismatica/glosario/',
+    ].every((needle) => erroresPage.includes(needle)),
   );
 
   const sitemap = read('dist/sitemap-0.xml') || read('dist/sitemap.xml') || '';

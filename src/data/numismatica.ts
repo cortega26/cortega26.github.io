@@ -2779,6 +2779,21 @@ export const yearPhotoSources: Record<string, string> = {
   '500-pesos-2022': 'https://www.mercadolibre.cl/album-de-monedas-de-500-pesos-chilenos-20002022-tapa-dura/up/MLCU401227243',
 };
 
+export interface ErrorPhoto {
+  /** Ruta base sin extensión en /images/numismatica/errores/ (AVIF + WebP). */
+  src: string;
+  alt: string;
+  caption: string;
+  credit: string;
+  license: string;
+  sourcePage: string;
+}
+
+export interface ErrorSource {
+  label: string;
+  url: string;
+}
+
 export interface ErrorEntry {
   anchor: string;
   kind: 'acuñación' | 'no-es-error';
@@ -2786,57 +2801,287 @@ export interface ErrorEntry {
   denomination: string;
   detail: string;
   collectible: string;
+  /** Caso documentado específicamente en Chile (insignia en la ficha). */
+  chileCase?: boolean;
+  /** Foto principal mediante CoinPhoto (asset de tipo existente, p. ej. CHIIE). */
+  coinPhoto?: { slug: string; alt: string; caption: string };
+  /** Fotos en /images/numismatica/errores/<slug>.{avif,webp}. */
+  photos?: ErrorPhoto[];
+  /** Fuentes periodísticas o de catálogo del caso. */
+  sources?: ErrorSource[];
 }
 
 export const coinErrors: ErrorEntry[] = [
+  // ─── Casos documentados con fotografía ────────────────────────────────────
   {
     anchor: 'chiie',
     kind: 'acuñación',
+    chileCase: true,
     title: 'La leyenda “CHIIE” en la moneda de $50 (2008)',
     denomination: '$50 de 2008 (y emisiones de 2009 con la misma variedad de cuño)',
     detail: 'Parte de la producción de $50 de 2008 salió con la leyenda “REPÚBLICA DE CHIIE” en lugar de “REPÚBLICA DE CHILE” en el anverso. Es el error tipográfico chileno más conocido: fue descubierto en febrero de 2010 en ejemplares en circulación y tuvo amplia cobertura de prensa. El catálogo de referencia le asigna valores muy superiores a los de la moneda normal del mismo año.',
     collectible: 'Es la variedad con mayor demanda del catálogo moderno. Antes de pagar por una, verifica que la segunda “I” sea realmente una I mayúscula de cuño y no un golpe o desgaste: la diferencia está en que la leyenda completa se lee “REPÚBLICA DE CHIIE”.',
+    coinPhoto: {
+      slug: '6853-50-pesos-error-chiie',
+      alt: 'Moneda chilena de $50 de 2008 con la leyenda CHIIE en el anverso, anverso y reverso',
+      caption: 'Ejemplo documentado (2008): el anverso dice «CHIIE» en lugar de «CHILE». Foto: World Coins Catalog.',
+    },
+    sources: [
+      { label: 'World Coins Catalog — ficha de la variedad', url: 'https://www.worldcoinscatalog.com/chile/6853-50-pesos-error-chiie' },
+      { label: 'BioBioChile (2022)', url: 'https://www.biobiochile.cl/noticias/sociedad/curiosidades/2022/12/05/de-10-50-o-500-que-otras-monedas-con-errores-son-valiosas-en-chile-y-donde-se-pueden-vender.shtml' },
+    ],
+  },
+  {
+    anchor: 'doble-cuno',
+    kind: 'acuñación',
+    chileCase: true,
+    title: 'Doble cuño (DDO / DDR): la matriz se grabó dos veces',
+    denomination: 'Cualquier denominación; documentado en monedas chilenas de 1928, 1951 y 1958',
+    detail: 'No es una moneda golpeada dos veces: es un cuño fabricado con dos impresiones ligeramente desplazadas. Todas las piezas salidas de ese cuño muestran la misma duplicación en letras, fecha o relieves (DDO si está en el anverso, DDR si está en el reverso). Se reconoce por el contorno «fantasma» nítido y paralelo en los bordes de las letras, no por una sombra difusa.',
+    collectible: 'Solo tiene mercado si la duplicación es clara y verificable en una pieza sin circular o poco circulada. El llamado machine doubling (rebote del troquel) imita el efecto pero no es un doble cuño real y vale poco.',
+    photos: [
+      {
+        src: '/images/numismatica/errores/doble-cuno-1951-ddo',
+        alt: 'Acercamiento a la leyenda CHILE duplicada en el anverso de un peso chileno de 1951',
+        caption: '1 peso de 1951: doble cuño en el anverso (DDO) sobre la leyenda «CHILE».',
+        credit: 'Jespinos, vía Wikimedia Commons',
+        license: 'CC BY-SA 4.0',
+        sourcePage: 'https://commons.wikimedia.org/wiki/File:Un_Peso_1951_Chile_DDO_otra.jpg',
+      },
+      {
+        src: '/images/numismatica/errores/doble-cuno-1958-ddo',
+        alt: 'Nombre BERNARDO O’HIGGINS con duplicación en el anverso de un peso chileno de 1958',
+        caption: '1 peso de 1958: doble cuño en el anverso (DDO) en el nombre de O’Higgins.',
+        credit: 'Jespinos, vía Wikimedia Commons',
+        license: 'CC BY-SA 4.0',
+        sourcePage: 'https://commons.wikimedia.org/wiki/File:Un_Peso_1958_Chile_DDO.jpg',
+      },
+      {
+        src: '/images/numismatica/errores/doble-cuno-1958-ddr',
+        alt: 'Reverso de un peso chileno de 1958 con las leyendas UN PESO y la fecha duplicadas',
+        caption: '1 peso de 1958: doble cuño en el reverso (DDR) en «UN PESO» y la fecha.',
+        credit: 'Jespinos, vía Wikimedia Commons',
+        license: 'CC BY-SA 4.0',
+        sourcePage: 'https://commons.wikimedia.org/wiki/File:Doubled_Die_Reverse_on_1958_Chile_1_Peso_coin.jpg',
+      },
+    ],
+  },
+  {
+    anchor: 'cospel-recortado',
+    kind: 'acuñación',
+    chileCase: true,
+    title: 'Cospel recortado o “mordida” (clipped planchet)',
+    denomination: '$100 bimetálica (caso reportado en 2026); documentado en monedas chilenas desde 1934',
+    detail: 'El disco metálico en blanco (cospel) se corta con un tajo recto o curvo antes de acuñarse, por un fallo de la troqueladora o porque un recorte se superpone con otro. La moneda resultante muestra un segmento recto en el borde, sin canto estriado en esa zona, y el diseño puede quedar incompleto. En bimetálicas como el $100, el corte afecta al anillo y al núcleo.',
+    collectible: 'Cuanto más visible sea el recorte y mejor el estado, más interés despierta. Cuidado con las “mordidas” hechas con limas o cizalla: dejan marcas de herramienta y no son errores de fábrica.',
+    photos: [
+      {
+        src: '/images/numismatica/errores/cospel-recortado-1934',
+        alt: 'Moneda chilena de 10 centavos de 1934 con un segmento recto recortado en el borde superior',
+        caption: '10 centavos de 1934: el borde superior quedó cortado antes de la acuñación.',
+        credit: 'Jespinos, vía Wikimedia Commons',
+        license: 'CC BY-SA 4.0',
+        sourcePage: 'https://commons.wikimedia.org/wiki/File:Chile_10_Centavos_1934_clip.jpg',
+      },
+    ],
+    sources: [
+      { label: 'Meganoticias (2026)', url: 'https://www.meganoticias.cl/nacional/525588-la-moneda-de-100-que-puede-valer-100-veces-su-valor-error-mordida-26-06-2026.html' },
+    ],
+  },
+  {
+    anchor: 'marca-ceca',
+    kind: 'acuñación',
+    chileCase: true,
+    title: 'Error en la marca de ceca o ceca duplicada',
+    denomination: '20 centavos de 1878 y 1892 (Casa de Moneda de Santiago)',
+    detail: 'La marca de ceca —la «S» de Santiago— se grabó dos veces o quedó mal formada en el cuño. En el 20 centavos de 1878 aparece duplicada; en el de 1892 se ve alterada respecto de la pieza normal. Es un error de cuño de época, no un daño posterior: la marca forma parte del relieve acuñado.',
+    collectible: 'Interesa a coleccionistas de moneda antigua chilena que comparan cuños y marcas de ceca. En piezas de baja conservación el error pierde protagonismo; conviene documentarlo con macro y compararlo con un ejemplar normal del mismo año.',
+    photos: [
+      {
+        src: '/images/numismatica/errores/ceca-1878-doble',
+        alt: 'Acercamiento a la marca de ceca S duplicada en un 20 centavos chileno de 1878',
+        caption: '20 centavos de 1878: marca de ceca «S» duplicada.',
+        credit: 'Jespinos, vía Wikimedia Commons',
+        license: 'CC BY-SA 4.0',
+        sourcePage: 'https://commons.wikimedia.org/wiki/File:Chile_20_Cents_1878_ceca_error.jpg',
+      },
+      {
+        src: '/images/numismatica/errores/ceca-1892',
+        alt: 'Anverso de un 20 centavos chileno de 1892 con el escudo nacional y la marca de ceca',
+        caption: '20 centavos de 1892: aspecto general de la pieza.',
+        credit: 'Jespinos, vía Wikimedia Commons',
+        license: 'CC BY-SA 4.0',
+        sourcePage: 'https://commons.wikimedia.org/wiki/File:20_Centavos_1892_ceca_error.jpg',
+      },
+      {
+        src: '/images/numismatica/errores/ceca-1892-detalle',
+        alt: 'Detalle de la marca de ceca alterada en un 20 centavos chileno de 1892',
+        caption: '20 centavos de 1892: detalle de la marca de ceca con error.',
+        credit: 'Jespinos, vía Wikimedia Commons',
+        license: 'CC BY-SA 4.0',
+        sourcePage: 'https://commons.wikimedia.org/wiki/File:Chile_20_Cents_1892_mint_mark_error.jpg',
+      },
+    ],
+  },
+
+  // ─── Otros casos documentados en Chile ────────────────────────────────────
+  {
+    anchor: 'leyenda-100-2006',
+    kind: 'acuñación',
+    chileCase: true,
+    title: 'Leyenda deformada: el $100 de 2006 y el «República de Chiif»',
+    denomination: '$100 de 2006',
+    detail: 'Piezas del $100 de 2006 circularon con la leyenda «REPÚBLICA DE CHILE» deformada por una impresión deficiente: en la prensa se popularizó como «República de Chiif». No es una tipografía oficial distinta, sino un defecto de acuñación o de cuño obstruido que afecta las letras finales. Antes de pagar sobreprecio, confirma con lupa y compara con un ejemplar normal del mismo año.',
+    collectible: 'Hay demanda mediática, pero el precio depende de que el defecto sea nítido, esté en buen estado y sea auténtico. Una letra mordida por golpe o desgaste no vale lo mismo.',
+    sources: [
+      { label: 'AS Chile (2022)', url: 'https://chile.as.com/actualidad/asi-es-la-moneda-100-pesos-falla-y-que-hoy-puede-venderse-hasta-en-1500000-pesos-n/' },
+    ],
   },
   {
     anchor: 'descentrado',
     kind: 'acuñación',
+    chileCase: true,
     title: 'Descentrado (off-center)',
-    denomination: 'Cualquier denominación',
-    detail: 'La moneda se acuña desplazada respecto del cospel, de modo que una parte del diseño queda fuera y aparece borde liso donde debería haber canto. Si el desplazamiento es leve, casi todas las piezas “recargadas” de circulación parecen descentradas por el desgaste.',
-    collectible: 'Solo interesa en descentrados francos (con pérdida visible del diseño) y en buen estado. Un descentrado leve en una pieza circulada vale poco más que el nominal.',
+    denomination: '$10 de 1981–1982 («Ángel de la Libertad»), caso documentado en Chile; cualquier denominación',
+    detail: 'La moneda se acuña desplazada respecto del cospel, de modo que una parte del diseño queda fuera y aparece borde liso donde debería haber canto. En Chile se documentó el caso de los $10 de 1981–1982 con el Ángel de la Libertad descentrado; los ejemplares anteriores a 1990 son escasos frente a los posteriores a 2000. Si el desplazamiento es leve, muchas piezas circuladas parecen descentradas solo por desgaste.',
+    collectible: 'Solo interesa en descentrados francos (con pérdida visible del diseño) y en buen estado. Los descentrados chilenos de los años 80 tienen más demanda que los más recientes, aunque el precio mediático no es una tasación.',
+    sources: [
+      { label: 'ADN Radio (2026)', url: 'https://www.adnradio.cl/2026/06/03/se-puede-vender-en-mas-de-100-mil-asi-es-la-extrana-moneda-chilena-de-10-pesos-con-error-de-acunacion/' },
+    ],
   },
+  {
+    anchor: 'descentrado-anillo',
+    kind: 'acuñación',
+    chileCase: true,
+    title: 'Núcleo descentrado en moneda bimetálica',
+    denomination: '$100 bimetálicos (caso reportado en Chile); también $500',
+    detail: 'En una moneda bimetálica, el disco interior y el anillo exterior deben quedar concéntricos. Si el núcleo se acuña desplazado, un lado del anillo queda más grueso y el otro más delgado, y el centro sobresale respecto de la circunferencia. Es un defecto de ensamblaje o acuñación, no un desgaste.',
+    collectible: 'Se busca cuando el desplazamiento es evidente y la pieza está sin circular; desplazamientos mínimos son tolerancia de fabricación. En $100 el caso fue difundido por prensa en 2023.',
+    sources: [
+      { label: 'Meganoticias (2023)', url: 'https://www.meganoticias.cl/nacional/419088-monedas-con-fallas-chile-500-100-50-10-pdp-10-07-2023.html' },
+    ],
+  },
+  {
+    anchor: 'huevo-frito',
+    kind: 'acuñación',
+    chileCase: true,
+    title: '«Huevo frito»: núcleo y anillo comprimidos',
+    denomination: '$100 y $500 bimetálicos (caso reportado en Chile)',
+    detail: 'Error típico de acuñación bimetálica: el metal del núcleo se desborda sobre el anillo en una cara y el anillo se comprime sobre el núcleo en la otra, dejando un borde irregular que recuerda a un huevo frito. Se documentó en prensa chilena para $100 y $500, y en subastas aparece un $500 de 2008 descrito como «cospel deformado (huevo frito)».',
+    collectible: 'Atrae por lo espectacular del defecto; el valor depende del grado de deformación, la conservación y la demanda. No confundir con un golpe que aplasta un solo lado.',
+    sources: [
+      { label: 'Meganoticias (2023)', url: 'https://www.meganoticias.cl/nacional/419088-monedas-con-fallas-chile-500-100-50-10-pdp-10-07-2023.html' },
+      { label: 'Al Sur del Mundo Subastas — lote 500 pesos 2008', url: 'https://auction.alsurdelmundosubastas.com/lots/view/5-23OZ26/chile-santiago-500-pesos-2008-error-cospel-deformado-huevo-frito' },
+    ],
+  },
+  {
+    anchor: 'cospel-equivocado',
+    kind: 'acuñación',
+    chileCase: true,
+    title: 'Acuñada sobre cospel equivocado (wrong planchet)',
+    denomination: '$500 bimetálica acuñada en un solo metal (caso reportado en Chile); cualquier denominación',
+    detail: 'El diseño se acuña sobre un disco de denominación, tamaño o metal que no corresponde. En Chile se han reportado ejemplares de $500 acuñados en bronce, latón o níquel en vez de la pieza bimetálica, además de piezas de una sola aleación. El peso y el canto suelen delatar la anomalía.',
+    collectible: 'Los errores sobre cospel equivocado son raros y muy buscados, sobre todo si la pieza es evidente a simple vista. Pésala y compárala con un ejemplar normal; las monedas alteradas o bañadas no son errores de ceca.',
+    sources: [
+      { label: 'Meganoticias (2023)', url: 'https://www.meganoticias.cl/nacional/419088-monedas-con-fallas-chile-500-100-50-10-pdp-10-07-2023.html' },
+    ],
+  },
+  {
+    anchor: 'canto',
+    kind: 'acuñación',
+    chileCase: true,
+    title: 'Canto desnivelado o collar parcial',
+    denomination: '$10 de 1990 (caso reportado en Chile); cualquier denominación',
+    detail: 'Si el collar que contiene el cospel durante la acuñación no encaja bien o está parcialmente ausente, el canto queda liso en una zona, más ancho o con un escalón; también puede producir una moneda expandida (broadstrike). En Chile se ha reportado un $10 de 1990 con un borde delgado en el anverso y más grueso en el reverso.',
+    collectible: 'Interesa cuando el desnivel es claro y no se debe a un golpe posterior. Un canto irregular por daño mecánico es mucho más común y no tiene el mismo valor.',
+    sources: [
+      { label: 'Meganoticias (2023)', url: 'https://www.meganoticias.cl/nacional/419088-monedas-con-fallas-chile-500-100-50-10-pdp-10-07-2023.html' },
+    ],
+  },
+
+  // ─── Tipos de error de acuñación (catálogo general) ───────────────────────
   {
     anchor: 'cuno-roto',
     kind: 'acuñación',
-    title: 'Cuño roto o deteriorado (die cracks, die breaks)',
-    denomination: 'Cualquier denominación',
-    detail: 'El cuño se fisura y acuña una línea o protuberancia que “crece” con la impresión. En series grandes se ven grietas progresivas en fechas y letras. Se distingue del daño posterior porque la marca tiene relieve metálico coherente con el resto del diseño.',
-    collectible: 'Las grietas extensas y las roturas con fragmento desprendido (BIE — “blob of error”) son buscadas. Las fisuras capilares en ejemplares gastados, no.',
+    title: 'Cuño roto o deteriorado (die crack, die break, cud)',
+    denomination: 'Cualquier denominación; en Chile se ha divulgado el caso del «O’Higgins llorón» ($10 de 2000)',
+    detail: 'El cuño se fisura y acuña una línea o protuberancia que «crece» con la impresión. En series grandes se ven grietas progresivas en fechas y letras. En el $10 de 2000 circula el apodo «O’Higgins llorón» para una fisura de cuño que cruza el rostro y parece una lágrima. Se distingue del daño posterior porque la marca tiene relieve metálico coherente con el resto del diseño.',
+    collectible: 'Las grietas extensas y las roturas con fragmento desprendido (cud o BIE, blob of error) son buscadas. Las fisuras capilares en ejemplares gastados, no.',
   },
   {
     anchor: 'doble-acunacion',
     kind: 'acuñación',
-    title: 'Doble acuñación o golpe doble',
+    title: 'Doble acuñación o golpe doble (double strike)',
     denomination: 'Cualquier denominación',
-    detail: 'La pieza recibe dos impactos del cuño, con la segunda impresión desplazada o rotada. No confundir con el “doubled die” real (doble cuño por fabricación defectuosa de la matriz), que muestra líneas de duplicación en los bordes de las letras.',
-    collectible: 'Interesa cuando la duplicación es nítida y afecta a la fecha o al personaje. El efecto “sombra” por rebote en máquinas modernas es mucho más común y menos valioso.',
+    detail: 'La moneda recibe dos impactos del cuño, con la segunda impresión desplazada o rotada; el segundo golpe puede ser total o parcial. No confundir con el doble cuño real (DDO/DDR), que se produce por una matriz defectuosa y repite el mismo relieve en todas las piezas de ese cuño.',
+    collectible: 'Interesa cuando la duplicación es nítida y afecta a la fecha o al personaje. El efecto «sombra» por rebote en máquinas modernas es mucho más común y menos valioso.',
   },
   {
     anchor: 'reverso-rotado',
     kind: 'acuñación',
-    title: 'Reverso rotado',
+    title: 'Reverso rotado (rotated die)',
     denomination: 'Cualquier denominación',
-    detail: 'El reverso queda acuñado girado respecto del anverso (rotaciones de 45°, 90°, 180°). Las monedas chilenas modernas se acuñan con alineación moneda (el reverso se lee girando la moneda en vertical), así que una rotación clara se nota al voltearla.',
+    detail: 'El reverso queda acuñado girado respecto del anverso (rotaciones de 45°, 90°, 180°). Las monedas chilenas modernas se acuñan con alineación de moneda (el reverso se lee girando la moneda en vertical), así que una rotación clara se nota al voltearla.',
     collectible: 'Rotaciones francas sobre 90° en buen estado tienen mercado. Desviaciones de pocos grados son tolerancia de fabricación.',
   },
   {
     anchor: 'cospel',
     kind: 'acuñación',
-    title: 'Cospel defectuoso, fisurado o sin metalizar',
+    title: 'Cospel fisurado, laminado o partido',
     denomination: 'Cualquier denominación',
-    detail: 'Fisuras del disco en blanco, laminaciones o acuñación sobre un cospel de otra denominación. Son errores raros porque el control de calidad moderno los filtra antes de salir de la casa de moneda.',
-    collectible: 'Si aparece una pieza así, no la limpies: su superficie irregular es justamente la evidencia del error.',
+    detail: 'Fisuras del disco en blanco, laminaciones (capas de metal que se separan) o un cospel partido antes o durante la acuñación. También puede faltar metal por un borde irregular distinto del recorte limpio del clipped planchet. Son errores raros porque el control de calidad moderno los filtra antes de salir de la casa de moneda.',
+    collectible: 'Si aparece una pieza así, no la limpies: su superficie irregular es justamente la evidencia del error. El interés depende de lo visible de la fisura o laminación.',
   },
+  {
+    anchor: 'cuno-obstruido',
+    kind: 'acuñación',
+    title: 'Cuño obstruido (filled die, grease strike)',
+    denomination: 'Cualquier denominación',
+    detail: 'Suciedad, grasa o metal adherido rellena una zona del cuño y deja letras o relieves incompletos, borrosos o ausentes en un área localizada y de superficie lisa. Es relativamente frecuente en monedas circuladas y se confunde con desgaste: en el cuño obstruido falta un detalle puntual, mientras el resto de la moneda conserva relieve.',
+    collectible: 'Solo despierta interés si la falta es llamativa y la pieza está en buen estado; la mayoría son curiosidades de bajo valor.',
+  },
+  {
+    anchor: 'acuñacion-debil',
+    kind: 'acuñación',
+    title: 'Acuñación débil o por ajuste de cuño (weak strike)',
+    denomination: 'Cualquier denominación',
+    detail: 'La presión insuficiente o el ajuste incorrecto de los cuños produce una moneda con relieves bajos en una o ambas caras, a veces con el canto poco marcado. No es desgaste: el metal no llegó a llenar el diseño y el brillo de acuñación puede seguir presente.',
+    collectible: 'Los casos extremos son coleccionables; una acuñación débil leve en una pieza común se confunde con desgaste y vale poco.',
+  },
+  {
+    anchor: 'sobre-objeto',
+    kind: 'acuñación',
+    title: 'Acuñada sobre un objeto o contaminante (struck-through)',
+    denomination: 'Cualquier denominación',
+    detail: 'Un objeto extraño (alambre, tela, rebaba, suciedad dura) queda entre el cuño y el cospel durante el golpe. Deja una impresión incusa, es decir, hundida en la moneda, con la forma del objeto, o provoca la falta de una parte del diseño. Se distingue de un golpe posterior porque la marca coincide con el proceso de acuñación.',
+    collectible: 'Las impresiones claras y reconocibles son apreciadas; las marcas pequeñas e inespecíficas, poco.',
+  },
+  {
+    anchor: 'brockage',
+    kind: 'acuñación',
+    title: 'Contragolpe (brockage)',
+    denomination: 'Cualquier denominación',
+    detail: 'Una moneda ya acuñada se queda pegada al cuño y golpea al siguiente cospel, imprimiéndole una imagen invertida y en negativo (incusa) de la cara que quedó adherida. Una de las caras muestra el relieve normal y la otra, un espejo hundido del anverso o reverso.',
+    collectible: 'Es un error raro y muy llamativo; cuanto más completo y nítido el espejo, mayor interés. Las imitaciones hechas a mano suelen tener bordes blandos y marcas de herramienta.',
+  },
+  {
+    anchor: 'mula',
+    kind: 'acuñación',
+    title: 'Mula o cuño combinado (mule)',
+    denomination: 'Cualquier denominación',
+    detail: 'Se combinan un anverso y un reverso que no corresponden al mismo tipo o denominación: por ejemplo, cuños de dos diseños distintos o de dos valores diferentes. No es una variante de diseño ni un error de leyenda, sino un apareamiento incorrecto de cuños.',
+    collectible: 'Las mulas auténticas son extremadamente raras y pueden alcanzar valores altos; requieren peritaje porque también existen falsificaciones y alteraciones.',
+  },
+  {
+    anchor: 'uniface',
+    kind: 'acuñación',
+    title: 'Acuñada en una sola cara (uniface)',
+    denomination: 'Cualquier denominación',
+    detail: 'La moneda recibe el diseño de un solo cuño y la otra cara queda lisa o con una impresión muy débil, normalmente porque dos cospeles se superpusieron o faltó el cuño opuesto. El canto puede verse normal o ligeramente alterado.',
+    collectible: 'Es raro y se busca si la cara acuñada está completa y la lisa no es un daño posterior. No confundir con una moneda desgastada o limpiada hasta borrar una cara.',
+  },
+
+  // ─── No es error: daño y desgaste ──────────────────────────────────────────
   {
     anchor: 'desgaste',
     kind: 'no-es-error',
@@ -2844,6 +3089,14 @@ export const coinErrors: ErrorEntry[] = [
     denomination: 'Cualquier denominación',
     detail: 'La causa más frecuente de consulta: una moneda de bolsillo pierde relieve, brillo y detalle de letras con los años. Que el personaje “se vea borroso” o que la fecha cueste leerse es desgaste normal, no una variedad. Las monedas de $1 y $5 de aluminio se degradan rápido.',
     collectible: 'Una pieza muy circulada conserva como máximo su valor nominal, salvo fechas realmente escasas. Guarda las gastadas solo como referencia de tipos.',
+  },
+  {
+    anchor: 'rebote',
+    kind: 'no-es-error',
+    title: 'Doble contorno por rebote (machine doubling)',
+    denomination: 'Cualquier denominación',
+    detail: 'El cuño rebota o se desplaza ligeramente tras el golpe y deja un segundo contorno escalonado o una sombra aplastada en letras y relieves. No es un doble cuño real: carece de la duplicación nítida y paralela de una matriz grabada dos veces, y no se repite de forma idéntica pieza tras pieza.',
+    collectible: 'Es común en monedas modernas y tiene poco valor coleccionable. No pagues sobreprecio por una “sombra” en las letras si no se trata de un DDO/DDR verificado.',
   },
   {
     anchor: 'limpieza',
@@ -2860,6 +3113,30 @@ export const coinErrors: ErrorEntry[] = [
     denomination: 'Cualquier denominación',
     detail: 'Abolladuras en el canto, rayas de segregadoras y marcados por conteo son daño posterior a la acuñación. En grupos se suelen publicar como “errores”, pero el mercado coleccionable los trata como daño.',
     collectible: 'Un daño visible descuenta valor en cualquier grado. En piezas comunes, lo anula por completo.',
+  },
+  {
+    anchor: 'corrosion',
+    kind: 'no-es-error',
+    title: 'Corrosión o verdín: daño químico',
+    denomination: 'Cualquier denominación',
+    detail: 'La humedad, la acidez de los dedos o el contacto con otros metales atacan la superficie y forman costras, picaduras o verdín. Puede “comerse” letras y relieves y parecer una acuñación incompleta, pero es corrosión posterior a la fabricación.',
+    collectible: 'La corrosión severa baja mucho el valor. No la raspes ni la limpies con productos abrasivos: se elimina parte del metal y se agrava el daño.',
+  },
+  {
+    anchor: 'patina',
+    kind: 'no-es-error',
+    title: 'Pátina o tono: no es un error',
+    denomination: 'Cualquier denominación',
+    detail: 'Con los años el metal desarrolla un tono o pátina por reacción con el ambiente y los materiales que lo rodean. Una pátina estable es parte de la historia de la pieza y puede ser apreciada; no es suciedad ni un defecto de acuñación.',
+    collectible: 'Déjala como está. Limpiar para dejar la moneda “brillante” elimina pátina original, deja micro-rayones y suele reducir el valor.',
+  },
+  {
+    anchor: 'falsificacion',
+    kind: 'no-es-error',
+    title: 'Fundición, copia o imitación: no es un error de ceca',
+    denomination: 'Cualquier denominación',
+    detail: 'Una pieza fundida o una copia puede mostrar detalles blandos, poros, burbujas, peso incorrecto o un canto mal formado y hacer pensar en una acuñación defectuosa. No salió de la Casa de Moneda: es una falsificación o una imitación, no una variedad valiosa.',
+    collectible: 'Antes de comprar una pieza “con error” poco común, compara peso, canto, sonido y relieve con un ejemplar auténtico. La rareza de un supuesto error no compensa el riesgo de pagar por una copia.',
   },
 ];
 

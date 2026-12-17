@@ -15,6 +15,8 @@ import {
   denominations,
   formatCLPApprox,
   formatMintage,
+  isOfficialMintage,
+  mintageSourceFor,
   usdToClpRef,
   yearPhotos,
   type Denomination,
@@ -36,12 +38,19 @@ const minYear = Math.min(...allYears.map((y) => y.year));
 const maxYear = Math.max(...allYears.map((y) => y.year));
 const maxMintage = Math.max(1, ...allYears.map((y) => y.mintage ?? 0));
 
-// Acuñación máxima por año (para el gráfico), con su etiqueta de tipo.
+// Acuñación máxima por año (para el gráfico), con su fuente.
 const chart = entries.map((e) => {
-  const best = e.years.reduce((acc, y) => (y.mintage !== null && (acc === null || y.mintage > (acc.mintage as number)) ? { ...y } : acc), null as null | { year: number; mintage: number | null; mint: string; uncRefUSD: number | null; xfRefUSD: number | null; vfRefUSD: number | null });
-  return { entry: e, row: best };
+  let bestIdx = -1;
+  e.years.forEach((y, i) => {
+    if (y.mintage !== null && (bestIdx < 0 || y.mintage > (e.years[bestIdx]!.mintage as number))) bestIdx = i;
+  });
+  const row = bestIdx >= 0 ? e.years[bestIdx]! : null;
+  const variant = bestIdx >= 0 ? (e.variants[bestIdx] ?? e.variants[0]) : null;
+  const source = row && variant ? mintageSourceFor(variant, row) : null;
+  return { entry: e, row, source };
 });
 const chartRows = chart.filter((c) => c.row !== null);
+const officialChartRows = chartRows.filter((c) => c.row && isOfficialMintage(c.row));
 const missingMintageYears = chart.filter((c) => c.row === null).map(({ entry }) => entry.year);
 const knownMintageCount = chartRows.length;
 const hasAnyMintage = knownMintageCount > 0;
@@ -111,8 +120,8 @@ const itemListJsonLd = {
           </p>
           <p class="den-hero__coverage reveal reveal-delay-2">
             {hasAnyMintage
-              ? `Acuñación publicada por la fuente: ${knownMintageCount} de ${entries.length} fichas.`
-              : 'La fuente consultada no publica cantidad acuñada para esta denominación.'}
+              ? `Cobertura de acuñación: ${knownMintageCount} de ${entries.length} fichas con cifra publicada (fuente indicada por año).`
+              : 'Ninguna de las fuentes consultadas publica cantidad acuñada para esta denominación.'}
           </p>
           <div class="den-hero__ctas reveal reveal-delay-3">
             <a class="btn btn-primary" href="#anos">Ir a las fichas por año</a>
@@ -158,10 +167,10 @@ const itemListJsonLd = {
         {hasAnyMintage ? (
           <>
             <p class="section-subtitle reveal">
-              Comparación visual de los {knownMintageCount} {knownMintageCount === 1 ? 'año' : 'años'} con acuñación publicada por la fuente, de {entries.length} fichas de la denominación (máximo: {formatMintage(maxMintage)} en un año).
+              Comparación visual de {knownMintageCount === 1 ? 'el único año' : `los ${knownMintageCount} años`} con acuñación publicada, de {entries.length} fichas de la denominación (máximo: {formatMintage(maxMintage)} en un año).
             </p>
             <div class="card-glass chart reveal">
-              {chartRows.map(({ entry, row }) => (
+              {chartRows.map(({ entry, row, source }) => (
                 <a class="chart-row" href={`/es/numismatica/${d.slug}/${entry.year}/`}>
                   <span class="chart-year">{entry.year}</span>
                   <span class="chart-track">
@@ -170,10 +179,21 @@ const itemListJsonLd = {
                       style={`width:${Math.max(2, Math.round(((row!.mintage as number) / maxMintage) * 100))}%`}
                     ></span>
                   </span>
-                  <span class="chart-value">{formatMintage(row!.mintage)}</span>
+                  <span class="chart-value">
+                    {formatMintage(row!.mintage)}
+                    {source && source.id !== 'wcc' && <small class="chart-src">{source.shortLabel}</small>}
+                  </span>
                 </a>
               ))}
             </div>
+            {officialChartRows.length > 0 && (
+              <p class="chart-source reveal">
+                <strong>Fuente oficial:</strong>{' '}
+                {officialChartRows.map(({ entry, source }) => `${entry.year} (${source?.shortLabel})`).join(', ')}.
+                Son totales del Banco Central de Chile por denominación y año calendario, sin desglose de variantes; ver{' '}
+                <a href="/es/numismatica/metodologia/#fuentes">fuentes y límites</a>.
+              </p>
+            )}
             {missingMintageYears.length > 0 && (
               <p class="chart-missing reveal">
                 <strong>Sin dato en la fuente ({missingMintageYears.length} {missingMintageYears.length === 1 ? 'año' : 'años'}):</strong>{' '}
@@ -184,7 +204,7 @@ const itemListJsonLd = {
         ) : (
           <div class="card-glass chart-empty reveal">
             <p>
-              <strong>La fuente consultada no publica la cantidad acuñada de ninguna emisión de {d.label}.</strong>
+              <strong>Ninguna de las fuentes consultadas publica la cantidad acuñada de ninguna emisión de {d.label}.</strong>
             </p>
             <p>
               Por eso no hay gráfico: no existen cifras que comparar y no se estiman. Los tipos, variantes y
@@ -234,7 +254,19 @@ const itemListJsonLd = {
                       )}
                       <strong>{e.year}</strong>
                     </td>
-                    <td>{e.years.map((y) => formatMintage(y.mintage)).join(' · ')}</td>
+                    <td>
+                      {e.years.map((y, i) => {
+                        const v = e.variants[i] ?? e.variants[0];
+                        const src = v ? mintageSourceFor(v, y) : null;
+                        return (
+                          <span class="mintage-val">
+                            {i > 0 && ' · '}
+                            {formatMintage(y.mintage)}
+                            {src && src.id !== 'wcc' && <small class="mintage-src">Fuente: {src.shortLabel}</small>}
+                          </span>
+                        );
+                      })}
+                    </td>
                     <td>{refLabel}</td>
                     <td><a href={`/es/numismatica/${d.slug}/${e.year}/`}>Ver ficha</a></td>
                   </tr>
@@ -244,7 +276,8 @@ const itemListJsonLd = {
           </table>
         </div>
         <p class="table-note reveal">
-          «Sin dato en la fuente» significa que la fuente consultada no publica la acuñación de ese año; no es cero y no se estima.
+          «Sin dato en la fuente» significa que ninguna de las fuentes consultadas publica la acuñación de ese año; no es cero y no se estima.
+          Cuando la acuñación indica «Fuente: BCCh», proviene del Banco Central de Chile (respuesta N.º 106/2026 o anuncio del centenario 2025, según el año): es un total por denominación y año calendario, sin desglose de variantes.
           Valores referenciales de catálogo internacional (<GlossaryRef id="unc" />), convertidos a CLP con fines orientativos.
           Son estimaciones del catálogo citado (metodología no pública), no promedios de ventas ni ofertas de compra.
           Metodología, límites y aviso de no-tasación en <a href="/es/numismatica/metodologia/">Metodología</a>;
@@ -391,6 +424,13 @@ const itemListJsonLd = {
     font-size: 0.84rem;
     line-height: 1.6;
   }
+  .chart-source {
+    margin: 0.9rem 0 0;
+    max-width: 72ch;
+    color: var(--clr-text-faint);
+    font-size: 0.84rem;
+    line-height: 1.6;
+  }
   .chart-missing strong {
     color: var(--clr-text-muted);
   }
@@ -451,6 +491,14 @@ const itemListJsonLd = {
   .chart-value {
     text-align: right;
     font-variant-numeric: tabular-nums;
+  }
+  .chart-src,
+  .mintage-src {
+    display: block;
+    font-size: 0.75rem;
+    font-weight: 400;
+    line-height: 1.35;
+    color: var(--clr-text-faint);
   }
   .table-wrap {
     padding: 0.5rem 1.25rem;

@@ -4,7 +4,7 @@ import Navbar from '../../../../components/Navbar.astro';
 import NumismaticaSectionNav from '../../../../components/NumismaticaSectionNav.astro';
 import Footer from '../../../../components/Footer.astro';
 import GlossaryRef from '../../../../components/NumismaticaGlossaryRef.astro';
-import { coinErrors, coinYearEntries, denominations, photos, PRICE_CONSULTED_LABEL, PRICE_EXCHANGE_CLP_PER_USD, PRICE_NEXT_REVIEW_LABEL, PRICE_REF_DATE, PRICE_SOURCE_LABEL } from '../../../../data/numismatica';
+import { BCCH_CENTENARIO_ARCHIVE_URL, BCCH_MINTAGE_CONSULTED_LABEL, BCCH_MINTAGE_SOURCE_SHORT, BCCH_MINTAGE_TA_ARCHIVE_URL, coinErrors, coinYearEntries, denominations, photos, PRICE_CONSULTED_LABEL, PRICE_EXCHANGE_CLP_PER_USD, PRICE_NEXT_REVIEW_LABEL, PRICE_REF_DATE, PRICE_SOURCE_LABEL } from '../../../../data/numismatica';
 import { alternatesFor } from '../../../../data/routes';
 import { numismaticaPrimaryItems } from '../../../../data/numismaticaNav';
 import '../../../../styles/global.css';
@@ -18,6 +18,15 @@ const errorPhotoList = coinErrors.flatMap((e) => e.photos ?? []);
 const allEntries = coinYearEntries();
 const entriesWithMintage = allEntries.filter((e) => e.years.some((y) => y.mintage !== null));
 const mintageCoveragePct = Math.round((entriesWithMintage.length / allEntries.length) * 100);
+const entriesWithWccMintage = allEntries.filter((e) =>
+  e.years.some((y) => y.mintage !== null && y.mintageSource === 'wcc'),
+).length;
+const entriesWithBcchTaMintage = allEntries.filter((e) =>
+  e.years.some((y) => y.mintage !== null && y.mintageSource === 'bcch-ta-106-2026'),
+).length;
+const entriesWithBcchCentenarioMintage = allEntries.filter((e) =>
+  e.years.some((y) => y.mintage !== null && y.mintageSource === 'bcch-centenario-2025'),
+).length;
 const mintageByDenomination = denominations.map((d) => {
   const dEntries = allEntries.filter((e) => e.denomination.slug === d.slug);
   const known = dEntries.filter((e) => e.years.some((y) => y.mintage !== null)).length;
@@ -56,12 +65,22 @@ const mintageByDenomination = denominations.map((d) => {
         <div class="card-glass prose-card reveal">
           <ul>
             <li>
-              <strong>Cantidad acuñada por año, ceca y valores referenciales por grado:</strong>
+              <strong>Valores referenciales por grado y cantidad acuñada (salvo los años con fuente oficial BCCh):</strong>
               {PRICE_SOURCE_LABEL}, consultado el {PRICE_CONSULTED_LABEL}. Cada tipo enlaza a su ficha
               en la fuente desde la página de su denominación y de su año. Los valores en USD son
               estimaciones de ese catálogo (no promedios de ventas cerradas ni ofertas de compra); su
-              metodología de cálculo y sus fuentes primarias no son públicas. Cuando la fuente no publica
-              una cifra, la ficha dice «Sin dato en la fuente» en vez de estimarla.
+              metodología de cálculo y sus fuentes primarias no son públicas. Cuando no hay cifra
+              publicada, la ficha dice «Sin dato en la fuente» en vez de estimarla.
+            </li>
+            <li>
+              <strong>Cantidad acuñada — datos oficiales del Banco Central de Chile:</strong> las cifras
+              marcadas «{BCCH_MINTAGE_SOURCE_SHORT}» (2023 de $10, $50 y $500) provienen de la respuesta a
+              una solicitud de acceso a la información pública (Ley 20.285),{' '}
+              <a href={BCCH_MINTAGE_TA_ARCHIVE_URL} rel="noopener">respuesta N.º 106/2026</a>, del 24 de marzo
+              de 2026 (consultada el {BCCH_MINTAGE_CONSULTED_LABEL}). Son totales oficiales por denominación
+              y año calendario, informados en millones de piezas con un decimal (±50.000); no desglosan
+              variantes de cuño ni ceca y son un dato puntual, no un dataset permanente. La serie histórica
+              1975–2022 no está publicada como dataset abierto.
             </li>
             <li>
               <strong>Especificaciones por tipo</strong> (diámetro, composición, canto, personaje y
@@ -77,21 +96,31 @@ const mintageByDenomination = denominations.map((d) => {
             </li>
             <li>
               <strong>Emisión conmemorativa $100 (2025):</strong> anuncio del Banco Central de Chile
-              del 24 de junio de 2025 (30 millones de unidades en circulación desde el 21 de julio).
+              del 24 de junio de 2025 (<a href={BCCH_CENTENARIO_ARCHIVE_URL} rel="noopener">copia archivada</a>):
+              30 millones de piezas de edición especial que ingresaron al mercado desde el 21 de julio.
+              La ficha lo marca como fuente «BCCh · centenario 2025»; la respuesta N.º 106/2026 registra
+              30,0 millones acuñadas en 2025 para $100, sin desglose de variantes.
             </li>
           </ul>
           <p>
-            <strong>Cobertura de acuñación:</strong> la fuente publica cantidad acuñada en{' '}
+            <strong>Cobertura de acuñación:</strong> hay cifra publicada en{' '}
             <strong>{entriesWithMintage.length} de {allEntries.length} fichas</strong> ({mintageCoveragePct} %):
             {mintageByDenomination.map((d) => ` ${d.label}: ${d.known} de ${d.total}`).join(';')}.
-            Cuando la cifra no existe en la fuente, la ficha lo indica con «Sin dato en la fuente» y no se estima.
-            Los gráficos por denominación muestran solo los años con dato publicado; si no hay ninguno, se
-            explica en lugar de dibujar barras vacías.
+            De ellas, {entriesWithWccMintage} incluyen cifras de {PRICE_SOURCE_LABEL} y{' '}
+            {entriesWithBcchTaMintage + entriesWithBcchCentenarioMintage} incluyen cifras oficiales del
+            Banco Central de Chile ({entriesWithBcchTaMintage} de la respuesta N.º 106/2026 y{' '}
+            {entriesWithBcchCentenarioMintage} del anuncio del centenario de 2025).
+            Cuando no hay cifra publicada en las fuentes consultadas, la ficha lo indica con
+            «Sin dato en la fuente» y no se estima. Los gráficos por denominación muestran solo los años
+            con dato publicado; si no hay ninguno, se explica en lugar de dibujar barras vacías.
           </p>
           <p>
             Cobertura: monedas de $1, $5, $10, $50, $100 y $500 del peso moderno (1975–hoy), solo años
-            y variantes presentes en la fuente o en la referencia oficial citada. La ausencia de un año
-            en una ficha significa que la fuente no lo tabla, no necesariamente que no se haya emitido.
+            y variantes con ficha en el catálogo. La ausencia de un año en una ficha significa que no está
+            tabulado en las fuentes consultadas, no necesariamente que no se haya emitido: por ejemplo, la
+            respuesta N.º 106/2026 también informa acuñaciones de $100 en 2023 y de $50 en 2024 que aún no
+            tienen ficha aquí. La acuñación agregada por denominación y año calendario no distingue
+            variantes ni emisiones conmemorativas.
           </p>
         </div>
       </div>

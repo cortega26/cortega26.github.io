@@ -11,12 +11,14 @@ import {
   coinYearEntries,
   formatCLPApprox,
   formatMintage,
+  mintageSourceFor,
   photos,
   PRICE_CONSULTED_LABEL,
   PRICE_NEXT_REVIEW_LABEL,
   PRICE_REF_DATE,
   PRICE_SOURCE_LABEL,
   scarcityLabel,
+  type MintageSourceMeta,
   typePhotoMaxDisplayWidth,
   typePhotoYears,
   formatUSDRef,
@@ -52,14 +54,27 @@ for (const y of years) {
 const bestClp = usdToClpRef(bestUsd);
 const mintageSummary = years.map((y) => formatMintage(y.mintage)).join(' · ');
 const hasMintage = years.some((y) => y.mintage !== null);
+const mintageSources = years.map((y, i) => {
+  const v = variants[i] ?? variants[0];
+  return v ? mintageSourceFor(v, y) : null;
+});
+const mintageSourceLabels = [
+  ...new Set(mintageSources.filter((s): s is MintageSourceMeta => s !== null).map((s) => s.shortLabel)),
+];
+const officialMintageSources: MintageSourceMeta[] = [];
+for (const src of mintageSources) {
+  if (src && src.id !== 'wcc' && !officialMintageSources.some((s) => s.id === src.id)) {
+    officialMintageSources.push(src);
+  }
+}
 const isChiieYear = d.slug === '50-pesos' && (year === 2008 || year === 2009);
 const chiieVal = isChiieYear ? chiieValueForYear(year) : null;
 const chiieClp = chiieVal ? usdToClpRef(chiieVal.uncRefUSD) : null;
 const chiieTier = chiieVal ? valueTierFromUsd(chiieVal.uncRefUSD, d.value) : null;
 const chiie = chiieVal && chiieTier ? { value: chiieVal, tier: chiieTier } : null;
 const mintageShare = hasMintage
-  ? `Acuñación: ${mintageSummary}.`
-  : 'La fuente consultada no publica la acuñación de este año.';
+  ? `Acuñación: ${mintageSummary} (fuente: ${mintageSourceLabels.join(', ')}).`
+  : 'Las fuentes consultadas no publican la acuñación de este año.';
 const shareHead =
   chiie && chiieClp !== null
     ? `Moneda de ${d.label} de ${year}: si el anverso dice «CHILE» (tipo común), ${tier.label.toLowerCase()}${bestClp !== null ? ` (ref. UNC ${formatCLPApprox(bestClp)})` : ''}. Si dice «CHIIE» (error de cuño), ${chiie.tier.label.toLowerCase()} (ref. UNC ${formatCLPApprox(chiieClp)}, ${PRICE_REF_DATE}).`
@@ -69,14 +84,22 @@ const siblings = coinYearEntries().filter((e) => e.denomination.slug === d.slug)
 const idx = siblings.findIndex((s) => s.year === year);
 const prev = idx > 0 ? siblings[idx - 1] : null;
 const next = idx < siblings.length - 1 ? siblings[idx + 1] : null;
-const lowMintage: { year: number; mintage: number }[] = [];
+const lowMintage: { year: number; mintage: number; source: string | null }[] = [];
 for (const s of siblings) {
   if (s.year === year) continue;
-  let m: number | null = null;
-  for (const y of s.years) {
-    if (y.mintage !== null && (m === null || y.mintage > m)) m = y.mintage;
+  let bestIdx = -1;
+  s.years.forEach((y, i) => {
+    if (y.mintage !== null && (bestIdx < 0 || y.mintage > (s.years[bestIdx]!.mintage as number))) bestIdx = i;
+  });
+  if (bestIdx >= 0) {
+    const y = s.years[bestIdx]!;
+    const v = s.variants[bestIdx] ?? s.variants[0];
+    lowMintage.push({
+      year: s.year,
+      mintage: y.mintage as number,
+      source: (v && mintageSourceFor(v, y)?.shortLabel) ?? null,
+    });
   }
-  if (m !== null) lowMintage.push({ year: s.year, mintage: m });
 }
 lowMintage.sort((a, b) => a.mintage - b.mintage);
 const lowestSiblings = lowMintage.slice(0, 5);
@@ -267,13 +290,17 @@ const pageHeading = chiie
             <tbody>
               {years.map((y, i) => {
                 const v = variants[i] ?? variants[0];
+                const src = mintageSources[i];
                 return (
                   <tr>
                     <th scope="row" class="fiche-variant">
                       <strong><GlossaryRef id="km" /> {v?.km}</strong> — {v?.era}
                       <span class="cell-sub">{scarcityLabel(y.mintage)}</span>
                     </th>
-                    <td data-label="Acuñación">{formatMintage(y.mintage)}</td>
+                    <td data-label="Acuñación" data-mintage-source={y.mintage !== null ? y.mintageSource : undefined}>
+                      {formatMintage(y.mintage)}
+                      {src && src.id !== 'wcc' && <small class="cell-sub">Fuente: {src.shortLabel}</small>}
+                    </td>
                     <td data-label="Ceca">{y.mint}</td>
                     <td data-label="Ref. UNC" class="fiche-ref"><span class="cell-value">{money(y.uncRefUSD)}{y.uncRefUSD !== null && <small class="cell-sub">{formatUSDRef(y.uncRefUSD)}</small>}</span></td>
                     <td data-label="Ref. XF" class="fiche-ref"><span class="cell-value">{money(y.xfRefUSD)}{y.xfRefUSD !== null && <small class="cell-sub">{formatUSDRef(y.xfRefUSD)}</small>}</span></td>
@@ -296,9 +323,18 @@ const pageHeading = chiie
             calculadas por este sitio desde la referencia en USD de la fuente ({PRICE_REF_DATE}); el monto original en USD se muestra bajo cada valor.
             Son estimaciones del catálogo citado (metodología no pública), no precios de venta ni ofertas de compra.
           </p>
+          {officialMintageSources.map((src) => (
+            <p class="table-note mintage-official-note">
+              <strong>Acuñación oficial — {src.label}:</strong> {src.granularity} {src.precisionNote}{' '}
+              Documento del {src.documentDate}; consultado el {src.consultedLabel}.
+              <a href={src.archiveUrl ?? src.url ?? '#'} rel="noopener">
+                {src.archiveUrl ? 'Ver copia archivada del documento' : 'Ver documento'}
+              </a>.
+            </p>
+          ))}
           {!hasMintage && (
             <p class="mintage-missing">
-              La fuente consultada no publica la cantidad acuñada de este año; por eso no aparece una cifra.
+              Las fuentes consultadas no publican la cantidad acuñada de este año; por eso no aparece una cifra.
               No se estima ni se rellena con el dato de otro año.
             </p>
           )}
@@ -383,7 +419,7 @@ const pageHeading = chiie
           <ul>
             {lowestSiblings.map((item) => (
               <li>
-                <a href={`/es/numismatica/${d.slug}/${item.year}/`}>{d.label} {item.year}</a> — {formatMintage(item.mintage)} acuñadas
+                <a href={`/es/numismatica/${d.slug}/${item.year}/`}>{d.label} {item.year}</a> — {formatMintage(item.mintage)} acuñadas{item.source ? ` · ${item.source}` : ''}
               </li>
             ))}
           </ul>

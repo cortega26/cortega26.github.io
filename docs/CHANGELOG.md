@@ -1,5 +1,22 @@
 # Changelog
 
+## 2026-12-17 — Numismática: acuñaciones oficiales del BCCh (2023) y procedencia por año
+
+### Added
+- **Tres acuñaciones oficiales del Banco Central de Chile (respuesta N.º 106/2026, Ley 20.285, 24-03-2026):** $10 2023 = 261.100.000; $50 2023 = 24.000.000; $500 2023 = 34.000.000. Son totales por denominación y año calendario, informados en millones de piezas con un decimal (±50.000), sin desglose de variantes ni ceca; consultados el 17-12-2026 en la copia archivada del documento (14-08-2026).
+- **Registro de fuentes de acuñación (`MINTAGE_SOURCES`):** `'wcc'` (World Coins Catalog, por tipo), `'bcch-ta-106-2026'` (respuesta oficial) y `'bcch-centenario-2025'` (anuncio del 24-06-2025 de la moneda de $100 del centenario, 30 millones). Cada fuente guarda etiqueta, URL/copia archivada, fecha del documento, fecha de consulta, granularidad y nota de precisión.
+- **Modelo con procedencia obligatoria:** `CoinYear` pasa a tipo discriminado: una acuñación no nula exige `mintageSource` válido y un `null` no admite fuente. Las 84 filas con cifra existentes quedaron explícitamente atribuidas (83 a World Coins Catalog y 1 al anuncio del centenario; con las 3 nuevas, 80 fichas incluyen WCC y 4 fuentes oficiales). Helpers `mintageSourceFor` e `isOfficialMintage`.
+
+### Changed
+- **Fichas de año:** la celda de acuñación oficial muestra «Fuente: BCCh · resp. 106/2026» (o «BCCh · centenario 2025»), con `data-mintage-source`; cuando la ficha usa fuente oficial añade una nota con granularidad, precisión, fecha del documento, consulta y enlace a la copia archivada. El resumen para compartir incluye la fuente de la acuñación; las sugerencias de «Otras acuñaciones bajas» también.
+- **Páginas de denominación:** el gráfico marca las cifras oficiales con su etiqueta corta y añade una nota de fuente; la tabla por año indica «Fuente: BCCh · …»; la cobertura dice «fuente indicada por año». `$500` deja de estar vacío: muestra su único año con dato (2023) y lista los 17 años restantes sin dato en lugar de un gráfico vacío.
+- **Hub, buscador y tarjetas OG:** la cobertura del hub (84 de 208 fichas, 40 %) cita World Coins Catalog o Banco Central de Chile según la ficha; el buscador añade «(BCCh · resp. 106/2026)» al dato de acuñación de los años oficiales; el índice de rarezas incluye `$500 2023` (34.000.000) y rotula la fuente de cada fila; las tarjetas OG marcan la acuñación oficial con su etiqueta corta.
+- **Metodología (`#fuentes`):** nueva viñeta para la respuesta oficial del BCCh (Ley 20.285, totales por denominación/año, ±50.000, dato puntual no permanente, serie 1975–2022 no publicada como dataset abierto); la cobertura se calcula de los datos (84 de 208; 80 con WCC y 4 con fuente oficial: 3 de la respuesta y 1 del centenario). Aclara que la respuesta también registra $100 2023 y $50 2024 aún sin ficha en el catálogo y que la acuñación agregada no distingue variantes ni conmemorativas. No se cargó la proyección 2026.
+- **Documentación (`docs/numismatica.md`):** procedencia, cobertura, límites de la fuente oficial y auditoría pendiente de Numista/Allnumis (Numista requeriría API key; no es independiente de WCC; Allnumis descartado).
+
+### Tests
+- `tests/numismatica.mjs` valida: fuente explícita obligatoria en todas las filas con acuñación (87 filas; 84 fichas: 80 WCC, 3 BCCh TA 106/2026, 1 BCCh centenario), valores exactos de 2023 y 2025, `mintageSourceFor`/`isOfficialMintage`, marcado y notas en fichas, gráfico/tabla de denominación, `$500` parcial, cobertura del hub, índice de rarezas, buscador y metodología.
+
 ## 2026-12-17 — Numismática: advertencia explícita sobre la metodología de los valores
 
 ### Changed

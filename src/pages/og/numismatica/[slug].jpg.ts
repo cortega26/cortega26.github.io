@@ -7,6 +7,7 @@ import {
   denominations,
   formatCLPApprox,
   formatMintage,
+  mintageSourceFor,
   PRICE_REF_DATE,
   typePhotos,
   usdToClpRef,
@@ -230,7 +231,7 @@ export const getStaticPaths: GetStaticPaths = () => {
         `${years[0]}–${years[years.length - 1]} · ${dEntries.length} fichas · ${d.types.length} ${d.types.length === 1 ? 'tipo' : 'tipos'}`,
         known > 0
           ? `Acuñación publicada en ${known} de ${dEntries.length} fichas.`
-          : 'La fuente consultada no publica acuñación de esta denominación.',
+          : 'Ninguna fuente consultada publica acuñación de esta denominación.',
       ],
       image: tp(rep.wcSlug),
     });
@@ -241,13 +242,23 @@ export const getStaticPaths: GetStaticPaths = () => {
     const tier = valueTier(entry);
     let bestUsd: number | null = null;
     let mintage: number | null = null;
-    for (const row of years) {
+    let officialMintageLabel: string | null = null;
+    for (let i = 0; i < years.length; i++) {
+      const row = years[i]!;
       if (row.uncRefUSD !== null && (bestUsd === null || row.uncRefUSD > bestUsd)) bestUsd = row.uncRefUSD;
-      if (row.mintage !== null && (mintage === null || row.mintage > mintage)) mintage = row.mintage;
+      if (row.mintage !== null && (mintage === null || row.mintage > mintage)) {
+        mintage = row.mintage;
+        const variant = variants[i] ?? variants[0];
+        const src = variant ? mintageSourceFor(variant, row) : null;
+        officialMintageLabel = src && src.id !== 'wcc' ? src.shortLabel : null;
+      }
     }
     const bestClp = usdToClpRef(bestUsd);
     const refLine = bestClp !== null ? `Ref. catálogo UNC ${formatCLPApprox(bestClp)}` : 'Sin valor referencial en la fuente';
-    const mintageLine = mintage !== null ? `Acuñación: ${formatMintage(mintage)}` : 'Acuñación sin dato en la fuente';
+    const mintageLine =
+      mintage !== null
+        ? `Acuñación: ${formatMintage(mintage)}${officialMintageLabel ? ` (${officialMintageLabel})` : ''}`
+        : 'Acuñación sin dato en la fuente';
     const chiieVal = d.slug === '50-pesos' ? chiieValueForYear(year) : null;
     let lines: string[];
     let image: string;

@@ -3,25 +3,56 @@
 Public section: `/es/numismatica/` (ES-only, like `/es/guias/`). Content source of truth is
 `src/data/numismatica.ts`; pages under `src/pages/es/numismatica/` are generated from it.
 
-## Data provenance (consulted 2026-12-16)
+## Data provenance (consulted 2026-12-16; BCCh official mintages added 2026-12-17)
 
 - **Mintages per year, mint, and catalogue reference values (UNC/XF/VF in USD):**
-  World Coins Catalog / Foronum type pages (`worldcoinscatalog.com/chile/<id>-<denomination>`).
-  Each `CoinType.sourceUrl` links its sheet. Missing mintages stay `null` and render as
-  “Sin dato en la fuente” — never estimated.
-- **Mintage coverage (edition 2026-12-16):** 81 of 208 year entries have at least one published
-  mintage (127 do not; `$500` has none). This is computed live on the hub, denomination pages
-  and methodology page — do not hardcode new counts in copy: `entriesWithMintage` /
-  `mintageOf` patterns derive them from the data. Denomination charts render only years with a
-  published figure and list the rest under “Sin dato en la fuente”; if a denomination has no
-  figure at all, render `.chart-empty` instead of an empty chart. The hub rarity index picks the
-  lowest-mintage year per denomination with known data and shows denominations without data as
-  non-ranked `.rarity-row--missing` rows. Hub period labels and finder year options come from
-  the actual min/max catalog years, never `new Date()`.
+  World Coins Catalog / Foronum type pages (`worldcoinscatalog.com/chile/<id>-<denomination>`)
+  are the source for the catalogue reference values and for most mintages
+  (`mintageSource: 'wcc'`). Each `CoinType.sourceUrl` links its sheet. Official BCCh mintages
+  use their own `mintageSource` id and metadata in `MINTAGE_SOURCES` (see below). Missing
+  mintages stay `null` and render as “Sin dato en la fuente” — never estimated. `CoinYear` is
+  discriminated: a non-null `mintage` requires a valid `mintageSource`, and a `null` mintage
+  must not carry one.
+- **BCCh official mintages (consulted 2026-12-17):** three 2023 entries carry
+  `mintageSource: 'bcch-ta-106-2026'` from the Banco Central de Chile response to a Ley 20.285
+  transparency request (Reg. GG 106/2026, 24 Mar 2026): $10 2023 = 261,100,000; $50 2023 =
+  24,000,000; $500 2023 = 34,000,000 (millions of pieces, one decimal, ±50,000; aggregate by
+  denomination/calendar year, no variant or mint breakdown). The original PDF is behind
+  Incapsula; we verified the Wayback copy of 2026-08-14 (`BCCH_MINTAGE_TA_ARCHIVE_URL`). The
+  same response also reports mintages for coins not yet in the catalogue — $100 2023 (57.6 M)
+  and $50 2024 (30.0 M) — and a 2026 projection; do **not** load projections as real mintages,
+  and adding those missing fichas (price refs/photos) is a separate decision. The 2025 $100
+  centennial entry uses `mintageSource: 'bcch-centenario-2025'` from the BCCh announcement of
+  2025-06-24 (30 million pieces; Wayback copy 2026-09-22); TA 106/2026 confirms 30.0 M for
+  $100 in 2025, without a variant breakdown. If BCCh later clarifies aggregates, revert the
+  affected row to `mintage: null` (keeping the source model) and update tests/copy.
+- **Mintage coverage (2026-12-17):** 84 of 208 year entries have at least one published mintage
+  (124 do not; `$500` has 1 of 18, 2023). Sources: 80 entries include WCC figures, 3 have BCCh
+  TA 106/2026 figures and 1 has the BCCh 2025 centenary announcement. This is computed live on
+  the hub, denomination pages and methodology page — do not hardcode new counts in copy:
+  `entriesWithMintage` / `mintageOf` patterns derive them from the data. Denomination charts
+  render only years with a published figure and list the rest under “Sin dato en la fuente”; if
+  a denomination has no figure at all, render `.chart-empty` instead of an empty chart. The hub
+  rarity index picks the lowest-mintage year per denomination with known data and shows
+  denominations without data as non-ranked `.rarity-row--missing` rows. Hub period labels and
+  finder year options come from the actual min/max catalog years, never `new Date()`.
+- **Second-source audit (2026-12-17, pending):** Wayback snapshots of Numista type pages
+  (N#2756 $10, N#2834 $50, N#2302/$2845 $100, N#2722 $500) would fill ~75 of the 129 missing
+  type-year rows (mostly 1992–2019 for $10/$50/$100/$500), but the live site blocks automated
+  access and API v3 requires a key (`401 Missing API Key`). Numista is not independent from WCC
+  (26 of 27 overlapping mintages match exactly; 2010 $10 disagrees: WCC 375,000,000 vs Numista
+  375,500,000) and its pages sometimes group mints/variants. If a Numista key is obtained,
+  import with per-row `mintageSource` ids (e.g. `numista-<N>`), add registry metadata, and keep
+  the provenance visible; do not scrape. Allnumis was audited and rejected (only adds 1986 $10;
+  no citations). `$1` and `$5` Numista pages could not be verified; 2021–2022 remains missing
+  for $10/$50/$100. For a historical BCCh series (1975–2022), file a Ley 20.285 request asking
+  for definition/granularity, treatment of commemoratives/proof sets, and a machine-readable
+  format; each response gets its own source id. Draft: `docs/solicitud-acunacion-bcch.md`.
 - **Type specifications** (diameter, composition, edge, portrait, circulation dates):
   Banco Central de Chile reference tables for the Chilean peso.
-- **$100 centennial (2025):** Banco Central announcement of 2025-06-24 (30,000,000 minted),
-  added manually as a fourth $100 type.
+- **$100 centennial (2025):** BCCh announcement of 2025-06-24 (30,000,000 pieces;
+  `mintageSource: 'bcch-centenario-2025'`), added manually as a fourth $100 type; see BCCh
+  bullet above.
 - **CHIIE error variant ($50, KM 219.3, 2008–2009):** separate WCC sheet
   (`6853-50-pesos-error-chiie`, consulted 2026-12-16) stored in `chiieValues` (USD UNC/XF/VF;
   2009 VF not published; mintage `null`). `valueTierFromUsd` feeds the dual verdict on the 2008
@@ -160,7 +191,10 @@ Public section: `/es/numismatica/` (ES-only, like `/es/guias/`). Content source 
 
 ## Extending the catalog
 
-1. Add/refresh `CoinYear` rows inside the relevant type; keep `null` for unknown mintages.
+1. Add/refresh `CoinYear` rows inside the relevant type; keep `null` for unknown mintages. Any
+   non-null `mintage` must include `mintageSource` (TypeScript enforces it); add new sources to
+   `MINTAGE_SOURCES` with label, URL/archive, document and consultation dates, granularity and
+   precision note.
 2. For a new type, add a `CoinType` with its World Coins Catalog `sourceUrl`.
 3. Run `node tests/numismatica.mjs` — route-group coverage for new year pages is asserted.
 4. New photos: verify license on Commons, resize to ≤1000 px, add a `PhotoCredit` entry.

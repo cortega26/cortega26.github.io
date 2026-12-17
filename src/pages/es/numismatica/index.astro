@@ -17,6 +17,7 @@ import {
   formatCLPApprox,
   formatMintage,
   formatUSDRef,
+  mintageSourceFor,
   PRICE_CONSULTED_LABEL,
   PRICE_NEXT_REVIEW_LABEL,
   PRICE_REF_DATE,
@@ -48,6 +49,18 @@ const mintageOf = (e: (typeof entries)[number]): number | null => {
 };
 const entriesWithMintage = entries.filter((e) => mintageOf(e) !== null);
 const mintageCoveragePct = Math.round((entriesWithMintage.length / entries.length) * 100);
+// Acuñación máxima de la ficha y, si es oficial del BCCh, su etiqueta corta para mostrarla junto al dato.
+const mintageInfoOf = (e: (typeof entries)[number]): { value: number | null; officialLabel: string | null } => {
+  let bestIdx = -1;
+  e.years.forEach((y, i) => {
+    if (y.mintage !== null && (bestIdx < 0 || y.mintage > (e.years[bestIdx]!.mintage as number))) bestIdx = i;
+  });
+  if (bestIdx < 0) return { value: null, officialLabel: null };
+  const y = e.years[bestIdx]!;
+  const v = e.variants[bestIdx] ?? e.variants[0];
+  const src = v ? mintageSourceFor(v, y) : null;
+  return { value: y.mintage as number, officialLabel: src && src.id !== 'wcc' ? src.shortLabel : null };
+};
 
 const heroSpecimenSlug = '29216-100-pesos-100-years-of-the-central-bank-of-chile';
 
@@ -58,7 +71,8 @@ const finderEntries = entries.map((e) => {
     if (y.uncRefUSD !== null && (bestUsd === null || y.uncRefUSD > bestUsd)) bestUsd = y.uncRefUSD;
   }
   const bestClp = usdToClpRef(bestUsd);
-  const mintage = mintageOf(e);
+  const mintageInfo = mintageInfoOf(e);
+  const mintage = mintageInfo.value;
   const chiieVal = e.denomination.slug === '50-pesos' ? chiieValueForYear(e.year) : null;
   const photo = yearPhotos[`${e.denomination.slug}-${e.year}`] ?? typePhotos[e.variants[0]?.wcSlug ?? ''] ?? '';
   return {
@@ -72,7 +86,10 @@ const finderEntries = entries.map((e) => {
       ? `${tier.detail} Si el anverso dice «CHIIE», es la variante con error de cuño: su valor es mucho mayor (abre la ficha para ver el detalle).`
       : tier.detail,
     chiie: chiieVal ? '1' : '',
-    mintageText: formatMintage(mintage),
+    mintageText:
+      mintage === null
+        ? formatMintage(null)
+        : `${formatMintage(mintage)}${mintageInfo.officialLabel ? ` (${mintageInfo.officialLabel})` : ''}`,
     refText: bestClp !== null ? `${formatCLPApprox(bestClp)} (${formatUSDRef(bestUsd)})` : 'Sin valor referencial en la fuente',
     photo,
   };
@@ -112,10 +129,14 @@ const rarityPicks = denominations.map((d) => {
     .sort((a, b) => (mintageOf(a) as number) - (mintageOf(b) as number));
   const e = candidates[0];
   if (!e) return { d, pick: null };
-  const y = e.years
-    .filter((row) => row.mintage !== null)
-    .sort((a, b) => (b.mintage as number) - (a.mintage as number))[0]!;
-  return { d, pick: { e, y } };
+  let bestIdx = -1;
+  e.years.forEach((row, i) => {
+    if (row.mintage !== null && (bestIdx < 0 || row.mintage > (e.years[bestIdx]!.mintage as number))) bestIdx = i;
+  });
+  const y = e.years[bestIdx]!;
+  const variant = e.variants[bestIdx] ?? e.variants[0];
+  const source = variant ? mintageSourceFor(variant, y) : null;
+  return { d, pick: { e, y, source } };
 });
 const featured = rarityPicks
   .flatMap(({ pick }) => (pick ? [pick] : []))
@@ -332,7 +353,7 @@ const breadcrumbJsonLd = {
         <p class="hero-source enter-now enter-now--delay-2">
           Valores referenciales de catálogo (<GlossaryRef id="unc" />): estimaciones de {PRICE_SOURCE_LABEL}, consultado el {PRICE_CONSULTED_LABEL} (edición {PRICE_REF_DATE}; próxima revisión: {PRICE_NEXT_REVIEW_LABEL}); no son precios de venta ni ofertas de compra. <a href="/es/numismatica/metodologia/">Ver metodología y límites</a> · <a href="/es/numismatica/glosario/">Glosario numismático</a>.
           <br />
-          Cobertura de acuñación: la fuente publica la cifra en <strong>{entriesWithMintage.length} de {entries.length} fichas</strong> ({mintageCoveragePct} %); el resto se marca «Sin dato en la fuente» y no se estima.
+          Cobertura de acuñación: hay cifra publicada en <strong>{entriesWithMintage.length} de {entries.length} fichas</strong> ({mintageCoveragePct} %), de World Coins Catalog o del Banco Central de Chile según la ficha; el resto se marca «Sin dato en la fuente» y no se estima.
         </p>
       </div>
     </section>
@@ -454,10 +475,10 @@ const breadcrumbJsonLd = {
             <span class="section-eyebrow reveal">04 / Índice de rarezas</span>
             <h2 class="section-heading reveal">Las acuñaciones más bajas por denominación</h2>
           </div>
-          <p class="section-lead reveal reveal-delay-1">El año con menos ejemplares acuñados de cada denominación, entre los años con cifra publicada por la fuente. Acuñación baja no basta: el valor también exige buen estado y demanda.</p>
+          <p class="section-lead reveal reveal-delay-1">El año con menos ejemplares acuñados de cada denominación, entre los años con cifra publicada (World Coins Catalog o Banco Central de Chile, según la ficha). Acuñación baja no basta: el valor también exige buen estado y demanda.</p>
         </div>
         <ol class="rarity-list reveal">
-          {featured.map(({ e, y }, i) => (
+          {featured.map(({ e, y, source }, i) => (
             <li>
               <a class="rarity-row" href={`/es/numismatica/${e.denomination.slug}/${e.year}/`}>
                 <span class="rarity-rank" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
@@ -470,7 +491,7 @@ const breadcrumbJsonLd = {
                 </span>
                 <span class="rarity-mintage">
                   <strong>{formatMintage(y.mintage)}</strong>
-                  <small>acuñadas</small>
+                  <small>acuñadas · {source?.shortLabel ?? 'World Coins Catalog'}</small>
                 </span>
                 <span class="rarity-arrow" aria-hidden="true">↗</span>
               </a>
@@ -504,7 +525,7 @@ const breadcrumbJsonLd = {
         <p class="rarity-note reveal">
           La barra compara la acuñación conocida entre estas {featured.length} denominaciones; el número exacto manda.
           {missingMintageDenoms.length > 0 && (
-            <> {missingMintageDenoms.map((d) => d.label).join(', ')} no {missingMintageDenoms.length === 1 ? 'entra' : 'entran'} al ranking porque la fuente no publica su acuñación.</>
+            <> {missingMintageDenoms.map((d) => d.label).join(', ')} no {missingMintageDenoms.length === 1 ? 'entra' : 'entran'} al ranking porque ninguna de las fuentes consultadas publica su acuñación.</>
           )}
         </p>
       </div>

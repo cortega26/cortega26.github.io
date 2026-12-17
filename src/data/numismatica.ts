@@ -2,20 +2,61 @@
 // Única fuente de verdad del contenido: las páginas se generan desde aquí.
 //
 // Datos por año (acuñación, ceca y valores referenciales de catálogo):
-// World Coins Catalog / Foronum, consultado el 16 de diciembre de 2026.
-// Cada tipo enlaza a su ficha en la fuente. Especificaciones por tipo:
-// Banco Central de Chile (vía tablas de referencia del peso chileno).
+// valores referenciales y la mayoría de las acuñaciones: World Coins Catalog /
+// Foronum, consultado el 16 de diciembre de 2026. Cada tipo enlaza a su ficha
+// en la fuente. Acuñaciones oficiales del Banco Central de Chile (respuesta
+// N.º 106/2026, Ley 20.285, y anuncio del centenario 2025): identificadas año a
+// año con `mintageSource` y descritas en `MINTAGE_SOURCES`. Especificaciones por
+// tipo: tablas de referencia del peso chileno a partir del Banco Central.
 // Los valores son referenciales de catálogo internacional en USD; ver
 // `metodologia` antes de usarlos como precio de compra/venta en Chile.
 
-export interface CoinYear {
+export type MintageSourceId = 'wcc' | 'bcch-ta-106-2026' | 'bcch-centenario-2025';
+
+interface CoinYearBase {
   year: number;
-  /** Cantidad acuñada según la fuente. null = sin dato en la fuente. */
-  mintage: number | null;
   mint: string;
   uncRefUSD: number | null;
   xfRefUSD: number | null;
   vfRefUSD: number | null;
+}
+
+/**
+ * `mintageSource` es obligatorio cuando hay cifra y no se admite cuando es null:
+ * así ningún dato nuevo puede quedar atribuido por omisión a World Coins Catalog.
+ */
+export type CoinYear = CoinYearBase &
+  (
+    | {
+        /** Cantidad acuñada según la fuente indicada en `mintageSource`. */
+        mintage: number;
+        mintageSource: MintageSourceId;
+      }
+    | {
+        /** null = sin dato en las fuentes consultadas (nunca se estima). */
+        mintage: null;
+        mintageSource?: never;
+      }
+  );
+
+export interface MintageSourceMeta {
+  id: MintageSourceId;
+  /** Nombre completo para metodología y notas. */
+  label: string;
+  /** Etiqueta corta para celdas y textos compartidos. */
+  shortLabel: string;
+  /** URL de la ficha (WCC) o del documento oficial. */
+  url: string | null;
+  /** Copia archivada del documento oficial, si existe. */
+  archiveUrl?: string;
+  /** Fecha del documento o edición de la fuente. */
+  documentDate: string;
+  /** Fecha de consulta de este sitio. */
+  consultedLabel: string;
+  /** Qué agrega la cifra (año/tipo/ceca o denominación/año). */
+  granularity: string;
+  /** Precisión de la cifra publicada. */
+  precisionNote?: string;
 }
 
 export interface CoinType {
@@ -78,6 +119,7 @@ export const denominations: Denomination[] = [
      {
       "year": 1975,
       "mintage": 51000000,
+      "mintageSource": "wcc",
       "mint": "Santiago",
       "uncRefUSD": 0.59,
       "xfRefUSD": 0.51,
@@ -101,6 +143,7 @@ export const denominations: Denomination[] = [
      {
       "year": 1976,
       "mintage": 30000000,
+      "mintageSource": "wcc",
       "mint": "Santiago",
       "uncRefUSD": 0.74,
       "xfRefUSD": 0.65,
@@ -109,6 +152,7 @@ export const denominations: Denomination[] = [
      {
       "year": 1977,
       "mintage": 20000000,
+      "mintageSource": "wcc",
       "mint": "Santiago",
       "uncRefUSD": 0.71,
       "xfRefUSD": 0.62,
@@ -132,6 +176,7 @@ export const denominations: Denomination[] = [
      {
       "year": 1978,
       "mintage": 39706000,
+      "mintageSource": "wcc",
       "mint": "Santiago",
       "uncRefUSD": 0.55,
       "xfRefUSD": 0.44,
@@ -140,6 +185,7 @@ export const denominations: Denomination[] = [
      {
       "year": 1979,
       "mintage": 63000000,
+      "mintageSource": "wcc",
       "mint": "Santiago",
       "uncRefUSD": 0.82,
       "xfRefUSD": 0.82,
@@ -163,6 +209,7 @@ export const denominations: Denomination[] = [
      {
       "year": 1981,
       "mintage": 40000000,
+      "mintageSource": "wcc",
       "mint": "Santiago",
       "uncRefUSD": 0.31,
       "xfRefUSD": 0.27,
@@ -171,6 +218,7 @@ export const denominations: Denomination[] = [
      {
       "year": 1984,
       "mintage": 60000000,
+      "mintageSource": "wcc",
       "mint": "Santiago",
       "uncRefUSD": 0.41,
       "xfRefUSD": 0.36,
@@ -179,6 +227,7 @@ export const denominations: Denomination[] = [
      {
       "year": 1985,
       "mintage": 20000000,
+      "mintageSource": "wcc",
       "mint": "Santiago",
       "uncRefUSD": 0.52,
       "xfRefUSD": 0.46,
@@ -187,6 +236,7 @@ export const denominations: Denomination[] = [
      {
       "year": 1986,
       "mintage": 45000000,
+      "mintageSource": "wcc",
       "mint": "Santiago",
       "uncRefUSD": 0.51,
       "xfRefUSD": 0.45,
@@ -195,6 +245,7 @@ export const denominations: Denomination[] = [
      {
       "year": 1987,
       "mintage": 80000000,
+      "mintageSource": "wcc",
       "mint": "Santiago",
       "uncRefUSD": 1.1,
       "xfRefUSD": 0.97,
@@ -218,6 +269,7 @@ export const denominations: Denomination[] = [
      {
       "year": 1988,
       "mintage": 105000000,
+      "mintageSource": "wcc",
       "mint": "Santiago",
       "uncRefUSD": 0.91,
       "xfRefUSD": 0.8,
@@ -226,6 +278,7 @@ export const denominations: Denomination[] = [
      {
       "year": 1989,
       "mintage": 205000000,
+      "mintageSource": "wcc",
       "mint": "Santiago",
       "uncRefUSD": 0.76,
       "xfRefUSD": 0.6,
@@ -234,6 +287,7 @@ export const denominations: Denomination[] = [
      {
       "year": 1990,
       "mintage": 140000000,
+      "mintageSource": "wcc",
       "mint": "Santiago",
       "uncRefUSD": 0.54,
       "xfRefUSD": 0.43,
@@ -242,6 +296,7 @@ export const denominations: Denomination[] = [
      {
       "year": 1991,
       "mintage": 140000000,
+      "mintageSource": "wcc",
       "mint": "Santiago",
       "uncRefUSD": 0.74,
       "xfRefUSD": 0.69,
@@ -417,6 +472,7 @@ export const denominations: Denomination[] = [
      {
       "year": 2012,
       "mintage": 160000000,
+      "mintageSource": "wcc",
       "mint": "Santiago",
       "uncRefUSD": 0.96,
       "xfRefUSD": 0.84,
@@ -425,6 +481,7 @@ export const denominations: Denomination[] = [
      {
       "year": 2013,
       "mintage": 257000000,
+      "mintageSource": "wcc",
       "mint": "Santiago",
       "uncRefUSD": 0.2,
       "xfRefUSD": 0.17,
@@ -467,6 +524,7 @@ export const denominations: Denomination[] = [
      {
       "year": 1976,
       "mintage": 2100000,
+      "mintageSource": "wcc",
       "mint": "Santiago",
       "uncRefUSD": 2.08,
       "xfRefUSD": 1.83,
@@ -475,6 +533,7 @@ export const denominations: Denomination[] = [
      {
       "year": 1977,
       "mintage": 28300000,
+      "mintageSource": "wcc",
       "mint": "Santiago",
       "uncRefUSD": 1.18,
       "xfRefUSD": 0.88,
@@ -483,6 +542,7 @@ export const denominations: Denomination[] = [
      {
       "year": 1978,
       "mintage": 11704000,
+      "mintageSource": "wcc",
       "mint": "Santiago",
       "uncRefUSD": 2.94,
       "xfRefUSD": 2.59,
@@ -491,6 +551,7 @@ export const denominations: Denomination[] = [
      {
       "year": 1980,
       "mintage": 8200000,
+      "mintageSource": "wcc",
       "mint": "Santiago",
       "uncRefUSD": 2.4,
       "xfRefUSD": 2.11,
@@ -514,6 +575,7 @@ export const denominations: Denomination[] = [
      {
       "year": 1981,
       "mintage": 17000000,
+      "mintageSource": "wcc",
       "mint": "Santiago",
       "uncRefUSD": 2.11,
       "xfRefUSD": 2.11,
@@ -522,6 +584,7 @@ export const denominations: Denomination[] = [
      {
       "year": 1982,
       "mintage": 20000000,
+      "mintageSource": "wcc",
       "mint": "Santiago",
       "uncRefUSD": 0.65,
       "xfRefUSD": 0.57,
@@ -530,6 +593,7 @@ export const denominations: Denomination[] = [
      {
       "year": 1984,
       "mintage": 12000000,
+      "mintageSource": "wcc",
       "mint": "Santiago",
       "uncRefUSD": 0.57,
       "xfRefUSD": 0.5,
@@ -538,6 +602,7 @@ export const denominations: Denomination[] = [
      {
       "year": 1985,
       "mintage": 16000000,
+      "mintageSource": "wcc",
       "mint": "Santiago",
       "uncRefUSD": 0.62,
       "xfRefUSD": 0.55,
@@ -546,6 +611,7 @@ export const denominations: Denomination[] = [
      {
       "year": 1986,
       "mintage": 16000000,
+      "mintageSource": "wcc",
       "mint": "Santiago",
       "uncRefUSD": 0.62,
       "xfRefUSD": 0.54,
@@ -554,6 +620,7 @@ export const denominations: Denomination[] = [
      {
       "year": 1987,
       "mintage": 8000000,
+      "mintageSource": "wcc",
       "mint": "Santiago",
       "uncRefUSD": 1.49,
       "xfRefUSD": 1.31,
@@ -577,6 +644,7 @@ export const denominations: Denomination[] = [
      {
       "year": 1988,
       "mintage": 27000000,
+      "mintageSource": "wcc",
       "mint": "Santiago",
       "uncRefUSD": 0.41,
       "xfRefUSD": 0.36,
@@ -585,6 +653,7 @@ export const denominations: Denomination[] = [
      {
       "year": 1989,
       "mintage": 32000000,
+      "mintageSource": "wcc",
       "mint": "Santiago",
       "uncRefUSD": 0.74,
       "xfRefUSD": 0.69,
@@ -593,6 +662,7 @@ export const denominations: Denomination[] = [
      {
       "year": 1990,
       "mintage": 23000000,
+      "mintageSource": "wcc",
       "mint": "Santiago",
       "uncRefUSD": 0.45,
       "xfRefUSD": 0.4,
@@ -616,6 +686,7 @@ export const denominations: Denomination[] = [
      {
       "year": 1990,
       "mintage": 8000000,
+      "mintageSource": "wcc",
       "mint": "Santiago",
       "uncRefUSD": 0.24,
       "xfRefUSD": 0.21,
@@ -624,6 +695,7 @@ export const denominations: Denomination[] = [
      {
       "year": 1991,
       "mintage": 2000000,
+      "mintageSource": "wcc",
       "mint": "Santiago",
       "uncRefUSD": 0.37,
       "xfRefUSD": 0.32,
@@ -815,6 +887,7 @@ export const denominations: Denomination[] = [
      {
       "year": 2012,
       "mintage": 150000000,
+      "mintageSource": "wcc",
       "mint": "Madrid",
       "uncRefUSD": 0.33,
       "xfRefUSD": 0.33,
@@ -873,6 +946,7 @@ export const denominations: Denomination[] = [
      {
       "year": 1976,
       "mintage": 2100000,
+      "mintageSource": "wcc",
       "mint": "Santiago",
       "uncRefUSD": 1.14,
       "xfRefUSD": 1.0,
@@ -881,6 +955,7 @@ export const denominations: Denomination[] = [
      {
       "year": 1977,
       "mintage": 30000000,
+      "mintageSource": "wcc",
       "mint": "Santiago",
       "uncRefUSD": 1.6,
       "xfRefUSD": 1.5,
@@ -889,6 +964,7 @@ export const denominations: Denomination[] = [
      {
       "year": 1978,
       "mintage": 20040000,
+      "mintageSource": "wcc",
       "mint": "Santiago",
       "uncRefUSD": 1.14,
       "xfRefUSD": 1.09,
@@ -897,6 +973,7 @@ export const denominations: Denomination[] = [
      {
       "year": 1979,
       "mintage": 7000000,
+      "mintageSource": "wcc",
       "mint": "Santiago",
       "uncRefUSD": 2.45,
       "xfRefUSD": 2.16,
@@ -905,6 +982,7 @@ export const denominations: Denomination[] = [
      {
       "year": 1980,
       "mintage": 20000000,
+      "mintageSource": "wcc",
       "mint": "Santiago",
       "uncRefUSD": 3.06,
       "xfRefUSD": 2.69,
@@ -928,6 +1006,7 @@ export const denominations: Denomination[] = [
      {
       "year": 1981,
       "mintage": 55000000,
+      "mintageSource": "wcc",
       "mint": "Santiago",
       "uncRefUSD": 0.31,
       "xfRefUSD": 0.24,
@@ -936,6 +1015,7 @@ export const denominations: Denomination[] = [
      {
       "year": 1982,
       "mintage": 45000000,
+      "mintageSource": "wcc",
       "mint": "Santiago",
       "uncRefUSD": 0.63,
       "xfRefUSD": 0.56,
@@ -944,6 +1024,7 @@ export const denominations: Denomination[] = [
      {
       "year": 1984,
       "mintage": 30000000,
+      "mintageSource": "wcc",
       "mint": "Santiago",
       "uncRefUSD": 0.78,
       "xfRefUSD": 0.78,
@@ -952,6 +1033,7 @@ export const denominations: Denomination[] = [
      {
       "year": 1985,
       "mintage": 400000,
+      "mintageSource": "wcc",
       "mint": "Santiago",
       "uncRefUSD": 14.09,
       "xfRefUSD": 12.4,
@@ -968,6 +1050,7 @@ export const denominations: Denomination[] = [
      {
       "year": 1987,
       "mintage": 8000000,
+      "mintageSource": "wcc",
       "mint": "Santiago",
       "uncRefUSD": 0.79,
       "xfRefUSD": 0.56,
@@ -991,6 +1074,7 @@ export const denominations: Denomination[] = [
      {
       "year": 1988,
       "mintage": 45000000,
+      "mintageSource": "wcc",
       "mint": "Santiago",
       "uncRefUSD": 0.59,
       "xfRefUSD": 0.51,
@@ -999,6 +1083,7 @@ export const denominations: Denomination[] = [
      {
       "year": 1989,
       "mintage": 73000000,
+      "mintageSource": "wcc",
       "mint": "Santiago",
       "uncRefUSD": 0.74,
       "xfRefUSD": 0.67,
@@ -1022,6 +1107,7 @@ export const denominations: Denomination[] = [
      {
       "year": 1990,
       "mintage": 10000000,
+      "mintageSource": "wcc",
       "mint": "Santiago",
       "uncRefUSD": 0.71,
       "xfRefUSD": 0.67,
@@ -1045,6 +1131,7 @@ export const denominations: Denomination[] = [
      {
       "year": 1990,
       "mintage": 5000000,
+      "mintageSource": "wcc",
       "mint": "Santiago",
       "uncRefUSD": 1.47,
       "xfRefUSD": 1.29,
@@ -1068,6 +1155,7 @@ export const denominations: Denomination[] = [
      {
       "year": 1990,
       "mintage": 25000000,
+      "mintageSource": "wcc",
       "mint": "Santiago",
       "uncRefUSD": 0.56,
       "xfRefUSD": 0.49,
@@ -1148,6 +1236,7 @@ export const denominations: Denomination[] = [
      {
       "year": 2000,
       "mintage": 123600000,
+      "mintageSource": "wcc",
       "mint": "Santiago",
       "uncRefUSD": 0.42,
       "xfRefUSD": 0.37,
@@ -1164,6 +1253,7 @@ export const denominations: Denomination[] = [
      {
       "year": 2003,
       "mintage": 84000000,
+      "mintageSource": "wcc",
       "mint": "Santiago",
       "uncRefUSD": 0.99,
       "xfRefUSD": 0.99,
@@ -1172,6 +1262,7 @@ export const denominations: Denomination[] = [
      {
       "year": 2004,
       "mintage": 88000000,
+      "mintageSource": "wcc",
       "mint": "Santiago",
       "uncRefUSD": 0.57,
       "xfRefUSD": 0.57,
@@ -1204,6 +1295,7 @@ export const denominations: Denomination[] = [
      {
       "year": 2008,
       "mintage": 157000000,
+      "mintageSource": "wcc",
       "mint": "Santiago",
       "uncRefUSD": 0.4,
       "xfRefUSD": 0.35,
@@ -1220,6 +1312,7 @@ export const denominations: Denomination[] = [
      {
       "year": 2010,
       "mintage": 375000000,
+      "mintageSource": "wcc",
       "mint": "Santiago",
       "uncRefUSD": 0.55,
       "xfRefUSD": 0.55,
@@ -1292,6 +1385,7 @@ export const denominations: Denomination[] = [
      {
       "year": 2020,
       "mintage": 100000000,
+      "mintageSource": "wcc",
       "mint": "Santiago",
       "uncRefUSD": 0.57,
       "xfRefUSD": 0.57,
@@ -1315,7 +1409,8 @@ export const denominations: Denomination[] = [
      },
      {
       "year": 2023,
-      "mintage": null,
+      "mintage": 261100000,
+      "mintageSource": "bcch-ta-106-2026",
       "mint": "Santiago",
       "uncRefUSD": 0.23,
       "xfRefUSD": 0.2,
@@ -1350,6 +1445,7 @@ export const denominations: Denomination[] = [
      {
       "year": 1981,
       "mintage": 12000000,
+      "mintageSource": "wcc",
       "mint": "Santiago",
       "uncRefUSD": 1.39,
       "xfRefUSD": 1.39,
@@ -1358,6 +1454,7 @@ export const denominations: Denomination[] = [
      {
       "year": 1982,
       "mintage": 14000000,
+      "mintageSource": "wcc",
       "mint": "Santiago",
       "uncRefUSD": 0.55,
       "xfRefUSD": 0.41,
@@ -1366,6 +1463,7 @@ export const denominations: Denomination[] = [
      {
       "year": 1985,
       "mintage": 400000,
+      "mintageSource": "wcc",
       "mint": "Santiago",
       "uncRefUSD": 1.57,
       "xfRefUSD": 1.38,
@@ -1374,6 +1472,7 @@ export const denominations: Denomination[] = [
      {
       "year": 1986,
       "mintage": 1000000,
+      "mintageSource": "wcc",
       "mint": "Santiago",
       "uncRefUSD": 4.17,
       "xfRefUSD": 3.67,
@@ -1382,6 +1481,7 @@ export const denominations: Denomination[] = [
      {
       "year": 1987,
       "mintage": 4000000,
+      "mintageSource": "wcc",
       "mint": "Santiago",
       "uncRefUSD": 1.85,
       "xfRefUSD": 1.62,
@@ -1405,6 +1505,7 @@ export const denominations: Denomination[] = [
      {
       "year": 1988,
       "mintage": 4800000,
+      "mintageSource": "wcc",
       "mint": "Santiago",
       "uncRefUSD": 0.74,
       "xfRefUSD": 0.65,
@@ -1413,6 +1514,7 @@ export const denominations: Denomination[] = [
      {
       "year": 1989,
       "mintage": 4000000,
+      "mintageSource": "wcc",
       "mint": "Santiago",
       "uncRefUSD": 0.41,
       "xfRefUSD": 0.39,
@@ -1421,6 +1523,7 @@ export const denominations: Denomination[] = [
      {
       "year": 1991,
       "mintage": 10845000,
+      "mintageSource": "wcc",
       "mint": "Santiago",
       "uncRefUSD": 0.54,
       "xfRefUSD": 0.49,
@@ -1652,7 +1755,8 @@ export const denominations: Denomination[] = [
      },
      {
       "year": 2023,
-      "mintage": null,
+      "mintage": 24000000,
+      "mintageSource": "bcch-ta-106-2026",
       "mint": "Santiago",
       "uncRefUSD": null,
       "xfRefUSD": null,
@@ -1687,6 +1791,7 @@ export const denominations: Denomination[] = [
      {
       "year": 1981,
       "mintage": 10000000,
+      "mintageSource": "wcc",
       "mint": "Santiago",
       "uncRefUSD": 0.97,
       "xfRefUSD": 0.88,
@@ -1695,6 +1800,7 @@ export const denominations: Denomination[] = [
      {
       "year": 1984,
       "mintage": 8000000,
+      "mintageSource": "wcc",
       "mint": "Santiago",
       "uncRefUSD": 1.0,
       "xfRefUSD": 0.65,
@@ -1703,6 +1809,7 @@ export const denominations: Denomination[] = [
      {
       "year": 1985,
       "mintage": 15000000,
+      "mintageSource": "wcc",
       "mint": "Santiago",
       "uncRefUSD": 0.5,
       "xfRefUSD": 0.44,
@@ -1711,6 +1818,7 @@ export const denominations: Denomination[] = [
      {
       "year": 1986,
       "mintage": 11000000,
+      "mintageSource": "wcc",
       "mint": "Santiago",
       "uncRefUSD": 0.68,
       "xfRefUSD": 0.56,
@@ -1719,6 +1827,7 @@ export const denominations: Denomination[] = [
      {
       "year": 1987,
       "mintage": 15000000,
+      "mintageSource": "wcc",
       "mint": "Santiago",
       "uncRefUSD": 0.68,
       "xfRefUSD": 0.6,
@@ -1742,6 +1851,7 @@ export const denominations: Denomination[] = [
      {
       "year": 1989,
       "mintage": 20000000,
+      "mintageSource": "wcc",
       "mint": "Santiago",
       "uncRefUSD": 0.89,
       "xfRefUSD": 0.67,
@@ -1750,6 +1860,7 @@ export const denominations: Denomination[] = [
      {
       "year": 1991,
       "mintage": 4320000,
+      "mintageSource": "wcc",
       "mint": "Santiago",
       "uncRefUSD": 2.46,
       "xfRefUSD": 2.16,
@@ -1845,6 +1956,7 @@ export const denominations: Denomination[] = [
      {
       "year": 2001,
       "mintage": 7000000,
+      "mintageSource": "wcc",
       "mint": "Santiago",
       "uncRefUSD": 1.04,
       "xfRefUSD": 0.83,
@@ -1853,6 +1965,7 @@ export const denominations: Denomination[] = [
      {
       "year": 2003,
       "mintage": 7000000,
+      "mintageSource": "wcc",
       "mint": "Santiago",
       "uncRefUSD": 0.89,
       "xfRefUSD": 0.78,
@@ -1861,6 +1974,7 @@ export const denominations: Denomination[] = [
      {
       "year": 2004,
       "mintage": 9000000,
+      "mintageSource": "wcc",
       "mint": "Santiago",
       "uncRefUSD": 14.7,
       "xfRefUSD": 12.93,
@@ -1869,6 +1983,7 @@ export const denominations: Denomination[] = [
      {
       "year": 2005,
       "mintage": 40000000,
+      "mintageSource": "wcc",
       "mint": "Santiago",
       "uncRefUSD": 1.82,
       "xfRefUSD": 1.68,
@@ -1877,6 +1992,7 @@ export const denominations: Denomination[] = [
      {
       "year": 2006,
       "mintage": 47000000,
+      "mintageSource": "wcc",
       "mint": "Santiago",
       "uncRefUSD": 0.63,
       "xfRefUSD": 0.63,
@@ -1885,6 +2001,7 @@ export const denominations: Denomination[] = [
      {
       "year": 2008,
       "mintage": 88000000,
+      "mintageSource": "wcc",
       "mint": "Santiago",
       "uncRefUSD": 1.79,
       "xfRefUSD": 1.79,
@@ -1893,6 +2010,7 @@ export const denominations: Denomination[] = [
      {
       "year": 2009,
       "mintage": 92000000,
+      "mintageSource": "wcc",
       "mint": "Santiago",
       "uncRefUSD": 1.11,
       "xfRefUSD": 1.11,
@@ -1901,6 +2019,7 @@ export const denominations: Denomination[] = [
      {
       "year": 2010,
       "mintage": 241000000,
+      "mintageSource": "wcc",
       "mint": "Santiago",
       "uncRefUSD": 0.68,
       "xfRefUSD": 0.68,
@@ -1909,6 +2028,7 @@ export const denominations: Denomination[] = [
      {
       "year": 2011,
       "mintage": 178000000,
+      "mintageSource": "wcc",
       "mint": "Santiago",
       "uncRefUSD": 0.74,
       "xfRefUSD": 0.65,
@@ -1917,6 +2037,7 @@ export const denominations: Denomination[] = [
      {
       "year": 2012,
       "mintage": 35000000,
+      "mintageSource": "wcc",
       "mint": "Santiago",
       "uncRefUSD": 0.55,
       "xfRefUSD": 0.52,
@@ -1925,6 +2046,7 @@ export const denominations: Denomination[] = [
      {
       "year": 2013,
       "mintage": 160000000,
+      "mintageSource": "wcc",
       "mint": "Santiago",
       "uncRefUSD": 3.8,
       "xfRefUSD": 3.35,
@@ -1933,6 +2055,7 @@ export const denominations: Denomination[] = [
      {
       "year": 2014,
       "mintage": 37000000,
+      "mintageSource": "wcc",
       "mint": "Utrecht",
       "uncRefUSD": 0.75,
       "xfRefUSD": 0.7,
@@ -1941,6 +2064,7 @@ export const denominations: Denomination[] = [
      {
       "year": 2015,
       "mintage": 181000000,
+      "mintageSource": "wcc",
       "mint": "Utrecht",
       "uncRefUSD": 0.66,
       "xfRefUSD": 0.66,
@@ -1949,6 +2073,7 @@ export const denominations: Denomination[] = [
      {
       "year": 2016,
       "mintage": 96000000,
+      "mintageSource": "wcc",
       "mint": "Santiago",
       "uncRefUSD": 1.59,
       "xfRefUSD": 1.4,
@@ -1957,6 +2082,7 @@ export const denominations: Denomination[] = [
      {
       "year": 2017,
       "mintage": 134400000,
+      "mintageSource": "wcc",
       "mint": "Santiago",
       "uncRefUSD": 0.35,
       "xfRefUSD": 0.33,
@@ -2004,6 +2130,7 @@ export const denominations: Denomination[] = [
      {
       "year": 2025,
       "mintage": 30000000,
+      "mintageSource": "bcch-centenario-2025",
       "mint": "Santiago",
       "uncRefUSD": null,
       "xfRefUSD": null,
@@ -2173,7 +2300,8 @@ export const denominations: Denomination[] = [
      },
      {
       "year": 2023,
-      "mintage": null,
+      "mintage": 34000000,
+      "mintageSource": "bcch-ta-106-2026",
       "mint": "Santiago",
       "uncRefUSD": 1.76,
       "xfRefUSD": 1.55,
@@ -2191,6 +2319,68 @@ export const PRICE_CONSULTED_LABEL = '16 de diciembre de 2026';
 export const PRICE_NEXT_REVIEW_LABEL = 'diciembre de 2027';
 export const PRICE_EXCHANGE_CLP_PER_USD = 1032;
 export const PRICE_SOURCE_LABEL = 'World Coins Catalog (Foronum)';
+
+// Fuentes oficiales de acuñación (Banco Central de Chile). La respuesta
+// N.º 106/2026 fue consultada en su copia archivada (14-08-2026) porque el
+// sitio del BCCh bloquea el acceso automatizado; el anuncio del centenario se
+// verificó en la copia archivada del 22-09-2026.
+export const BCCH_MINTAGE_TA_URL =
+  'https://www.bcentral.cl/documents/33528/8295235/2026%2B-%2B106%2BRespuesta_TA.pdf/27d1df37-3eb4-8d3b-0026-7c49b500d55d';
+export const BCCH_MINTAGE_TA_ARCHIVE_URL =
+  'https://web.archive.org/web/20260814023130/https://www.bcentral.cl/documents/33528/8295235/2026%2B-%2B106%2BRespuesta_TA.pdf/27d1df37-3eb4-8d3b-0026-7c49b500d55d';
+export const BCCH_CENTENARIO_URL =
+  'https://www.bcentral.cl/en/web/banco-central/content/-/detalle/bcch-da-a-conocer-moneda-de-100-que-conmemora-su-centenario';
+export const BCCH_CENTENARIO_ARCHIVE_URL =
+  'https://web.archive.org/web/20260922042133/https://www.bcentral.cl/en/web/banco-central/content/-/detalle/bcch-da-a-conocer-moneda-de-100-que-conmemora-su-centenario';
+export const BCCH_MINTAGE_CONSULTED_LABEL = '17 de diciembre de 2026';
+export const BCCH_MINTAGE_SOURCE_LABEL = 'Banco Central de Chile, respuesta N.º 106/2026 (Ley 20.285)';
+export const BCCH_MINTAGE_SOURCE_SHORT = 'BCCh · resp. 106/2026';
+
+export const MINTAGE_SOURCES: Record<MintageSourceId, MintageSourceMeta> = {
+  wcc: {
+    id: 'wcc',
+    label: PRICE_SOURCE_LABEL,
+    shortLabel: 'World Coins Catalog',
+    url: null,
+    documentDate: PRICE_REF_DATE,
+    consultedLabel: PRICE_CONSULTED_LABEL,
+    granularity: 'Por año y tipo; la ceca se indica en la propia tabla.',
+  },
+  'bcch-ta-106-2026': {
+    id: 'bcch-ta-106-2026',
+    label: BCCH_MINTAGE_SOURCE_LABEL,
+    shortLabel: BCCH_MINTAGE_SOURCE_SHORT,
+    url: BCCH_MINTAGE_TA_URL,
+    archiveUrl: BCCH_MINTAGE_TA_ARCHIVE_URL,
+    documentDate: '24 de marzo de 2026',
+    consultedLabel: BCCH_MINTAGE_CONSULTED_LABEL,
+    granularity: 'Total oficial por denominación y año calendario; no desglosa variantes de cuño ni ceca.',
+    precisionNote: 'Cifra informada en millones de piezas con un decimal (±50.000).',
+  },
+  'bcch-centenario-2025': {
+    id: 'bcch-centenario-2025',
+    label: 'Banco Central de Chile, anuncio del 24 de junio de 2025 (moneda de $100 del centenario)',
+    shortLabel: 'BCCh · centenario 2025',
+    url: BCCH_CENTENARIO_URL,
+    archiveUrl: BCCH_CENTENARIO_ARCHIVE_URL,
+    documentDate: '24 de junio de 2025',
+    consultedLabel: BCCH_MINTAGE_CONSULTED_LABEL,
+    granularity: 'Piezas anunciadas de la emisión especial de $100 de 2025.',
+    precisionNote: '30 millones de piezas anunciadas; la respuesta N.º 106/2026 informa 30,0 millones acuñadas en 2025 para $100.',
+  },
+};
+
+/** Fuente de una fila con acuñación; null si la fila no tiene cifra. */
+export function mintageSourceFor(type: CoinType, y: CoinYear): MintageSourceMeta | null {
+  if (y.mintage === null) return null;
+  const base = MINTAGE_SOURCES[y.mintageSource];
+  return base.id === 'wcc' ? { ...base, url: type.sourceUrl } : base;
+}
+
+/** true para cifras oficiales del BCCh (distintas de World Coins Catalog). */
+export function isOfficialMintage(y: CoinYear): boolean {
+  return y.mintage !== null && y.mintageSource !== 'wcc';
+}
 
 /** Referencia original en USD de la fuente (sin conversión). */
 export function formatUSDRef(usd: number | null): string {

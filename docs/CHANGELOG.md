@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-17 — Numismática: auditoría de fotografías por año
+
+### Removed
+- Retiradas **72 de las 197 fotografías por año** tras revisión visual individual: monedas de año, denominación o país equivocados (p. ej. `$1` 2011 mostraba 1933; `$1` 2005 mostraba Uruguay; `$5` 1986 mostraba 1982; `$500` 2022 y `$10` 2022 mostraban álbumes), placeholders, lotes de varias monedas, billetes, cápsulas/etiquetas, pegatinas de bandera, marcas de agua y originales ilegibles. Las fichas afectadas vuelven a mostrar la fotografía de referencia de su tipo. Se eliminan también sus AVIF/WebP de `public/images/numismatica/anos/` y sus fuentes del mapa de datos.
+- Las **125 fotografías verificadas** restantes usan ahora sus dimensiones nativas reales (`yearPhotoDimensions`) y un ancho máximo de visualización para no ampliar originales pequeños ni provocar saltos de layout; la metodología explica el criterio de ejemplar único verificado.
+
 ## 2026-12-16 — Numismática de Chile (`/es/numismatica/`)
 
 ### Added

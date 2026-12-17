@@ -29,11 +29,16 @@ Public section: `/es/numismatica/` (ES-only, like `/es/guias/`). Content source 
   with re-encoded copies; `npm run photos:check` (also in `npm test`) audits alpha edges,
   components, dimensions and the CHIIE cleanup. The 2025 $100 original is only 381×198, so
   `typePhotoMaxDisplayWidth` caps its rendered width instead of upscaling it.
-  Most year fichas also have a specific-year photo (`public/images/numismatica/anos/`,
-  via `YearPhoto.astro`; `yearPhotos`/`yearPhotoSources` in the data file), sourced from
-  public numismatic catalogues/marketplaces through image search — audit any new candidate
-  visually (denomination AND year digits) before assigning it. Credits for all photos are
-  declared once, on the methodology page — not per image.
+  Year fichas use a curated specific-year photo when available: **125 of 208** entries after
+  the 2026-12-17 audit (`yearPhotos`, `yearPhotoSources`, `yearPhotoDimensions` in the data
+  file; files under `public/images/numismatica/anos/`, rendered via `YearPhoto.astro`). Only
+  single-coin photos whose denomination and year are verifiable are kept. Rejected in the
+  audit: wrong year/denomination/country, placeholders, albums or banknotes, multi-coin
+  lots, slabs with labels, added flag stickers, visible watermarks, and unreadable tiny
+  images. Fichas without a verified photo fall back to their type photo. Before adding a new
+  candidate, confirm it meets the same bar, add its real dimensions, and never re-add a
+  rejected file without new visual evidence. Credits for all photos are declared once, on
+  the methodology page — not per image.
 
 ## Structure
 

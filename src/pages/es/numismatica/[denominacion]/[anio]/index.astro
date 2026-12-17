@@ -18,6 +18,7 @@ import {
   valueTier,
   yearPhotos,
   yearPhotoSources,
+  yearPhotoDimensions,
   type CoinYearEntry,
 } from '../../../../../data/numismatica';
 import { alternatesFor } from '../../../../../data/routes';
@@ -71,6 +72,7 @@ const show1976Photos = d.slug === '1-peso' && year === 1976;
 const yearPhotoKey = `${d.slug}-${year}`;
 const yearPhotoBase = (yearPhotos[yearPhotoKey] ?? '').replace(/\.webp$/, '');
 const yearPhotoSource = yearPhotoSources[yearPhotoKey] ?? '';
+const yearPhotoDim = yearPhotoDimensions[yearPhotoKey] ?? { width: 760, height: 760 };
 
 const breadcrumbJsonLd = {
   '@context': 'https://schema.org',
@@ -213,7 +215,13 @@ function money(usd: number | null): string {
         <div class="container">
           <h2 class="section-heading reveal">Fotografía de un ejemplar de {year}</h2>
           <figure class="year-photo-figure reveal">
-            <YearPhoto srcBase={yearPhotoBase} alt={'Ejemplar de moneda chilena de ' + d.label + ' de ' + year} width={760} height={760} />
+            <YearPhoto
+              srcBase={yearPhotoBase}
+              alt={'Ejemplar de moneda chilena de ' + d.label + ' de ' + year}
+              width={yearPhotoDim.width}
+              height={yearPhotoDim.height}
+              maxWidth={Math.min(yearPhotoDim.width, 640)}
+            />
             <figcaption>
               Ejemplar de {d.label} de {year}, tal como circula en referencias de coleccionismo.
               {yearPhotoSource && <> <a href={yearPhotoSource} rel="noopener">Ver publicación de origen</a>.</>}

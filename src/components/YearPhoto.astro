@@ -6,15 +6,34 @@ interface Props {
   class?: string;
   width?: number;
   height?: number;
+  /** Ancho máximo de visualización para no ampliar originales pequeños. */
+  maxWidth?: number;
   loading?: 'lazy' | 'eager';
 }
 
-const { srcBase, alt, class: cls, width = 760, height = 760, loading = 'lazy' } = Astro.props;
+const {
+  srcBase,
+  alt,
+  class: cls,
+  width = 760,
+  height = 760,
+  maxWidth,
+  loading = 'lazy',
+} = Astro.props;
 ---
 <picture>
   <source type="image/avif" srcset={`${srcBase}.avif`} />
   <source type="image/webp" srcset={`${srcBase}.webp`} />
-  <img class={cls} src={`${srcBase}.webp`} alt={alt} width={width} height={height} loading={loading} />
+  <img
+    class={cls}
+    src={`${srcBase}.webp`}
+    alt={alt}
+    width={width}
+    height={height}
+    loading={loading}
+    decoding="async"
+    style={maxWidth ? `max-width:${maxWidth}px;margin-inline:auto;` : undefined}
+  />
 </picture>
 
 <style>

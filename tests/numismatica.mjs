@@ -5,8 +5,9 @@
  * Run: node tests/numismatica.mjs --built   (source + dist output checks)
  */
 
-import { existsSync, readFileSync } from 'fs';
+import { existsSync, readdirSync, readFileSync } from 'fs';
 import { join } from 'path';
+import sharp from 'sharp';
 
 const ROOT = new URL('..', import.meta.url).pathname.replace(/\/$/, '');
 const BUILT = process.argv.includes('--built');
@@ -33,7 +34,18 @@ function read(relPath) {
 
 const data = await import(join(ROOT, 'src/data/numismatica.ts'));
 
-const { denominations, coinYearEntries, coinErrors, photos, typePhotos, typePhotoYears, yearPhotos, numismaticaRouteGroups } = data;
+const {
+  denominations,
+  coinYearEntries,
+  coinErrors,
+  photos,
+  typePhotos,
+  typePhotoYears,
+  yearPhotos,
+  yearPhotoSources,
+  yearPhotoDimensions,
+  numismaticaRouteGroups,
+} = data;
 const realErrors = coinErrors.filter((e) => e.kind === 'acuñación');
 const falseErrors = coinErrors.filter((e) => e.kind === 'no-es-error');
 const errorPhotos = coinErrors.flatMap((e) => e.photos ?? []);
@@ -134,14 +146,71 @@ assert(
   denominations.every((d) => d.types.every((t) => typeof typePhotoYears[t.wcSlug] === 'number')),
 );
 
+const yearPhotoKeys = Object.keys(yearPhotos);
+const yearPhotoDir = join(ROOT, 'public/images/numismatica/anos');
+const yearPhotoFiles = existsSync(yearPhotoDir) ? readdirSync(yearPhotoDir) : [];
+const yearPhotoBaseNames = new Set(yearPhotoKeys);
+
 assert(
-  'specific-year photos cover at least 190 of 208 fichas, files on disk',
-  Object.keys(yearPhotos).length >= 190 &&
-    Object.values(yearPhotos).every((p) => {
-      const base = p.replace(/\.webp$/, '').replace(/^\//, '');
+  'curated specific-year photos cover 120+ fichas and every mapped key has files on disk',
+  yearPhotoKeys.length >= 120 &&
+    yearPhotoKeys.length <= entries.length &&
+    yearPhotoKeys.every((k) => {
+      const base = yearPhotos[k].replace(/\.webp$/, '').replace(/^\//, '');
       return existsSync(join(ROOT, 'public', `${base}.webp`)) && existsSync(join(ROOT, 'public', `${base}.avif`));
     }),
-  `covered ${Object.keys(yearPhotos).length}`,
+  `covered ${yearPhotoKeys.length}`,
+);
+
+assert(
+  'every specific-year photo has a source and recorded native dimensions',
+  yearPhotoKeys.every(
+    (k) =>
+      typeof yearPhotoSources[k] === 'string' &&
+      yearPhotoSources[k].startsWith('https://') &&
+      Number.isInteger(yearPhotoDimensions[k]?.width) &&
+      Number.isInteger(yearPhotoDimensions[k]?.height),
+  ) &&
+    Object.keys(yearPhotoSources).length === yearPhotoKeys.length &&
+    Object.keys(yearPhotoDimensions).length === yearPhotoKeys.length,
+  `sources ${Object.keys(yearPhotoSources).length}, dims ${Object.keys(yearPhotoDimensions).length}`,
+);
+
+let dimensionMismatches = [];
+for (const k of yearPhotoKeys) {
+  const meta = await sharp(join(ROOT, 'public', yearPhotos[k].replace(/^\//, ''))).metadata();
+  const dim = yearPhotoDimensions[k];
+  if (!dim || dim.width !== meta.width || dim.height !== meta.height) {
+    dimensionMismatches.push(`${k}: data ${dim?.width}x${dim?.height} vs file ${meta.width}x${meta.height}`);
+  }
+}
+assert('recorded specific-year photo dimensions match the WebP files', dimensionMismatches.length === 0, dimensionMismatches.slice(0, 4).join('; '));
+
+const orphanYearFiles = yearPhotoFiles.filter((f) => !yearPhotoBaseNames.has(f.replace(/\.(avif|webp)$/, '')));
+assert('no orphan AVIF/WebP files remain in public/images/numismatica/anos', orphanYearFiles.length === 0, orphanYearFiles.slice(0, 6).join(', '));
+
+const rejectedYearPhotoKeys = [
+  '1-peso-2000',
+  '1-peso-2005',
+  '1-peso-2011',
+  '1-peso-2013',
+  '5-pesos-1986',
+  '5-pesos-1995',
+  '10-pesos-1976',
+  '10-pesos-1982',
+  '10-pesos-1986',
+  '10-pesos-2022',
+  '50-pesos-2015',
+  '50-pesos-2022',
+  '100-pesos-1987',
+  '100-pesos-2015',
+  '500-pesos-2014',
+  '500-pesos-2022',
+];
+assert(
+  'audited-out year photos stay removed (wrong coin, placeholder, album, lot, slab)',
+  rejectedYearPhotoKeys.every((k) => !(k in yearPhotos) && !(k in yearPhotoSources) && !(k in yearPhotoDimensions)),
+  rejectedYearPhotoKeys.filter((k) => k in yearPhotos).join(', '),
 );
 
 // ─── Routing ────────────────────────────────────────────────────────────────
@@ -229,6 +298,18 @@ if (BUILT) {
     '[built] year fiche embeds its specific-year photo and denom table has thumbs',
     (read('dist/es/numismatica/100-pesos/1991/index.html') || '').includes('/images/numismatica/anos/100-pesos-1991.avif') &&
       (read('dist/es/numismatica/100-pesos/index.html') || '').includes('/images/numismatica/anos/100-pesos-1991.webp'),
+  );
+  const auditedOutFiche = read('dist/es/numismatica/1-peso/2011/index.html') || '';
+  assert(
+    '[built] audited-out year photo falls back to the verified type photo on ficha and table',
+    auditedOutFiche.includes('/images/numismatica/tipos/349-1-peso.avif') &&
+      !auditedOutFiche.includes('/images/numismatica/anos/1-peso-2011') &&
+      !(read('dist/es/numismatica/1-peso/index.html') || '').includes('/images/numismatica/anos/1-peso-2011'),
+  );
+  const curatedFiche = read('dist/es/numismatica/100-pesos/1991/index.html') || '';
+  assert(
+    '[built] specific-year photo exposes native dimensions and display cap',
+    curatedFiche.includes('width="707"') && curatedFiche.includes('height="760"') && curatedFiche.includes('max-width:640px'),
   );
   assert(
     '[built] hub and errors page embed per-type AVIF/WebP photos',

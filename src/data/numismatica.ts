@@ -2243,19 +2243,46 @@ export function scarcityLabel(mintage: number | null): string {
   return 'Acuñación alta: pieza común en circulación';
 }
 
-/** Nivel orientativo a partir del valor referencial UNC equivalente vs. valor facial. */
-export function valueTier(entry: CoinYearEntry): { label: string; detail: string } {
-  const best = entry.years.reduce<number | null>((acc, y) => {
-    const v = usdToClpRef(y.uncRefUSD);
-    return v === null ? acc : acc === null ? v : Math.max(acc, v);
-  }, null);
-  const face = entry.denomination.value;
+/** Nivel orientativo a partir de una referencia UNC en USD frente al valor facial. */
+export function valueTierFromUsd(uncRefUSD: number | null, faceValue: number): { label: string; detail: string } {
+  const best = usdToClpRef(uncRefUSD);
   if (best === null) return { label: 'Sin valor referencial en la fuente', detail: 'Esta emisión aún no tiene valores de catálogo tabulados.' };
-  const ratio = best / face;
+  const ratio = best / faceValue;
   if (ratio <= 2) return { label: 'Común: manda el valor nominal', detail: 'El valor referencial de catálogo equivale a menos del doble de su valor facial. Salvo error o estado excepcional, se mueve cerca del nominal.' };
   if (ratio <= 8) return { label: 'De interés menor', detail: 'Cotiza sobre su valor facial en estado sin circular, pero sigue siendo una pieza accesible.' };
   if (ratio <= 30) return { label: 'Buscada por coleccionistas', detail: 'Su valor referencial supera varias veces el facial: escasez, año o variante la hacen atractiva.' };
   return { label: 'Pieza escasa o con variante valiosa', detail: 'Valor referencial muy por sobre el facial. Confirma variante, error y estado antes de comprar o vender.' };
+}
+
+/** Nivel orientativo a partir del valor referencial UNC equivalente vs. valor facial. */
+export function valueTier(entry: CoinYearEntry): { label: string; detail: string } {
+  let bestUsd: number | null = null;
+  for (const y of entry.years) {
+    if (y.uncRefUSD !== null && (bestUsd === null || y.uncRefUSD > bestUsd)) bestUsd = y.uncRefUSD;
+  }
+  return valueTierFromUsd(bestUsd, entry.denomination.value);
+}
+
+/**
+ * Variante con error tipográfico «CHIIE» ($50, KM 219.3).
+ * Fuente: World Coins Catalog, ficha 6853-50-pesos-error-chiie (consultada 2026-12-16).
+ * La fuente no publica acuñación para esta variedad: queda null, nunca estimada.
+ */
+export interface ChiieYearValue {
+  year: number;
+  mintage: number | null;
+  uncRefUSD: number;
+  xfRefUSD: number | null;
+  vfRefUSD: number | null;
+  sourceUrl: string;
+}
+export const CHIIE_SOURCE_URL = 'https://www.worldcoinscatalog.com/chile/6853-50-pesos-error-chiie';
+export const chiieValues: Record<number, ChiieYearValue> = {
+  2008: { year: 2008, mintage: null, uncRefUSD: 15.94, xfRefUSD: 14.03, vfRefUSD: 9.63, sourceUrl: CHIIE_SOURCE_URL },
+  2009: { year: 2009, mintage: null, uncRefUSD: 55.68, xfRefUSD: 49, vfRefUSD: null, sourceUrl: CHIIE_SOURCE_URL },
+};
+export function chiieValueForYear(year: number): ChiieYearValue | null {
+  return chiieValues[year] ?? null;
 }
 
 export interface PhotoCredit {

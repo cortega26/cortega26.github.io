@@ -1,5 +1,20 @@
 # Changelog
 
+## 2026-12-17 — Numismática: veredicto dual para la variante CHIIE ($50 2008 y 2009)
+
+### Added
+- Valores propios de la variedad «CHIIE» (KM 219.3) en `src/data/numismatica.ts` (`chiieValues`): 2008 UNC US$15,94 / XF US$14,03 / VF US$9,63; 2009 UNC US$55,68 / XF US$49,00 / VF sin dato; acuñación `null` (la fuente no la publica). Fuente: World Coins Catalog, ficha `6853-50-pesos-error-chiie` (consultada 2026-12-16). Se añade `valueTierFromUsd` reutilizable.
+- Las fichas `/50-pesos/2008/` y `/50-pesos/2009/` muestran un **veredicto dual** («¿Tu moneda dice CHILE o CHIIE?»): tipo común (De interés menor en 2008 / Pieza escasa en 2009) y variante CHIIE (**Pieza escasa o con variante valiosa**), con referencias UNC/XF/VF en CLP, enlace a la ficha de la fuente y aviso de que la tabla inferior corresponde solo al tipo común.
+- Resumen de compartir y FAQ JSON-LD específicos para esos años, nombrando ambas variantes y sus referencias.
+- La ficha de errores (`#chiie`) publica las referencias de catálogo 2008/2009; metodología documenta la fuente y la ausencia de acuñación de la variedad.
+- El buscador del hub marca las fichas de $50 2008/2009 como «Tipo común: …» y añade la pista de revisar la variante CHIIE (veredicto y tarjetas).
+
+### Fixed
+- La foto de ejemplo CHIIE deja de ampliarse a ~1044 px: `CoinPhoto` recibe `maxWidth={520}` y la figura se limita a 560 px. Título, H1 y meta description de 2008/2009 mencionan la variante CHIIE.
+
+### Tests
+- `tests/numismatica.mjs` (fuente + build) valida valores CHIIE, niveles, veredicto dual en 2008 y 2009, referencias CLP, resumen para compartir, foto acotada, página de errores, marcas del buscador y que las fichas sin CHIIE conservan el veredicto simple.
+
 ## 2026-12-17 — Numismática: buscador dependiente con estado en URL
 
 ### Changed

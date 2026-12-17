@@ -6,16 +6,19 @@ import CoinPhoto from '../../../../../components/CoinPhoto.astro';
 import YearPhoto from '../../../../../components/YearPhoto.astro';
 import GlossaryRef from '../../../../../components/NumismaticaGlossaryRef.astro';
 import {
+  chiieValueForYear,
   coinYearEntries,
   formatCLP,
   formatMintage,
   photos,
   PRICE_REF_DATE,
+  PRICE_SOURCE_LABEL,
   scarcityLabel,
   typePhotoMaxDisplayWidth,
   typePhotoYears,
   usdToClpRef,
   valueTier,
+  valueTierFromUsd,
   yearPhotos,
   yearPhotoSources,
   yearPhotoDimensions,
@@ -52,10 +55,19 @@ for (const y of years) {
 const bestClp = usdToClpRef(bestUsd);
 const mintageSummary = years.map((y) => formatMintage(y.mintage)).join(' · ');
 const hasMintage = years.some((y) => y.mintage !== null);
+const isChiieYear = d.slug === '50-pesos' && (year === 2008 || year === 2009);
+const chiieVal = isChiieYear ? chiieValueForYear(year) : null;
+const chiieClp = chiieVal ? usdToClpRef(chiieVal.uncRefUSD) : null;
+const chiieTier = chiieVal ? valueTierFromUsd(chiieVal.uncRefUSD, d.value) : null;
+const chiie = chiieVal && chiieTier ? { value: chiieVal, tier: chiieTier } : null;
 const mintageShare = hasMintage
   ? `Acuñación: ${mintageSummary}.`
   : 'La fuente consultada no publica la acuñación de este año.';
-const shareText = `Moneda de ${d.label} de ${year}: ${tier.label}. ${mintageShare}${bestClp !== null ? ` Ref. catálogo UNC ≈ ${formatCLP(bestClp)} (${PRICE_REF_DATE}).` : ''} Ficha: ${canonical}`;
+const shareHead =
+  chiie && chiieClp !== null
+    ? `Moneda de ${d.label} de ${year}: si el anverso dice «CHILE» (tipo común), ${tier.label.toLowerCase()}${bestClp !== null ? ` (ref. UNC ≈ ${formatCLP(bestClp)})` : ''}. Si dice «CHIIE» (error de cuño), ${chiie.tier.label.toLowerCase()} (ref. UNC ≈ ${formatCLP(chiieClp)}, ${PRICE_REF_DATE}).`
+    : `Moneda de ${d.label} de ${year}: ${tier.label}. ${mintageShare}${bestClp !== null ? ` Ref. catálogo UNC ≈ ${formatCLP(bestClp)} (${PRICE_REF_DATE}).` : ''}`;
+const shareText = `${shareHead} Ficha: ${canonical}`;
 const siblings = coinYearEntries().filter((e) => e.denomination.slug === d.slug).sort((a, b) => a.year - b.year);
 const idx = siblings.findIndex((s) => s.year === year);
 const prev = idx > 0 ? siblings[idx - 1] : null;
@@ -71,7 +83,6 @@ for (const s of siblings) {
 }
 lowMintage.sort((a, b) => a.mintage - b.mintage);
 const lowestSiblings = lowMintage.slice(0, 5);
-const isChiieYear = d.slug === '50-pesos' && (year === 2008 || year === 2009);
 const show1976Photos = d.slug === '1-peso' && year === 1976;
 const yearPhotoKey = `${d.slug}-${year}`;
 const yearPhotoBase = (yearPhotos[yearPhotoKey] ?? '').replace(/\.webp$/, '');
@@ -98,7 +109,10 @@ const faqJsonLd = {
       name: `¿Cuánto vale una moneda chilena de ${d.label} de ${year}?`,
       acceptedAnswer: {
         '@type': 'Answer',
-        text: `${tier.label}. ${tier.detail} Valores referenciales de catálogo de ${PRICE_REF_DATE}; no constituyen una tasación.`,
+        text:
+          chiie && chiieClp !== null
+            ? `Dos variantes: tipo común (anverso «CHILE»): ${tier.label}. Variante con error «CHIIE» (KM 219.3): ${chiie.tier.label}, con referencia UNC ≈ ${formatCLP(chiieClp)} (${PRICE_REF_DATE}). ${tier.detail} Valores referenciales de catálogo; no constituyen una tasación.`
+            : `${tier.label}. ${tier.detail} Valores referenciales de catálogo de ${PRICE_REF_DATE}; no constituyen una tasación.`,
       },
     },
     {
@@ -117,13 +131,19 @@ function money(usd: number | null): string {
   return clp === null ? 'Sin dato' : `≈ ${formatCLP(clp)}`;
 }
 
-const pageTitle = hasMintage
-  ? `Moneda de ${d.label} ${year}: acuñación, variantes y valor | Tooltician`
-  : `Moneda de ${d.label} ${year}: variantes y valor referencial | Tooltician`;
-const pageDescription = hasMintage
-  ? `Moneda de ${d.label} de ${year} (Chile): acuñación, variantes y valor referencial (${PRICE_REF_DATE}). ${tier.label}.`
-  : `${d.label} de ${year} (Chile): variantes, valor referencial (${PRICE_REF_DATE}) y checklist. ${tier.label}. Sin acuñación en la fuente.`;
-const pageHeading = `${d.label} de ${year}: ${hasMintage ? 'acuñación y valor referencial' : 'variantes y valor referencial'}`;
+const pageTitle = chiie
+  ? `Moneda de ${d.label} ${year}: tipo común y error CHIIE | Tooltician`
+  : hasMintage
+    ? `Moneda de ${d.label} ${year}: acuñación, variantes y valor | Tooltician`
+    : `Moneda de ${d.label} ${year}: variantes y valor referencial | Tooltician`;
+const pageDescription = chiie
+  ? `${d.label} de ${year} (Chile): valores del tipo común y de la variante con error «CHIIE», cómo distinguirlas y referencia de catálogo (${PRICE_REF_DATE}).`
+  : hasMintage
+    ? `Moneda de ${d.label} de ${year} (Chile): acuñación, variantes y valor referencial (${PRICE_REF_DATE}). ${tier.label}.`
+    : `${d.label} de ${year} (Chile): variantes, valor referencial (${PRICE_REF_DATE}) y checklist. ${tier.label}. Sin acuñación en la fuente.`;
+const pageHeading = chiie
+  ? `${d.label} de ${year}: tipo común, error CHIIE y valor referencial`
+  : `${d.label} de ${year}: ${hasMintage ? 'acuñación y valor referencial' : 'variantes y valor referencial'}`;
 ---
 <BaseLayout
   title={pageTitle}
@@ -159,23 +179,57 @@ const pageHeading = `${d.label} de ${year}: ${hasMintage ? 'acuñación y valor 
     <section class="section" id="valor">
       <div class="container">
         <div class="card-glass verdict reveal">
-          <h2>{tier.label}</h2>
-          <p>{tier.detail}</p>
-          {isChiieYear && (
-            <p class="verdict-hot">
-              Ojo con este año: algunas piezas de $50 de 2008 traen la leyenda <strong>“REPÚBLICA DE CHIIE”</strong>.
-              Si el anverso de la tuya dice “CHIIE”, eso cambia por completo el panorama: revisa
-              <a href="/es/numismatica/errores/#chiie">la ficha del error CHIIE</a> antes de venderla como moneda común.
-            </p>
-          )}
-          {isChiieYear && (
-            <figure class="chiie-figure">
-              <CoinPhoto slug="6853-50-pesos-error-chiie" alt="Moneda chilena de $50 de 2008 con la leyenda CHIIE en el anverso, anverso y reverso" width={600} height={290} />
-              <figcaption>Ejemplo documentado: el anverso lee «CHIIE» en vez de «CHILE».</figcaption>
-            </figure>
+          {chiie ? (
+            <>
+              <h2 class="verdict-title">¿Tu moneda dice «CHILE» o «CHIIE»?</h2>
+              <p class="verdict-lede">
+                En {year} circulan dos variantes de {d.label}: el tipo común con la leyenda «CHILE» y la
+                variante con el error de cuño «CHIIE». El valor de catálogo cambia por completo entre ambas.
+              </p>
+              <div class="verdict-compare">
+                <article class="verdict-option">
+                  <span class="verdict-option__kicker">Tipo común · anverso «CHILE»</span>
+                  <h3>{tier.label}</h3>
+                  <p>{tier.detail}</p>
+                  <p class="verdict-option__ref">Ref. UNC: <strong>{money(bestUsd)}</strong></p>
+                  <p class="verdict-option__source">Tipo KM {variants[0]?.km} · {PRICE_SOURCE_LABEL}, {PRICE_REF_DATE}.</p>
+                </article>
+                <article class="verdict-option verdict-option--chiie" id="chiie">
+                  <span class="verdict-option__kicker">Error de cuño · anverso «CHIIE»</span>
+                  <h3>{chiie.tier.label}</h3>
+                  <p>{chiie.tier.detail}</p>
+                  <dl class="verdict-option__values">
+                    <div><dt>Ref. UNC</dt><dd>{money(chiie.value.uncRefUSD)}</dd></div>
+                    <div><dt>Ref. XF</dt><dd>{money(chiie.value.xfRefUSD)}</dd></div>
+                    <div><dt>Ref. VF</dt><dd>{money(chiie.value.vfRefUSD)}</dd></div>
+                  </dl>
+                  <p class="verdict-option__source">
+                    Variante KM 219.3 · <a href={chiie.value.sourceUrl} rel="noopener">{PRICE_SOURCE_LABEL}</a>, {PRICE_REF_DATE}.
+                  </p>
+                </article>
+              </div>
+              <figure class="chiie-figure">
+                <CoinPhoto
+                  slug="6853-50-pesos-error-chiie"
+                  alt="Anverso y reverso de una moneda chilena de $50 con la leyenda CHIIE en el anverso (ejemplar de 2008)"
+                  width={600}
+                  height={290}
+                  maxWidth={520}
+                />
+                <figcaption>
+                  Ejemplo documentado del error: el anverso dice «CHIIE» en lugar de «CHILE».{' '}
+                  <a href="/es/numismatica/errores/#chiie">Cómo confirmar la variante</a>.
+                </figcaption>
+              </figure>
+            </>
+          ) : (
+            <>
+              <h2>{tier.label}</h2>
+              <p>{tier.detail}</p>
+            </>
           )}
           <p class="verdict-note">
-            Nivel calculado sobre el valor referencial <GlossaryRef id="unc" /> de catálogo ({PRICE_REF_DATE}) frente al valor facial de ${d.value}.
+            {chiie ? 'Niveles calculados' : 'Nivel calculado'} sobre el valor referencial <GlossaryRef id="unc" /> de catálogo ({PRICE_REF_DATE}) frente al valor facial de ${d.value}.
             No es una tasación: el precio real en Chile depende del estado, la variante exacta y el comprador.
             Ver <a href="/es/numismatica/metodologia/">metodología y límites</a>.
           </p>
@@ -191,7 +245,9 @@ const pageHeading = `${d.label} de ${year}: ${hasMintage ? 'acuñación y valor 
         <div class="card-glass table-wrap fiche-values reveal reveal-delay-1">
           <table class="fiche-table">
             <caption class="visually-hidden">
-              Valores referenciales por variante y grado de conservación para {d.label} de {year}.
+              {chiie
+                ? `Valores referenciales del tipo común por grado de conservación para ${d.label} de ${year}. La variante CHIIE se detalla más arriba.`
+                : `Valores referenciales por variante y grado de conservación para ${d.label} de ${year}.`}
             </caption>
             <thead>
               <tr>
@@ -223,6 +279,12 @@ const pageHeading = `${d.label} de ${year}: ${hasMintage ? 'acuñación y valor 
             </tbody>
           </table>
           <p class="table-note">
+            {chiie && (
+              <>
+                Esta tabla corresponde al tipo común (KM {variants[0]?.km}). La variante con error «CHIIE»
+                (KM 219.3) se detalla arriba con sus propios valores.{' '}
+              </>
+            )}
             Referencias: <GlossaryRef id="unc" /> = sin circular; <GlossaryRef id="xf" />/<GlossaryRef id="vf" /> = grados intermedios de desgaste
             (ver <a href="/es/numismatica/conservacion/">guía de conservación</a> y
             <a href="/es/numismatica/glosario/">glosario numismático</a>). Equivalencias CLP aproximadas
@@ -355,12 +417,102 @@ const pageHeading = `${d.label} de ${year}: ${hasMintage ? 'acuñación y valor 
     color: var(--clr-text-muted);
     line-height: 1.65;
   }
-  .verdict-hot {
-    border: 1px solid var(--clr-accent);
+  .verdict-title {
+    max-width: 26ch;
+  }
+  .verdict-lede {
+    max-width: 70ch;
+    margin-bottom: 0;
+  }
+  .verdict-compare {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+    margin-top: 1.25rem;
+  }
+  .verdict-option {
+    padding: 1.05rem 1.15rem 1.1rem;
+    border: 1px solid var(--clr-border);
     border-radius: 0.75rem;
-    padding: 1rem;
+    background: rgb(255 255 255 / 2.5%);
+  }
+  .verdict-option--chiie {
+    border-color: var(--clr-border-glow);
+    background: rgb(212 174 84 / 6%);
+  }
+  .verdict-option__kicker {
+    display: block;
+    margin-bottom: 0.45rem;
+    font-family: var(--ff-label);
+    font-size: 0.68rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--clr-text-faint);
+  }
+  .verdict-option--chiie .verdict-option__kicker {
+    color: var(--clr-accent);
+  }
+  .verdict-option h3 {
+    margin: 0 0 0.45rem;
+    font-family: var(--ff-heading);
+    font-size: 1.2rem;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    color: var(--clr-text);
+  }
+  .verdict-option p {
+    margin: 0 0 0.65rem;
+    font-size: 0.9rem;
+    line-height: 1.6;
+    color: var(--clr-text-muted);
+  }
+  .verdict-option .verdict-option__ref {
+    margin: 0 0 0.45rem;
+    padding-top: 0.65rem;
+    border-top: 1px solid var(--clr-border);
+    color: var(--clr-text);
+    font-variant-numeric: tabular-nums;
+  }
+  .verdict-option .verdict-option__ref strong {
+    color: var(--clr-accent);
+  }
+  .verdict-option__values {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.5rem;
+    margin: 0.7rem 0 0.6rem;
+    padding-top: 0.65rem;
+    border-top: 1px solid var(--clr-border);
+  }
+  .verdict-option__values dt {
+    font-family: var(--ff-label);
+    font-size: 0.62rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--clr-text-faint);
+  }
+  .verdict-option__values dd {
+    margin: 0.15rem 0 0;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--clr-text);
+    font-variant-numeric: tabular-nums;
+  }
+  .verdict-option .verdict-option__source {
+    margin: 0;
+    font-size: 0.76rem;
+    line-height: 1.5;
+    color: var(--clr-text-faint);
+  }
+  .verdict-option .verdict-option__source a {
+    color: var(--clr-text-muted);
+    text-decoration: underline;
+    text-decoration-color: var(--clr-accent);
+    text-underline-offset: 0.16em;
   }
   .verdict-note {
+    margin-top: 1rem;
     font-size: 0.88rem;
   }
   .table-wrap {
@@ -512,23 +664,22 @@ const pageHeading = `${d.label} de ${year}: ${hasMintage ? 'acuñación y valor 
     margin-bottom: 0.25rem;
   }
   .chiie-figure {
-    margin: 1rem 0 0;
+    margin: 1.1rem 0 0;
+    max-width: 560px;
     display: flex;
     flex-direction: column;
     gap: 0.5rem;
     align-items: flex-start;
   }
-  .chiie-figure img {
-    width: 100%;
-    max-width: 540px;
-    height: auto;
-    border-radius: 0.75rem;
-    border: 1px solid var(--clr-border);
-    background: transparent;
-  }
   .chiie-figure figcaption {
     font-size: 0.85rem;
     color: var(--clr-text-faint);
+  }
+  .chiie-figure figcaption a {
+    color: var(--clr-text-muted);
+    text-decoration: underline;
+    text-decoration-color: var(--clr-accent);
+    text-underline-offset: 0.16em;
   }
   .type-note {
     color: var(--clr-text-muted);
@@ -597,6 +748,15 @@ const pageHeading = `${d.label} de ${year}: ${hasMintage ? 'acuñación y valor 
     }
   }
   @media (max-width: 768px) {
+    .verdict {
+      padding: 1.2rem;
+    }
+    .verdict-title {
+      font-size: 1.45rem;
+    }
+    .verdict-compare {
+      grid-template-columns: 1fr;
+    }
     .fiche-values {
       padding: 0;
       overflow: visible;

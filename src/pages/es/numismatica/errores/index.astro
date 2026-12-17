@@ -3,7 +3,14 @@ import BaseLayout from '../../../../layouts/BaseLayout.astro';
 import Navbar from '../../../../components/Navbar.astro';
 import Footer from '../../../../components/Footer.astro';
 import CoinPhoto from '../../../../components/CoinPhoto.astro';
-import { coinErrors } from '../../../../data/numismatica';
+import {
+  chiieValues,
+  coinErrors,
+  formatCLP,
+  PRICE_REF_DATE,
+  PRICE_SOURCE_LABEL,
+  usdToClpRef,
+} from '../../../../data/numismatica';
 import { alternatesFor } from '../../../../data/routes';
 import '../../../../styles/global.css';
 
@@ -103,6 +110,18 @@ const jumpCases = mediaCases.filter((e) => jumpLabels[e.anchor]);
                 <p class="error-denom">{e.denomination}</p>
                 <p>{e.detail}</p>
                 <p class="error-value"><strong>En la práctica:</strong> {e.collectible}</p>
+                {e.anchor === 'chiie' && (
+                  <p class="error-value error-value--chiie">
+                    <strong>Valor referencial de catálogo (KM 219.3):</strong>{' '}
+                    {Object.values(chiieValues)
+                      .map((v) => {
+                        const clp = usdToClpRef(v.uncRefUSD);
+                        return `${v.year}: UNC ≈ ${clp !== null ? formatCLP(clp) : 'sin dato'}`;
+                      })
+                      .join(' · ')}{' '}
+                    ({PRICE_REF_DATE}; {PRICE_SOURCE_LABEL} en USD convertido a CLP). No es una tasación.
+                  </p>
+                )}
                 {e.sources && e.sources.length > 0 && (
                   <p class="error-sources">
                     <strong>Fuente:</strong>{' '}

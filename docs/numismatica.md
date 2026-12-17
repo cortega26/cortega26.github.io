@@ -22,6 +22,10 @@ Public section: `/es/numismatica/` (ES-only, like `/es/guias/`). Content source 
   Banco Central de Chile reference tables for the Chilean peso.
 - **$100 centennial (2025):** Banco Central announcement of 2025-06-24 (30,000,000 minted),
   added manually as a fourth $100 type.
+- **CHIIE error variant ($50, KM 219.3, 2008–2009):** separate WCC sheet
+  (`6853-50-pesos-error-chiie`, consulted 2026-12-16) stored in `chiieValues` (USD UNC/XF/VF;
+  2009 VF not published; mintage `null`). `valueTierFromUsd` feeds the dual verdict on the 2008
+  and 2009 fichas. If the source changes, update `chiieValues` alongside `PRICE_REF_DATE`.
 - **Prices:** USD catalogue references converted to CLP at a fixed, dated rate
   (`PRICE_EXCHANGE_CLP_PER_USD`, `PRICE_REF_DATE` in the data file). Refresh cadence: re-check
   the source once a year (or when a new commemorative appears), update both constants and the

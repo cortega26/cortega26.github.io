@@ -44,6 +44,8 @@ const {
   yearPhotos,
   yearPhotoSources,
   yearPhotoDimensions,
+  chiieValues,
+  valueTierFromUsd,
   numismaticaRouteGroups,
 } = data;
 const realErrors = coinErrors.filter((e) => e.kind === 'acuñación');
@@ -119,6 +121,20 @@ assert(
 assert(
   'CHIIE error is documented',
   coinErrors.some((e) => e.anchor === 'chiie' && e.detail.includes('CHIIE')),
+);
+
+assert(
+  'CHIIE variant carries its own sourced UNC/XF/VF references for 2008 and 2009',
+  chiieValues[2008]?.uncRefUSD === 15.94 &&
+    chiieValues[2008]?.xfRefUSD === 14.03 &&
+    chiieValues[2008]?.vfRefUSD === 9.63 &&
+    chiieValues[2009]?.uncRefUSD === 55.68 &&
+    chiieValues[2009]?.xfRefUSD === 49 &&
+    chiieValues[2009]?.vfRefUSD === null &&
+    chiieValues[2008]?.mintage === null &&
+    chiieValues[2008]?.sourceUrl.includes('6853-50-pesos-error-chiie') &&
+    valueTierFromUsd(chiieValues[2008].uncRefUSD, 50).label === 'Pieza escasa o con variante valiosa' &&
+    valueTierFromUsd(0.27, 50).label === 'De interés menor',
 );
 
 assert(
@@ -385,7 +401,50 @@ if (BUILT) {
   }
 
   const chiiePage = read('dist/es/numismatica/50-pesos/2008/index.html') || '';
-  assert('[built] $50 2008 warns about CHIIE', chiiePage.includes('CHIIE'));
+  assert(
+    '[built] $50 2008 shows a dual verdict for common type vs CHIIE variant with own values',
+    chiiePage.includes('¿Tu moneda dice «CHILE» o «CHIIE»?') &&
+      chiiePage.includes('Tipo común · anverso «CHILE»') &&
+      chiiePage.includes('Error de cuño · anverso «CHIIE»') &&
+      chiiePage.includes('KM 219.3') &&
+      chiiePage.includes('≈ $16.450') &&
+      chiiePage.includes('≈ $14.479') &&
+      chiiePage.includes('≈ $9.938') &&
+      chiiePage.includes('https://www.worldcoinscatalog.com/chile/6853-50-pesos-error-chiie') &&
+      !chiiePage.includes('verdict-hot'),
+  );
+  assert(
+    '[built] $50 2008 share summary names both variants and caps the CHIIE photo width',
+    /data-share-text="[^"]*«CHILE»[^"]*\$279[^"]*«CHIIE»[^"]*\$16\.450/.test(chiiePage) &&
+      chiiePage.includes('max-width:520px;margin-inline:auto'),
+  );
+  const chiiePage2009 = read('dist/es/numismatica/50-pesos/2009/index.html') || '';
+  assert(
+    '[built] $50 2009 also shows dual verdict with CHIIE 2009 references and handles missing VF',
+    chiiePage2009.includes('¿Tu moneda dice «CHILE» o «CHIIE»?') &&
+      chiiePage2009.includes('≈ $57.462') &&
+      chiiePage2009.includes('≈ $50.568') &&
+      chiiePage2009.includes('<title>Moneda de $50 2009: tipo común y error CHIIE | Tooltician</title>') &&
+      chiiePage2009.includes('>Sin dato</dd>'),
+  );
+  const erroresChiie = read('dist/es/numismatica/errores/index.html') || '';
+  assert(
+    '[built] errors page publishes CHIIE catalog references for 2008 and 2009',
+    erroresChiie.includes('Valor referencial de catálogo (KM 219.3)') &&
+      erroresChiie.includes('2008: UNC ≈ $16.450') &&
+      erroresChiie.includes('2009: UNC ≈ $57.462'),
+  );
+  assert(
+    '[built] hub finder flags the 50-pesos 2008/2009 entries as having a CHIIE variant',
+    (hub?.match(/data-chiie="1"/g) || []).length === 2 &&
+      hub.includes('Tipo común: De interés menor') &&
+      (read('dist/assets/js/numismatica-search.js') || '').includes('Revisa la variante CHIIE'),
+  );
+  const plainFiche = read('dist/es/numismatica/10-pesos/1985/index.html') || '';
+  assert(
+    '[built] non-CHIIE fichas keep the single verdict layout',
+    !plainFiche.includes('¿Tu moneda dice «CHILE» o «CHIIE»?') && !plainFiche.includes('verdict-compare'),
+  );
   const fiche1991 = read('dist/es/numismatica/100-pesos/1991/index.html') || '';
   assert(
     '[built] year fiche has share summary button and low-mintage suggestions',

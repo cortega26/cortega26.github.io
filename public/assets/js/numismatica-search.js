@@ -145,6 +145,9 @@
       var refText = (e.ref || 'sin dato').replace(/≈\s/, '≈\u00A0');
       a.appendChild(el('span', 'fcard__title', e.label + ' · ' + e.year));
       a.appendChild(el('span', 'fcard__tier', e.tier || ''));
+      if (e.chiie === '1') {
+        a.appendChild(el('span', 'fcard__chiie', 'Revisa la variante CHIIE'));
+      }
       a.appendChild(el('span', 'fcard__meta', 'Acuñación: ' + (e.mintage || 'sin dato') + ' · Ref. UNC: ' + refText));
       cards.appendChild(a);
     });

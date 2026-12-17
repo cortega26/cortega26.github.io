@@ -9,6 +9,7 @@ import {
   alternatesFor,
 } from '../../../data/routes';
 import {
+  chiieValueForYear,
   coinYearEntries,
   commonQuestions,
   denominations,
@@ -61,6 +62,7 @@ const finderEntries = entries.map((e) => {
   }
   const bestClp = usdToClpRef(bestUsd);
   const mintage = mintageOf(e);
+  const chiieVal = e.denomination.slug === '50-pesos' ? chiieValueForYear(e.year) : null;
   const photo = yearPhotos[`${e.denomination.slug}-${e.year}`] ?? typePhotos[e.variants[0]?.wcSlug ?? ''] ?? '';
   return {
     slug: e.denomination.slug,
@@ -68,8 +70,11 @@ const finderEntries = entries.map((e) => {
     label: e.denomination.label,
     name: e.denomination.name,
     href: `/es/numismatica/${e.denomination.slug}/${e.year}/`,
-    tierLabel: tier.label,
-    tierDetail: tier.detail,
+    tierLabel: chiieVal ? `Tipo común: ${tier.label}` : tier.label,
+    tierDetail: chiieVal
+      ? `${tier.detail} Si el anverso dice «CHIIE», es la variante con error de cuño: su valor es mucho mayor (abre la ficha para ver el detalle).`
+      : tier.detail,
+    chiie: chiieVal ? '1' : '',
     mintageText: formatMintage(mintage),
     refText: bestClp !== null ? `≈ ${formatCLP(bestClp)}` : 'Sin valor referencial en la fuente',
     photo,
@@ -298,6 +303,7 @@ const breadcrumbJsonLd = {
                   data-mintage={e.mintageText}
                   data-ref={e.refText}
                   data-photo={e.photo}
+                  data-chiie={e.chiie || undefined}
                 ></span>
               ))}
             </div>
@@ -983,6 +989,12 @@ const breadcrumbJsonLd = {
     font-size: 0.72rem;
     line-height: 1.4;
     color: var(--clr-text-faint);
+  }
+  .finder-cards :global(.fcard__chiie) {
+    font-size: 0.72rem;
+    font-weight: 600;
+    line-height: 1.35;
+    color: var(--clr-accent);
   }
   .finder-more {
     margin-top: 0.7rem;

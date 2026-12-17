@@ -3,7 +3,7 @@ import BaseLayout from '../../../../layouts/BaseLayout.astro';
 import Navbar from '../../../../components/Navbar.astro';
 import Footer from '../../../../components/Footer.astro';
 import GlossaryRef from '../../../../components/NumismaticaGlossaryRef.astro';
-import { coinErrors, denominations, photos, PRICE_EXCHANGE_CLP_PER_USD, PRICE_REF_DATE, PRICE_SOURCE_LABEL } from '../../../../data/numismatica';
+import { coinErrors, coinYearEntries, denominations, photos, PRICE_EXCHANGE_CLP_PER_USD, PRICE_REF_DATE, PRICE_SOURCE_LABEL } from '../../../../data/numismatica';
 import { alternatesFor } from '../../../../data/routes';
 import '../../../../styles/global.css';
 
@@ -20,6 +20,14 @@ const navItems = [
 
 const photoList = Object.values(photos);
 const errorPhotoList = coinErrors.flatMap((e) => e.photos ?? []);
+const allEntries = coinYearEntries();
+const entriesWithMintage = allEntries.filter((e) => e.years.some((y) => y.mintage !== null));
+const mintageCoveragePct = Math.round((entriesWithMintage.length / allEntries.length) * 100);
+const mintageByDenomination = denominations.map((d) => {
+  const dEntries = allEntries.filter((e) => e.denomination.slug === d.slug);
+  const known = dEntries.filter((e) => e.years.some((y) => y.mintage !== null)).length;
+  return { label: d.label, known, total: dEntries.length };
+});
 ---
 <BaseLayout
   title="Metodología, fuentes y límites del catálogo de numismática | Tooltician"
@@ -69,6 +77,14 @@ const errorPhotoList = coinErrors.flatMap((e) => e.photos ?? []);
               del 24 de junio de 2025 (30 millones de unidades en circulación desde el 21 de julio).
             </li>
           </ul>
+          <p>
+            <strong>Cobertura de acuñación:</strong> la fuente publica cantidad acuñada en{' '}
+            <strong>{entriesWithMintage.length} de {allEntries.length} fichas</strong> ({mintageCoveragePct} %):
+            {mintageByDenomination.map((d) => ` ${d.label}: ${d.known} de ${d.total}`).join(';')}.
+            Cuando la cifra no existe en la fuente, la ficha lo indica con «Sin dato en la fuente» y no se estima.
+            Los gráficos por denominación muestran solo los años con dato publicado; si no hay ninguno, se
+            explica en lugar de dibujar barras vacías.
+          </p>
           <p>
             Cobertura: monedas de $1, $5, $10, $50, $100 y $500 del peso moderno (1975–hoy), solo años
             y variantes presentes en la fuente o en la referencia oficial citada. La ausencia de un año

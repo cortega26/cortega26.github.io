@@ -40,13 +40,23 @@ const entries = coinYearEntries().filter((e) => e.denomination.slug === d.slug);
 const allYears = d.types.flatMap((t) => t.years);
 const minYear = Math.min(...allYears.map((y) => y.year));
 const maxYear = Math.max(...allYears.map((y) => y.year));
-const maxMintage = Math.max(...allYears.map((y) => y.mintage ?? 0));
+const maxMintage = Math.max(1, ...allYears.map((y) => y.mintage ?? 0));
 
 // Acuñación máxima por año (para el gráfico), con su etiqueta de tipo.
 const chart = entries.map((e) => {
   const best = e.years.reduce((acc, y) => (y.mintage !== null && (acc === null || y.mintage > (acc.mintage as number)) ? { ...y } : acc), null as null | { year: number; mintage: number | null; mint: string; uncRefUSD: number | null; xfRefUSD: number | null; vfRefUSD: number | null });
   return { entry: e, row: best };
 });
+const chartRows = chart.filter((c) => c.row !== null);
+const missingMintageYears = chart.filter((c) => c.row === null).map(({ entry }) => entry.year);
+const knownMintageCount = chartRows.length;
+const hasAnyMintage = knownMintageCount > 0;
+const pageTitle = hasAnyMintage
+  ? `Moneda de ${d.label} de Chile por año: acuñación y variantes | Tooltician`
+  : `Moneda de ${d.label} de Chile por año: tipos, valores y fichas | Tooltician`;
+const pageDescription = hasAnyMintage
+  ? `Moneda de ${d.label} de Chile (${minYear}–${maxYear}): acuñación publicada en ${knownMintageCount} de ${entries.length} fichas, variantes de cuño, errores y valor referencial.`
+  : `Moneda de ${d.label} de Chile (${minYear}–${maxYear}): tipos, variantes de cuño, valores referenciales y fichas por año. La fuente no publica acuñación de esta denominación.`;
 
 const rep = (d.slug === '100-pesos' ? d.types.find((t) => t.wcSlug === '342-100-pesos') : undefined) ?? d.types[d.types.length - 1]!;
 
@@ -76,8 +86,8 @@ const itemListJsonLd = {
 };
 ---
 <BaseLayout
-  title={`Moneda de ${d.label} de Chile por año: acuñación y variantes | Tooltician`}
-  description={`Moneda de ${d.label} de Chile (${minYear}–${maxYear}): acuñación por año, variantes de cuño, errores y valor referencial.`}
+  title={pageTitle}
+  description={pageDescription}
   lang="es"
   canonical={canonical}
   alternates={alternates}
@@ -100,6 +110,11 @@ const itemListJsonLd = {
           <p class="den-hero__meta reveal reveal-delay-2">
             {minYear}–{maxYear} · {d.types.length} tipos · {entries.length} años catalogados
             {d.nickname !== '—' && <> · Apodo: {d.nickname}</>}
+          </p>
+          <p class="den-hero__coverage reveal reveal-delay-2">
+            {hasAnyMintage
+              ? `Acuñación publicada por la fuente: ${knownMintageCount} de ${entries.length} fichas.`
+              : 'La fuente consultada no publica cantidad acuñada para esta denominación.'}
           </p>
           <div class="den-hero__ctas reveal reveal-delay-3">
             <a class="btn btn-primary" href="#anos">Ir a las fichas por año</a>
@@ -142,21 +157,44 @@ const itemListJsonLd = {
     <section class="section" id="acuna">
       <div class="container">
         <h2 class="section-heading reveal">Cantidad acuñada por año</h2>
-        <p class="section-subtitle reveal">Comparación visual dentro de la denominación (máximo: {formatMintage(maxMintage)} en un año). «Sin dato» indica que la fuente consultada no publica la cifra para ese año.</p>
-        <div class="card-glass chart reveal">
-          {chart.map(({ entry, row }) => (
-            <a class="chart-row" href={`/es/numismatica/${d.slug}/${entry.year}/`}>
-              <span class="chart-year">{entry.year}</span>
-              <span class="chart-track">
-                <span
-                  class="chart-bar"
-                  style={`width:${row?.mintage ? Math.max(2, Math.round((row.mintage / maxMintage) * 100)) : 0}%`}
-                ></span>
-              </span>
-              <span class="chart-value">{row ? formatMintage(row.mintage) : 'Sin dato'}</span>
-            </a>
-          ))}
-        </div>
+        {hasAnyMintage ? (
+          <>
+            <p class="section-subtitle reveal">
+              Comparación visual de los {knownMintageCount} {knownMintageCount === 1 ? 'año' : 'años'} con acuñación publicada por la fuente, de {entries.length} fichas de la denominación (máximo: {formatMintage(maxMintage)} en un año).
+            </p>
+            <div class="card-glass chart reveal">
+              {chartRows.map(({ entry, row }) => (
+                <a class="chart-row" href={`/es/numismatica/${d.slug}/${entry.year}/`}>
+                  <span class="chart-year">{entry.year}</span>
+                  <span class="chart-track">
+                    <span
+                      class="chart-bar"
+                      style={`width:${Math.max(2, Math.round(((row!.mintage as number) / maxMintage) * 100))}%`}
+                    ></span>
+                  </span>
+                  <span class="chart-value">{formatMintage(row!.mintage)}</span>
+                </a>
+              ))}
+            </div>
+            {missingMintageYears.length > 0 && (
+              <p class="chart-missing reveal">
+                <strong>Sin dato en la fuente ({missingMintageYears.length} {missingMintageYears.length === 1 ? 'año' : 'años'}):</strong>{' '}
+                {missingMintageYears.join(', ')}. No se estiman ni se grafican.
+              </p>
+            )}
+          </>
+        ) : (
+          <div class="card-glass chart-empty reveal">
+            <p>
+              <strong>La fuente consultada no publica la cantidad acuñada de ninguna emisión de {d.label}.</strong>
+            </p>
+            <p>
+              Por eso no hay gráfico: no existen cifras que comparar y no se estiman. Los tipos, variantes y
+              valores referenciales por grado sí están disponibles en las fichas por año. Si encuentras una
+              fuente oficial con la acuñación, puedes <a href="/es/numismatica/#aportar">enviarla para revisión</a>.
+            </p>
+          </div>
+        )}
       </div>
     </section>
 
@@ -166,7 +204,7 @@ const itemListJsonLd = {
         <div class="card-glass table-wrap reveal">
           <table>
             <thead>
-              <tr><th>Año</th><th>Acuñación según variante</th><th>Referencia <GlossaryRef id="unc" /> aprox.</th><th></th></tr>
+              <tr><th scope="col">Año</th><th scope="col">Acuñación según variante</th><th scope="col">Referencia <GlossaryRef id="unc" /> aprox.</th><th scope="col"><span class="visually-hidden">Ficha</span></th></tr>
             </thead>
             <tbody>
               {entries.map((e) => {
@@ -193,6 +231,7 @@ const itemListJsonLd = {
           </table>
         </div>
         <p class="table-note reveal">
+          «Sin dato en la fuente» significa que la fuente consultada no publica la acuñación de ese año; no es cero y no se estima.
           Valores referenciales de catálogo internacional (<GlossaryRef id="unc" />), convertidos a CLP con fines orientativos.
           Metodología, límites y aviso de no-tasación en <a href="/es/numismatica/metodologia/">Metodología</a>;
           siglas y grados en el <a href="/es/numismatica/glosario/">glosario numismático</a>.
@@ -220,6 +259,13 @@ const itemListJsonLd = {
   .den-hero__meta {
     color: var(--clr-text-muted);
     font-size: 0.92rem;
+  }
+  .den-hero__coverage {
+    margin-top: 0.25rem;
+    color: var(--clr-accent);
+    font-family: var(--ff-label);
+    font-size: 0.72rem;
+    line-height: 1.5;
   }
   .den-hero__ctas {
     display: flex;
@@ -316,6 +362,38 @@ const itemListJsonLd = {
     flex-direction: column;
     gap: 0.4rem;
     margin-top: 1.5rem;
+  }
+  .chart-missing {
+    margin: 0.9rem 0 0;
+    max-width: 72ch;
+    color: var(--clr-text-faint);
+    font-size: 0.84rem;
+    line-height: 1.6;
+  }
+  .chart-missing strong {
+    color: var(--clr-text-muted);
+  }
+  .chart-empty {
+    margin-top: 1.5rem;
+    padding: clamp(1.25rem, 2.5vw, 1.75rem);
+    display: grid;
+    gap: 0.6rem;
+    border-left: 2px solid var(--clr-accent);
+    max-width: 78ch;
+  }
+  .chart-empty p {
+    margin: 0;
+    color: var(--clr-text-muted);
+    font-size: 0.94rem;
+    line-height: 1.65;
+  }
+  .chart-empty strong {
+    color: var(--clr-text);
+  }
+  .chart-empty a {
+    color: var(--clr-accent);
+    text-decoration: underline;
+    text-underline-offset: 0.16em;
   }
   .chart-row {
     display: grid;

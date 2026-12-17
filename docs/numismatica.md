@@ -9,6 +9,15 @@ Public section: `/es/numismatica/` (ES-only, like `/es/guias/`). Content source 
   World Coins Catalog / Foronum type pages (`worldcoinscatalog.com/chile/<id>-<denomination>`).
   Each `CoinType.sourceUrl` links its sheet. Missing mintages stay `null` and render as
   “Sin dato en la fuente” — never estimated.
+- **Mintage coverage (edition 2026-12-16):** 81 of 208 year entries have at least one published
+  mintage (127 do not; `$500` has none). This is computed live on the hub, denomination pages
+  and methodology page — do not hardcode new counts in copy: `entriesWithMintage` /
+  `mintageOf` patterns derive them from the data. Denomination charts render only years with a
+  published figure and list the rest under “Sin dato en la fuente”; if a denomination has no
+  figure at all, render `.chart-empty` instead of an empty chart. The hub rarity index picks the
+  lowest-mintage year per denomination with known data and shows denominations without data as
+  non-ranked `.rarity-row--missing` rows. Hub period labels and finder year options come from
+  the actual min/max catalog years, never `new Date()`.
 - **Type specifications** (diameter, composition, edge, portrait, circulation dates):
   Banco Central de Chile reference tables for the Chilean peso.
 - **$100 centennial (2025):** Banco Central announcement of 2025-06-24 (30,000,000 minted),

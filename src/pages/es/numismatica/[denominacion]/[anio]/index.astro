@@ -51,7 +51,11 @@ for (const y of years) {
 }
 const bestClp = usdToClpRef(bestUsd);
 const mintageSummary = years.map((y) => formatMintage(y.mintage)).join(' · ');
-const shareText = `Moneda de ${d.label} de ${year}: ${tier.label}. Acuñación: ${mintageSummary}.${bestClp !== null ? ` Ref. catálogo UNC ≈ ${formatCLP(bestClp)} (${PRICE_REF_DATE}).` : ''} Ficha: ${canonical}`;
+const hasMintage = years.some((y) => y.mintage !== null);
+const mintageShare = hasMintage
+  ? `Acuñación: ${mintageSummary}.`
+  : 'La fuente consultada no publica la acuñación de este año.';
+const shareText = `Moneda de ${d.label} de ${year}: ${tier.label}. ${mintageShare}${bestClp !== null ? ` Ref. catálogo UNC ≈ ${formatCLP(bestClp)} (${PRICE_REF_DATE}).` : ''} Ficha: ${canonical}`;
 const siblings = coinYearEntries().filter((e) => e.denomination.slug === d.slug).sort((a, b) => a.year - b.year);
 const idx = siblings.findIndex((s) => s.year === year);
 const prev = idx > 0 ? siblings[idx - 1] : null;
@@ -112,10 +116,18 @@ function money(usd: number | null): string {
   const clp = usdToClpRef(usd);
   return clp === null ? 'Sin dato' : `≈ ${formatCLP(clp)}`;
 }
+
+const pageTitle = hasMintage
+  ? `Moneda de ${d.label} ${year}: acuñación, variantes y valor | Tooltician`
+  : `Moneda de ${d.label} ${year}: variantes y valor referencial | Tooltician`;
+const pageDescription = hasMintage
+  ? `Moneda de ${d.label} de ${year} (Chile): acuñación, variantes y valor referencial (${PRICE_REF_DATE}). ${tier.label}.`
+  : `${d.label} de ${year} (Chile): variantes, valor referencial (${PRICE_REF_DATE}) y checklist. ${tier.label}. Sin acuñación en la fuente.`;
+const pageHeading = `${d.label} de ${year}: ${hasMintage ? 'acuñación y valor referencial' : 'variantes y valor referencial'}`;
 ---
 <BaseLayout
-  title={`Moneda de ${d.label} ${year}: acuñación, variantes y valor | Tooltician`}
-  description={`Moneda de ${d.label} de ${year} (Chile): acuñación, variantes y valor referencial (${PRICE_REF_DATE}). ${tier.label}.`}
+  title={pageTitle}
+  description={pageDescription}
   lang="es"
   canonical={canonical}
   alternates={alternates}
@@ -136,7 +148,7 @@ function money(usd: number | null): string {
           <a href={`/es/numismatica/${d.slug}/`}>{d.label} — {d.name}</a> › {year}
         </p>
         <span class="section-eyebrow reveal">Moneda de {d.label} · {year}</span>
-        <h1 class="section-title enter-now enter-now--delay-1">{d.label} de {year}: acuñación y valor referencial</h1>
+        <h1 class="section-title enter-now enter-now--delay-1">{pageHeading}</h1>
         <div class="divider reveal"></div>
         <p class="section-subtitle reveal reveal-delay-2">
           {d.intro}
@@ -206,6 +218,12 @@ function money(usd: number | null): string {
             <a href="/es/numismatica/glosario/">glosario numismático</a>). Equivalencias CLP aproximadas
             calculadas por este sitio desde la referencia en USD de la fuente ({PRICE_REF_DATE}).
           </p>
+          {!hasMintage && (
+            <p class="mintage-missing">
+              La fuente consultada no publica la cantidad acuñada de este año; por eso no aparece una cifra.
+              No se estima ni se rellena con el dato de otro año.
+            </p>
+          )}
         </div>
       </div>
     </section>
@@ -367,6 +385,15 @@ function money(usd: number | null): string {
     font-size: 0.85rem;
     color: var(--clr-text-faint);
     padding: 0.5rem 0;
+  }
+  .mintage-missing {
+    margin: 0.25rem 0 0.65rem;
+    padding: 0.65rem 0.8rem;
+    border-left: 2px solid var(--clr-accent);
+    background: rgb(212 174 84 / 5%);
+    color: var(--clr-text-muted);
+    font-size: 0.85rem;
+    line-height: 1.55;
   }
   .year-photo-figure {
     margin: 1.5rem 0 0;

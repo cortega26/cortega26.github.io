@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-12-17 — Numismática: cobertura de acuñación honesta
+
+### Changed
+- El hub publica la cobertura real de acuñación (**81 de 208 fichas, 39 %**), y cada tarjeta de denominación indica cuántas fichas tienen cifra publicada (o que la fuente no publica ninguna, como en `$500`). La metodología detalla la cobertura por denominación.
+- Los gráficos de acuñación por denominación muestran **solo años con dato publicado**; los años faltantes se listan aparte bajo «Sin dato en la fuente». `$500` ya no muestra 18 barras vacías: despliega un estado explicativo (`chart-empty`).
+- El índice de rarezas del hub ahora elige **el año de menor acuñación conocida de cada denominación** (5 filas con dato) y añade una fila no rankeada para `$500` («Sin dato»), en lugar de mezclar seis filas globales que excluían $1, $100 y $500. Título, lead y nota se corrigieron para decir exactamente qué compara.
+- Periodo visible (`1975–2025`), estadística del hero y opciones del selector de año del buscador se derivan del catálogo real (`min`/`max` y años únicos con ficha), no de `new Date().getFullYear()`. Se elimina el año 2026 sin fichas.
+- Fichas sin acuñación: título, H1, meta description y resumen para compartir dejan de prometer «acuñación» y añaden una nota explícita bajo la tabla. Se añade `scope="col"` y encabezado accesible a la tabla de denominación (corrige `empty-table-header`).
+
+### Tests
+- `tests/numismatica.mjs` (fuente + build) verifica ahora: opciones de año del buscador = años reales del catálogo; periodo y cobertura visibles; `$500` sin `chart-row` y con estado vacío; `$100` con solo sus años con dato y lista de faltantes; rareza con una fila por denominación con dato + fila `$500`; ficha sin acuñación con H1/descripción honestos.
+
 ## 2026-12-17 — Numismática: auditoría de fotografías por año
 
 ### Removed

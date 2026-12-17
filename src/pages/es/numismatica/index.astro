@@ -36,9 +36,20 @@ const navItems = [
 
 const entries = coinYearEntries();
 const minCatalogYear = Math.min(...entries.map((e) => e.year));
-const currentYear = new Date().getFullYear();
-const finderYears = Array.from({ length: currentYear - minCatalogYear + 1 }, (_, i) => minCatalogYear + i);
+// El periodo visible y el selector de año salen del catálogo real, no del reloj:
+// así no se ofrecen años sin fichas ni se anuncia cobertura que no existe.
+const maxCatalogYear = Math.max(...entries.map((e) => e.year));
+const finderYears = [...new Set(entries.map((e) => e.year))].sort((a, b) => a - b);
 const totalTypes = denominations.reduce((total, d) => total + d.types.length, 0);
+const mintageOf = (e: (typeof entries)[number]): number | null => {
+  let best: number | null = null;
+  for (const y of e.years) {
+    if (y.mintage !== null && (best === null || y.mintage > best)) best = y.mintage;
+  }
+  return best;
+};
+const entriesWithMintage = entries.filter((e) => mintageOf(e) !== null);
+const mintageCoveragePct = Math.round((entriesWithMintage.length / entries.length) * 100);
 
 const heroSpecimenSlug = '29216-100-pesos-100-years-of-the-central-bank-of-chile';
 
@@ -49,10 +60,7 @@ const finderEntries = entries.map((e) => {
     if (y.uncRefUSD !== null && (bestUsd === null || y.uncRefUSD > bestUsd)) bestUsd = y.uncRefUSD;
   }
   const bestClp = usdToClpRef(bestUsd);
-  let mintage: number | null = null;
-  for (const y of e.years) {
-    if (y.mintage !== null && (mintage === null || y.mintage > mintage)) mintage = y.mintage;
-  }
+  const mintage = mintageOf(e);
   const photo = yearPhotos[`${e.denomination.slug}-${e.year}`] ?? typePhotos[e.variants[0]?.wcSlug ?? ''] ?? '';
   return {
     slug: e.denomination.slug,
@@ -81,20 +89,37 @@ const denomCards = denominations.map((d) => {
   const years = d.types.flatMap((t) => t.years.map((y) => y.year));
   const uniqueYears = [...new Set(years)].sort((a, b) => a - b);
   const rep = (d.types[repType[d.slug] ?? -1] ?? d.types[0])!;
+  const knownMintageCount = entries.filter(
+    (e) => e.denomination.slug === d.slug && mintageOf(e) !== null,
+  ).length;
   return {
     d,
     rep,
     minYear: uniqueYears[0],
     maxYear: uniqueYears[uniqueYears.length - 1],
     yearCount: uniqueYears.length,
+    knownMintageCount,
   };
 });
 
-const featured = entries
-  .flatMap((e) => e.years.filter((y) => y.mintage !== null).map((y) => ({ e, y })))
-  .sort((a, b) => (a.y.mintage as number) - (b.y.mintage as number))
-  .slice(0, 6);
-const maxFeaturedMintage = Math.max(...featured.map(({ y }) => y.mintage as number));
+// Una entrada por denominación: su año con acuñación conocida más baja.
+// Las denominaciones sin ninguna cifra publicada se muestran aparte, no se omite.
+const rarityPicks = denominations.map((d) => {
+  const candidates = entries
+    .filter((e) => e.denomination.slug === d.slug && mintageOf(e) !== null)
+    .sort((a, b) => (mintageOf(a) as number) - (mintageOf(b) as number));
+  const e = candidates[0];
+  if (!e) return { d, pick: null };
+  const y = e.years
+    .filter((row) => row.mintage !== null)
+    .sort((a, b) => (b.mintage as number) - (a.mintage as number))[0]!;
+  return { d, pick: { e, y } };
+});
+const featured = rarityPicks
+  .flatMap(({ pick }) => (pick ? [pick] : []))
+  .sort((a, b) => (a.y.mintage as number) - (b.y.mintage as number));
+const missingMintageDenoms = rarityPicks.filter(({ pick }) => !pick).map(({ d }) => d);
+const maxFeaturedMintage = Math.max(1, ...featured.map(({ y }) => y.mintage as number));
 
 const collectionJsonLd = {
   '@context': 'https://schema.org',
@@ -159,7 +184,7 @@ const breadcrumbJsonLd = {
       <div class="container">
         <div class="num-hero__masthead enter-now">
           <span class="num-hero__masthead-lead">Catálogo numismático · Chile</span>
-          <span>{minCatalogYear}—{currentYear}</span>
+          <span>{minCatalogYear}—{maxCatalogYear}</span>
           <span>Edición {PRICE_REF_DATE}</span>
         </div>
 
@@ -277,11 +302,13 @@ const breadcrumbJsonLd = {
           </div>
           <div class="hero-stat">
             <dt>Periodo</dt>
-            <dd>{minCatalogYear}–{currentYear}</dd>
+            <dd>{minCatalogYear}–{maxCatalogYear}</dd>
           </div>
         </dl>
         <p class="hero-source enter-now enter-now--delay-2">
           Valores referenciales de catálogo (<GlossaryRef id="unc" />): {PRICE_SOURCE_LABEL}, {PRICE_REF_DATE}. <a href="/es/numismatica/metodologia/">Ver metodología y límites</a> · <a href="/es/numismatica/glosario/">Glosario numismático</a>.
+          <br />
+          Cobertura de acuñación: la fuente publica la cifra en <strong>{entriesWithMintage.length} de {entries.length} fichas</strong> ({mintageCoveragePct} %); el resto se marca «Sin dato en la fuente» y no se estima.
         </p>
       </div>
     </section>
@@ -304,7 +331,7 @@ const breadcrumbJsonLd = {
           <li class="step-card reveal reveal-delay-1">
             <span class="step-card__num" aria-hidden="true">02</span>
             <h3>Acuñación de ese año</h3>
-            <p>Si ese año se acuñaron millones, la pieza común apenas supera el valor nominal. Si fueron pocos millones, empieza el interés.</p>
+            <p>Si la fuente publica la cifra y se acuñaron millones, la pieza común apenas supera el valor nominal; si fueron pocos millones, empieza el interés. Si no hay cifra, la ficha lo indica y no se estima.</p>
           </li>
           <li class="step-card reveal reveal-delay-2">
             <span class="step-card__num" aria-hidden="true">03</span>
@@ -327,10 +354,10 @@ const breadcrumbJsonLd = {
             <span class="section-eyebrow reveal">02 / Catálogo</span>
             <h2 class="section-heading reveal">Monedas por denominación</h2>
           </div>
-          <p class="section-lead reveal reveal-delay-1">Seis denominaciones, 1975–hoy. Cada una abre su catálogo año por año con variantes, acuñación y valores referenciales.</p>
+          <p class="section-lead reveal reveal-delay-1">Seis denominaciones, 1975–{maxCatalogYear}. Cada una abre su catálogo año por año con variantes, valores referenciales y acuñación cuando la fuente la publica.</p>
         </div>
         <div class="denom-grid">
-          {denomCards.map(({ d, rep, minYear, maxYear, yearCount }, i) => (
+          {denomCards.map(({ d, rep, minYear, maxYear, yearCount, knownMintageCount }, i) => (
             <article class={`denom-card reveal reveal-delay-${(i % 2) + 1}`}>
               <figure class="denom-figure">
                 <CoinPhoto
@@ -361,9 +388,14 @@ const breadcrumbJsonLd = {
                   {minYear}–{maxYear} · {yearCount} {yearCount === 1 ? 'ficha' : 'fichas'} · {d.types.length} {d.types.length === 1 ? 'tipo' : 'tipos'}
                   {d.nickname !== '—' && <> · {d.nickname}</>}
                 </p>
+                <p class="denom-coverage">
+                  {knownMintageCount === 0
+                    ? 'Acuñación: la fuente no publica cifras para esta denominación'
+                    : `Acuñación publicada: ${knownMintageCount} de ${yearCount} ${yearCount === 1 ? 'ficha' : 'fichas'}`}
+                </p>
                 <p class="denom-summary">{d.intro}</p>
                 <span class="denom-cta" aria-hidden="true">
-                  Ver años y acuñación
+                  {knownMintageCount > 0 ? 'Ver años y acuñación' : 'Ver años y valores'}
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
                 </span>
               </div>
@@ -396,9 +428,9 @@ const breadcrumbJsonLd = {
         <div class="section-head">
           <div>
             <span class="section-eyebrow reveal">04 / Índice de rarezas</span>
-            <h2 class="section-heading reveal">Las que se buscan: acuñaciones más bajas</h2>
+            <h2 class="section-heading reveal">Las acuñaciones más bajas por denominación</h2>
           </div>
-          <p class="section-lead reveal reveal-delay-1">Los años con menos ejemplares acuñados de cada denominación. Ojo: acuñación baja no basta — el valor también exige buen estado y demanda.</p>
+          <p class="section-lead reveal reveal-delay-1">El año con menos ejemplares acuñados de cada denominación, entre los años con cifra publicada por la fuente. Acuñación baja no basta: el valor también exige buen estado y demanda.</p>
         </div>
         <ol class="rarity-list reveal">
           {featured.map(({ e, y }, i) => (
@@ -420,6 +452,19 @@ const breadcrumbJsonLd = {
               </a>
             </li>
           ))}
+          {missingMintageDenoms.map((d) => (
+            <li>
+              <a class="rarity-row rarity-row--missing" href={`/es/numismatica/${d.slug}/`}>
+                <span class="rarity-rank" aria-hidden="true">—</span>
+                <span class="rarity-coin">
+                  <strong>{d.label} · {d.name}</strong>
+                  <small>La fuente consultada no publica acuñación para esta denominación</small>
+                </span>
+                <span class="rarity-tag rarity-tag--muted">Sin dato</span>
+                <span class="rarity-arrow" aria-hidden="true">→</span>
+              </a>
+            </li>
+          ))}
           <li>
             <a class="rarity-row rarity-row--hot" href="/es/numismatica/errores/#chiie">
               <span class="rarity-rank rarity-rank--code" aria-hidden="true">ERR</span>
@@ -432,7 +477,12 @@ const breadcrumbJsonLd = {
             </a>
           </li>
         </ol>
-        <p class="rarity-note reveal">La barra compara la acuñación entre estos seis años; el número exacto manda.</p>
+        <p class="rarity-note reveal">
+          La barra compara la acuñación conocida entre estas {featured.length} denominaciones; el número exacto manda.
+          {missingMintageDenoms.length > 0 && (
+            <> {missingMintageDenoms.map((d) => d.label).join(', ')} no {missingMintageDenoms.length === 1 ? 'entra' : 'entran'} al ranking porque la fuente no publica su acuñación.</>
+          )}
+        </p>
       </div>
     </section>
 
@@ -1168,12 +1218,20 @@ const breadcrumbJsonLd = {
     background: rgb(212 174 84 / 7%);
   }
   .denom-meta {
-    margin: 0 0 0.55rem;
+    margin: 0 0 0.25rem;
     font-family: var(--ff-label);
     font-size: 0.68rem;
     letter-spacing: 0.03em;
     line-height: 1.5;
     color: var(--clr-text-faint);
+  }
+  .denom-coverage {
+    margin: 0 0 0.55rem;
+    font-family: var(--ff-label);
+    font-size: 0.66rem;
+    letter-spacing: 0.02em;
+    line-height: 1.5;
+    color: var(--clr-accent);
   }
   .denom-summary {
     margin: 0 0 0.85rem;
@@ -1223,6 +1281,21 @@ const breadcrumbJsonLd = {
   }
   .rarity-row--hot {
     background: rgb(212 174 84 / 5%);
+  }
+  .rarity-row--missing {
+    grid-template-columns: 2.5rem minmax(0, 1fr) auto 1.25rem;
+    background: rgb(203 213 225 / 3%);
+  }
+  .rarity-row--missing .rarity-coin strong {
+    color: var(--clr-text-muted);
+    font-weight: 600;
+  }
+  .rarity-row--missing .rarity-rank {
+    color: var(--clr-text-faint);
+  }
+  .rarity-tag--muted {
+    color: var(--clr-text-faint);
+    border-color: var(--clr-border);
   }
   .rarity-rank {
     font-family: var(--ff-label);
@@ -1564,6 +1637,13 @@ const breadcrumbJsonLd = {
       grid-template-columns: 2.6rem minmax(0, 1fr) auto 1rem;
     }
     .rarity-row--hot .rarity-coin {
+      grid-column: 2;
+      grid-row: 1 / span 2;
+    }
+    .rarity-row--missing {
+      grid-template-columns: 2rem minmax(0, 1fr) auto 1rem;
+    }
+    .rarity-row--missing .rarity-coin {
       grid-column: 2;
       grid-row: 1 / span 2;
     }

@@ -75,6 +75,29 @@ assert(
 );
 
 const entries = coinYearEntries();
+const mintageOfEntry = (e) => {
+  let best = null;
+  for (const y of e.years) if (y.mintage !== null && (best === null || y.mintage > best)) best = y.mintage;
+  return best;
+};
+const minCatalogYear = Math.min(...entries.map((e) => e.year));
+const maxCatalogYear = Math.max(...entries.map((e) => e.year));
+const catalogYears = [...new Set(entries.map((e) => e.year))].sort((a, b) => a - b);
+const entriesWithMintage = entries.filter((e) => mintageOfEntry(e) !== null);
+const knownBySlug = Object.fromEntries(
+  denominations.map((d) => [
+    d.slug,
+    entries.filter((e) => e.denomination.slug === d.slug && mintageOfEntry(e) !== null).length,
+  ]),
+);
+const missingBySlug = Object.fromEntries(
+  denominations.map((d) => [
+    d.slug,
+    entries.filter((e) => e.denomination.slug === d.slug && mintageOfEntry(e) === null).length,
+  ]),
+);
+const knownDenoms = denominations.filter((d) => knownBySlug[d.slug] > 0).length;
+const missingDenoms = denominations.filter((d) => knownBySlug[d.slug] === 0);
 assert('year entries exceed 150 (full modern catalog)', entries.length > 150, `got ${entries.length}`);
 
 assert(
@@ -311,6 +334,92 @@ if (BUILT) {
     '[built] specific-year photo exposes native dimensions and display cap',
     curatedFiche.includes('width="707"') && curatedFiche.includes('height="760"') && curatedFiche.includes('max-width:640px'),
   );
+  const yearSelect = (hub || '').match(/<select id="finder-year"[\s\S]*?<\/select>/)?.[0] || '';
+  const optionYears = [...yearSelect.matchAll(/<option value="(\d{4})"/g)].map((m) => Number(m[1]));
+  assert(
+    '[built] hub finder year options are exactly the catalog years (no clock-derived years)',
+    JSON.stringify(optionYears) === JSON.stringify(catalogYears),
+    `options ${optionYears.length} vs catalog ${catalogYears.length}`,
+  );
+  assert(
+    '[built] hub period and finder use catalog min/max, not the current year',
+    new RegExp(`<dt[^>]*>Periodo</dt>\\s*<dd[^>]*>${minCatalogYear}–${maxCatalogYear}</dd>`).test(hub || '') &&
+      (hub || '').includes(`${minCatalogYear}—${maxCatalogYear}`) &&
+      !optionYears.some((y) => y > maxCatalogYear),
+  );
+  assert(
+    '[built] hub publishes real mintage coverage',
+    (hub || '').includes('Cobertura de acuñación') &&
+      (hub || '').includes(`${entriesWithMintage.length} de ${entries.length} fichas`),
+  );
+
+  const raritySection = (hub || '').split('id="coleccionables"')[1]?.split('</section>')[0] || '';
+  assert(
+    '[built] rarity index picks one lowest-mintage year per denomination with data',
+    raritySection.includes('Las acuñaciones más bajas por denominación') &&
+      (raritySection.match(/class="rarity-row"/g) || []).length === knownDenoms &&
+      raritySection.includes('/es/numismatica/1-peso/1977/') &&
+      raritySection.includes('/es/numismatica/100-pesos/1991/'),
+    `rows ${(raritySection.match(/class="rarity-row"/g) || []).length} vs known denominations ${knownDenoms}`,
+  );
+  assert(
+    '[built] rarity index exposes denominations without mintage as non-ranked rows',
+    missingDenoms.length === 0 ||
+      (raritySection.includes('rarity-row--missing') &&
+        raritySection.includes('no entra al ranking porque la fuente no publica su acuñación') &&
+        raritySection.includes('/es/numismatica/500-pesos/')),
+  );
+
+  const p500 = read('dist/es/numismatica/500-pesos/index.html') || '';
+  assert(
+    '[built] $500 denomination has no empty chart rows and renders an explanatory empty state',
+    !p500.includes('class="chart-row"') &&
+      p500.includes('chart-empty') &&
+      p500.includes('no publica la cantidad acuñada de ninguna emisión de $500') &&
+      (p500.match(/>Ver ficha</g) || []).length === knownBySlug['500-pesos'] + missingBySlug['500-pesos'],
+  );
+  assert(
+    '[built] $500 title and description do not promise mintage data',
+    p500.includes('<title>Moneda de $500 de Chile por año: tipos, valores y fichas | Tooltician</title>') &&
+      p500.includes('La fuente no publica acuñación de esta denominación') &&
+      !p500.includes('por año: acuñación y variantes'),
+  );
+
+  const p100 = read('dist/es/numismatica/100-pesos/index.html') || '';
+  const missing100 = missingBySlug['100-pesos'];
+  assert(
+    '[built] partial-mintage denomination charts only years with data and lists missing years',
+    (p100.match(/class="chart-row"/g) || []).length === knownBySlug['100-pesos'] &&
+      p100.includes('chart-missing') &&
+      p100.includes(`Sin dato en la fuente (${missing100} ${missing100 === 1 ? 'año' : 'años'})`) &&
+      p100.includes('No se estiman ni se grafican.'),
+    `rows ${(p100.match(/class="chart-row"/g) || []).length} vs known ${knownBySlug['100-pesos']}`,
+  );
+
+  const noMintageFiche = read('dist/es/numismatica/1-peso/2011/index.html') || '';
+  assert(
+    '[built] fiche without mintage uses honest heading/description and explains the gap',
+    /<h1[^>]*>\$1 de 2011: variantes y valor referencial<\/h1>/.test(noMintageFiche) &&
+      noMintageFiche.includes('<title>Moneda de $1 2011: variantes y valor referencial | Tooltician</title>') &&
+      noMintageFiche.includes('mintage-missing') &&
+      noMintageFiche.includes('La fuente consultada no publica la cantidad acuñada de este año') &&
+      noMintageFiche.includes('no publica la acuñación de este año'),
+  );
+  const mintageFiche = read('dist/es/numismatica/10-pesos/1985/index.html') || '';
+  assert(
+    '[built] fiche with mintage keeps mintage heading and omits the missing-data note',
+    mintageFiche.includes('$10 de 1985: acuñación y valor referencial') &&
+      mintageFiche.includes('<title>Moneda de $10 1985: acuñación, variantes y valor | Tooltician</title>') &&
+      !mintageFiche.includes('mintage-missing'),
+  );
+  const metodologia = read('dist/es/numismatica/metodologia/index.html') || '';
+  assert(
+    '[built] methodology documents live coverage per denomination',
+    metodologia.includes('Cobertura de acuñación') &&
+      metodologia.includes(`${entriesWithMintage.length} de ${entries.length} fichas`) &&
+      metodologia.includes('$500: 0 de 18'),
+  );
+
   assert(
     '[built] hub and errors page embed per-type AVIF/WebP photos',
     (hub || '').includes('/images/numismatica/tipos/341-500-pesos-cardinal-raul-silva-henriquez.avif') &&

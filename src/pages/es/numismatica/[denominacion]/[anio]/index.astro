@@ -9,14 +9,17 @@ import GlossaryRef from '../../../../../components/NumismaticaGlossaryRef.astro'
 import {
   chiieValueForYear,
   coinYearEntries,
-  formatCLP,
+  formatCLPApprox,
   formatMintage,
   photos,
+  PRICE_CONSULTED_LABEL,
+  PRICE_NEXT_REVIEW_LABEL,
   PRICE_REF_DATE,
   PRICE_SOURCE_LABEL,
   scarcityLabel,
   typePhotoMaxDisplayWidth,
   typePhotoYears,
+  formatUSDRef,
   usdToClpRef,
   valueTier,
   valueTierFromUsd,
@@ -59,8 +62,8 @@ const mintageShare = hasMintage
   : 'La fuente consultada no publica la acuñación de este año.';
 const shareHead =
   chiie && chiieClp !== null
-    ? `Moneda de ${d.label} de ${year}: si el anverso dice «CHILE» (tipo común), ${tier.label.toLowerCase()}${bestClp !== null ? ` (ref. UNC ≈ ${formatCLP(bestClp)})` : ''}. Si dice «CHIIE» (error de cuño), ${chiie.tier.label.toLowerCase()} (ref. UNC ≈ ${formatCLP(chiieClp)}, ${PRICE_REF_DATE}).`
-    : `Moneda de ${d.label} de ${year}: ${tier.label}. ${mintageShare}${bestClp !== null ? ` Ref. catálogo UNC ≈ ${formatCLP(bestClp)} (${PRICE_REF_DATE}).` : ''}`;
+    ? `Moneda de ${d.label} de ${year}: si el anverso dice «CHILE» (tipo común), ${tier.label.toLowerCase()}${bestClp !== null ? ` (ref. UNC ${formatCLPApprox(bestClp)})` : ''}. Si dice «CHIIE» (error de cuño), ${chiie.tier.label.toLowerCase()} (ref. UNC ${formatCLPApprox(chiieClp)}, ${PRICE_REF_DATE}).`
+    : `Moneda de ${d.label} de ${year}: ${tier.label}. ${mintageShare}${bestClp !== null ? ` Ref. catálogo UNC ${formatCLPApprox(bestClp)} (${PRICE_REF_DATE}).` : ''}`;
 const shareText = `${shareHead} Ficha: ${canonical}`;
 const siblings = coinYearEntries().filter((e) => e.denomination.slug === d.slug).sort((a, b) => a.year - b.year);
 const idx = siblings.findIndex((s) => s.year === year);
@@ -105,7 +108,7 @@ const faqJsonLd = {
         '@type': 'Answer',
         text:
           chiie && chiieClp !== null
-            ? `Dos variantes: tipo común (anverso «CHILE»): ${tier.label}. Variante con error «CHIIE» (KM 219.3): ${chiie.tier.label}, con referencia UNC ≈ ${formatCLP(chiieClp)} (${PRICE_REF_DATE}). ${tier.detail} Valores referenciales de catálogo; no constituyen una tasación.`
+            ? `Dos variantes: tipo común (anverso «CHILE»): ${tier.label}. Variante con error «CHIIE» (KM 219.3): ${chiie.tier.label}, con referencia UNC ${formatCLPApprox(chiieClp)} (${PRICE_REF_DATE}). ${tier.detail} Valores referenciales de catálogo; no constituyen una tasación.`
             : `${tier.label}. ${tier.detail} Valores referenciales de catálogo de ${PRICE_REF_DATE}; no constituyen una tasación.`,
       },
     },
@@ -122,7 +125,7 @@ const faqJsonLd = {
 
 function money(usd: number | null): string {
   const clp = usdToClpRef(usd);
-  return clp === null ? 'Sin dato' : `≈ ${formatCLP(clp)}`;
+  return formatCLPApprox(clp);
 }
 
 const pageTitle = chiie
@@ -189,7 +192,10 @@ const pageHeading = chiie
                   <span class="verdict-option__kicker">Tipo común · anverso «CHILE»</span>
                   <h3>{tier.label}</h3>
                   <p>{tier.detail}</p>
-                  <p class="verdict-option__ref">Ref. UNC: <strong>{money(bestUsd)}</strong></p>
+                  <p class="verdict-option__ref">
+                    Ref. UNC: <strong>{money(bestUsd)}</strong>
+                    {bestUsd !== null && <span class="verdict-option__usd">· {formatUSDRef(bestUsd)}</span>}
+                  </p>
                   <p class="verdict-option__source">Tipo KM {variants[0]?.km} · {PRICE_SOURCE_LABEL}, {PRICE_REF_DATE}.</p>
                 </article>
                 <article class="verdict-option verdict-option--chiie" id="chiie">
@@ -197,9 +203,9 @@ const pageHeading = chiie
                   <h3>{chiie.tier.label}</h3>
                   <p>{chiie.tier.detail}</p>
                   <dl class="verdict-option__values">
-                    <div><dt>Ref. UNC</dt><dd>{money(chiie.value.uncRefUSD)}</dd></div>
-                    <div><dt>Ref. XF</dt><dd>{money(chiie.value.xfRefUSD)}</dd></div>
-                    <div><dt>Ref. VF</dt><dd>{money(chiie.value.vfRefUSD)}</dd></div>
+                    <div><dt>Ref. UNC</dt><dd>{money(chiie.value.uncRefUSD)}<small>{formatUSDRef(chiie.value.uncRefUSD)}</small></dd></div>
+                    <div><dt>Ref. XF</dt><dd>{money(chiie.value.xfRefUSD)}<small>{formatUSDRef(chiie.value.xfRefUSD)}</small></dd></div>
+                    <div><dt>Ref. VF</dt><dd>{money(chiie.value.vfRefUSD)}{chiie.value.vfRefUSD !== null && <small>{formatUSDRef(chiie.value.vfRefUSD)}</small>}</dd></div>
                   </dl>
                   <p class="verdict-option__source">
                     Variante KM 219.3 · <a href={chiie.value.sourceUrl} rel="noopener">{PRICE_SOURCE_LABEL}</a>, {PRICE_REF_DATE}.
@@ -227,7 +233,8 @@ const pageHeading = chiie
             </>
           )}
           <p class="verdict-note">
-            {chiie ? 'Niveles calculados' : 'Nivel calculado'} sobre el valor referencial <GlossaryRef id="unc" /> de catálogo ({PRICE_REF_DATE}) frente al valor facial de ${d.value}.
+            {chiie ? 'Niveles calculados' : 'Nivel calculado'} sobre el valor referencial <GlossaryRef id="unc" /> de catálogo ({PRICE_SOURCE_LABEL}, consultado el {PRICE_CONSULTED_LABEL}; próxima revisión: {PRICE_NEXT_REVIEW_LABEL}) frente al valor facial de ${d.value}.
+            Los montos en CLP son aproximados y redondeados; la referencia original en USD se muestra junto a cada valor.
             No es una tasación: el precio real en Chile depende del estado, la variante exacta y el comprador.
             Ver <a href="/es/numismatica/metodologia/">metodología y límites</a>.
           </p>
@@ -268,9 +275,9 @@ const pageHeading = chiie
                     </th>
                     <td data-label="Acuñación">{formatMintage(y.mintage)}</td>
                     <td data-label="Ceca">{y.mint}</td>
-                    <td data-label="Ref. UNC" class="fiche-ref">{money(y.uncRefUSD)}</td>
-                    <td data-label="Ref. XF" class="fiche-ref">{money(y.xfRefUSD)}</td>
-                    <td data-label="Ref. VF" class="fiche-ref">{money(y.vfRefUSD)}</td>
+                    <td data-label="Ref. UNC" class="fiche-ref"><span class="cell-value">{money(y.uncRefUSD)}{y.uncRefUSD !== null && <small class="cell-sub">{formatUSDRef(y.uncRefUSD)}</small>}</span></td>
+                    <td data-label="Ref. XF" class="fiche-ref"><span class="cell-value">{money(y.xfRefUSD)}{y.xfRefUSD !== null && <small class="cell-sub">{formatUSDRef(y.xfRefUSD)}</small>}</span></td>
+                    <td data-label="Ref. VF" class="fiche-ref"><span class="cell-value">{money(y.vfRefUSD)}{y.vfRefUSD !== null && <small class="cell-sub">{formatUSDRef(y.vfRefUSD)}</small>}</span></td>
                   </tr>
                 );
               })}
@@ -285,8 +292,8 @@ const pageHeading = chiie
             )}
             Referencias: <GlossaryRef id="unc" /> = sin circular; <GlossaryRef id="xf" />/<GlossaryRef id="vf" /> = grados intermedios de desgaste
             (ver <a href="/es/numismatica/conservacion/">guía de conservación</a> y
-            <a href="/es/numismatica/glosario/">glosario numismático</a>). Equivalencias CLP aproximadas
-            calculadas por este sitio desde la referencia en USD de la fuente ({PRICE_REF_DATE}).
+            <a href="/es/numismatica/glosario/">glosario numismático</a>). Equivalencias CLP aproximadas y redondeadas
+            calculadas por este sitio desde la referencia en USD de la fuente ({PRICE_REF_DATE}); el monto original en USD se muestra bajo cada valor.
           </p>
           {!hasMintage && (
             <p class="mintage-missing">
@@ -475,6 +482,12 @@ const pageHeading = chiie
   .verdict-option .verdict-option__ref strong {
     color: var(--clr-accent);
   }
+  .verdict-option__usd {
+    color: var(--clr-text-faint);
+    font-size: 0.8rem;
+    font-weight: 500;
+    white-space: nowrap;
+  }
   .verdict-option__values {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -496,6 +509,15 @@ const pageHeading = chiie
     font-weight: 600;
     color: var(--clr-text);
     font-variant-numeric: tabular-nums;
+  }
+  .verdict-option__values dd small {
+    display: block;
+    margin-top: 0.1rem;
+    font-family: var(--ff-label);
+    font-size: 0.75rem;
+    font-weight: 400;
+    color: var(--clr-text-faint);
+    white-space: nowrap;
   }
   .verdict-option .verdict-option__source {
     margin: 0;
@@ -555,6 +577,20 @@ const pageHeading = chiie
   .fiche-ref {
     white-space: nowrap;
     font-variant-numeric: tabular-nums;
+  }
+  .fiche-table .cell-value {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.1rem;
+  }
+  .fiche-table .cell-value .cell-sub {
+    margin-top: 0;
+    font-family: var(--ff-label);
+    font-size: 0.75rem;
+    font-weight: 400;
+    line-height: 1.35;
+    white-space: nowrap;
   }
   .cell-sub {
     display: block;
@@ -832,6 +868,9 @@ const pageHeading = chiie
     }
     .fiche-table tbody td.fiche-ref {
       white-space: normal;
+    }
+    .fiche-table tbody td .cell-value {
+      align-items: flex-end;
     }
     .fiche-table tbody td:last-child {
       padding-bottom: 0;

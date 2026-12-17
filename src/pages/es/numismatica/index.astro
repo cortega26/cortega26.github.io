@@ -14,8 +14,11 @@ import {
   coinYearEntries,
   commonQuestions,
   denominations,
-  formatCLP,
+  formatCLPApprox,
   formatMintage,
+  formatUSDRef,
+  PRICE_CONSULTED_LABEL,
+  PRICE_NEXT_REVIEW_LABEL,
   PRICE_REF_DATE,
   PRICE_SOURCE_LABEL,
   typePhotos,
@@ -70,7 +73,7 @@ const finderEntries = entries.map((e) => {
       : tier.detail,
     chiie: chiieVal ? '1' : '',
     mintageText: formatMintage(mintage),
-    refText: bestClp !== null ? `≈ ${formatCLP(bestClp)}` : 'Sin valor referencial en la fuente',
+    refText: bestClp !== null ? `${formatCLPApprox(bestClp)} (${formatUSDRef(bestUsd)})` : 'Sin valor referencial en la fuente',
     photo,
   };
 });
@@ -327,7 +330,7 @@ const breadcrumbJsonLd = {
           </div>
         </dl>
         <p class="hero-source enter-now enter-now--delay-2">
-          Valores referenciales de catálogo (<GlossaryRef id="unc" />): {PRICE_SOURCE_LABEL}, {PRICE_REF_DATE}. <a href="/es/numismatica/metodologia/">Ver metodología y límites</a> · <a href="/es/numismatica/glosario/">Glosario numismático</a>.
+          Valores referenciales de catálogo (<GlossaryRef id="unc" />): {PRICE_SOURCE_LABEL}, consultado el {PRICE_CONSULTED_LABEL} (edición {PRICE_REF_DATE}; próxima revisión: {PRICE_NEXT_REVIEW_LABEL}). <a href="/es/numismatica/metodologia/">Ver metodología y límites</a> · <a href="/es/numismatica/glosario/">Glosario numismático</a>.
           <br />
           Cobertura de acuñación: la fuente publica la cifra en <strong>{entriesWithMintage.length} de {entries.length} fichas</strong> ({mintageCoveragePct} %); el resto se marca «Sin dato en la fuente» y no se estima.
         </p>

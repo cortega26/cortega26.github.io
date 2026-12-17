@@ -26,10 +26,15 @@ Public section: `/es/numismatica/` (ES-only, like `/es/guias/`). Content source 
   (`6853-50-pesos-error-chiie`, consulted 2026-12-16) stored in `chiieValues` (USD UNC/XF/VF;
   2009 VF not published; mintage `null`). `valueTierFromUsd` feeds the dual verdict on the 2008
   and 2009 fichas. If the source changes, update `chiieValues` alongside `PRICE_REF_DATE`.
-- **Prices:** USD catalogue references converted to CLP at a fixed, dated rate
-  (`PRICE_EXCHANGE_CLP_PER_USD`, `PRICE_REF_DATE` in the data file). Refresh cadence: re-check
-  the source once a year (or when a new commemorative appears), update both constants and the
-  `PRICE_REF_DATE` label, then re-run `npm run build && npm test`.
+- **Prices:** USD catalogue references are kept as the source value and shown with a rounded CLP
+  approximation. Convert with `usdToClpRef` at the fixed reference rate
+  (`PRICE_EXCHANGE_CLP_PER_USD = 1032`), then format with `formatCLPApprox` (rounds to tens
+  < 1,000; hundreds < 10,000; 500s < 100,000; thousands above) and `formatUSDRef` for the
+  original USD. Never display raw `Math.round(usd * 1032)` values: false precision. Dates come
+  from constants: `PRICE_REF_DATE` (edition), `PRICE_CONSULTED_LABEL` (16 Dec 2026) and
+  `PRICE_NEXT_REVIEW_LABEL` (Dec 2027). Refresh once a year or when a new commemorative
+  appears, update all four constants/labels and the CHIIE values if needed, then run
+  `npm run build && npm test`.
 - **Photos:** every type (plus the CHIIE variety) has an obverse+reverse reference photo in
   `public/images/numismatica/tipos/<wcSlug>.{avif,webp}` (AVIF with WebP fallback via
   `CoinPhoto.astro`), transparent cutouts shown on white plates; `typePhotos` maps

@@ -47,6 +47,10 @@ const {
   errorPhotoDimensions,
   chiieValues,
   valueTierFromUsd,
+  formatUSDRef,
+  formatCLPApprox,
+  PRICE_CONSULTED_LABEL,
+  PRICE_NEXT_REVIEW_LABEL,
   numismaticaRouteGroups,
 } = data;
 const realErrors = coinErrors.filter((e) => e.kind === 'acuñación');
@@ -122,6 +126,31 @@ assert(
 assert(
   'CHIIE error is documented',
   coinErrors.some((e) => e.anchor === 'chiie' && e.detail.includes('CHIIE')),
+);
+
+assert(
+  'CLP equivalents are rounded by magnitude and expose the original USD source value',
+  formatCLPApprox(0.27 * 1032) === '≈ $280' &&
+    formatCLPApprox(15.94 * 1032) === '≈ $16.500' &&
+    formatCLPApprox(14.03 * 1032) === '≈ $14.500' &&
+    formatCLPApprox(9.63 * 1032) === '≈ $9.900' &&
+    formatCLPApprox(55.68 * 1032) === '≈ $57.500' &&
+    formatCLPApprox(4.03 * 1032) === '≈ $4.200' &&
+    formatCLPApprox(null) === 'Sin dato' &&
+    formatUSDRef(0.27) === 'US$ 0,27' &&
+    formatUSDRef(15.94) === 'US$ 15,94' &&
+    formatUSDRef(null) === 'Sin dato' &&
+    PRICE_CONSULTED_LABEL === '16 de diciembre de 2026' &&
+    PRICE_NEXT_REVIEW_LABEL === 'diciembre de 2027',
+);
+
+const metodologiaPriceSrc = read('src/pages/es/numismatica/metodologia/index.astro') || '';
+assert(
+  'methodology derives consultation/review dates from constants and documents rounding + USD source',
+  !metodologiaPriceSrc.includes('16 de diciembre de 2026') &&
+    metodologiaPriceSrc.includes('{PRICE_CONSULTED_LABEL}') &&
+    metodologiaPriceSrc.includes('{PRICE_NEXT_REVIEW_LABEL}') &&
+    metodologiaPriceSrc.includes('redondean'),
 );
 
 assert(
@@ -571,23 +600,30 @@ if (BUILT) {
       chiiePage.includes('Tipo común · anverso «CHILE»') &&
       chiiePage.includes('Error de cuño · anverso «CHIIE»') &&
       chiiePage.includes('KM 219.3') &&
-      chiiePage.includes('≈ $16.450') &&
-      chiiePage.includes('≈ $14.479') &&
-      chiiePage.includes('≈ $9.938') &&
+      chiiePage.includes('≈ $280') &&
+      chiiePage.includes('US$ 0,27') &&
+      chiiePage.includes('≈ $16.500') &&
+      chiiePage.includes('≈ $14.500') &&
+      chiiePage.includes('≈ $9.900') &&
+      chiiePage.includes('US$ 15,94') &&
+      chiiePage.includes('US$ 14,03') &&
+      chiiePage.includes('US$ 9,63') &&
       chiiePage.includes('https://www.worldcoinscatalog.com/chile/6853-50-pesos-error-chiie') &&
       !chiiePage.includes('verdict-hot'),
   );
   assert(
     '[built] $50 2008 share summary names both variants and caps the CHIIE photo width',
-    /data-share-text="[^"]*«CHILE»[^"]*\$279[^"]*«CHIIE»[^"]*\$16\.450/.test(chiiePage) &&
+    /data-share-text="[^"]*«CHILE»[^"]*\$280[^"]*«CHIIE»[^"]*\$16\.500/.test(chiiePage) &&
       chiiePage.includes('max-width:520px;margin-inline:auto'),
   );
   const chiiePage2009 = read('dist/es/numismatica/50-pesos/2009/index.html') || '';
   assert(
     '[built] $50 2009 also shows dual verdict with CHIIE 2009 references and handles missing VF',
     chiiePage2009.includes('¿Tu moneda dice «CHILE» o «CHIIE»?') &&
-      chiiePage2009.includes('≈ $57.462') &&
-      chiiePage2009.includes('≈ $50.568') &&
+      chiiePage2009.includes('≈ $4.200') &&
+      chiiePage2009.includes('≈ $57.500') &&
+      chiiePage2009.includes('≈ $50.500') &&
+      chiiePage2009.includes('US$ 55,68') &&
       chiiePage2009.includes('<title>Moneda de $50 2009: tipo común y error CHIIE | Tooltician</title>') &&
       chiiePage2009.includes('>Sin dato</dd>'),
   );
@@ -595,8 +631,8 @@ if (BUILT) {
   assert(
     '[built] errors page publishes CHIIE catalog references for 2008 and 2009',
     erroresChiie.includes('Valor referencial de catálogo (KM 219.3)') &&
-      erroresChiie.includes('2008: UNC ≈ $16.450') &&
-      erroresChiie.includes('2009: UNC ≈ $57.462'),
+      erroresChiie.includes('2008: UNC ≈ $16.500 (US$ 15,94)') &&
+      erroresChiie.includes('2009: UNC ≈ $57.500 (US$ 55,68)'),
   );
   assert(
     '[built] hub finder flags the 50-pesos 2008/2009 entries as having a CHIIE variant',
@@ -608,6 +644,22 @@ if (BUILT) {
   assert(
     '[built] non-CHIIE fichas keep the single verdict layout',
     !plainFiche.includes('¿Tu moneda dice «CHILE» o «CHIIE»?') && !plainFiche.includes('verdict-compare'),
+  );
+  assert(
+    '[built] ficha table pairs rounded CLP with the original USD reference',
+    plainFiche.includes('US$ 14,09') &&
+      plainFiche.includes('≈ $14.500') &&
+      plainFiche.includes('US$ 12,40'),
+  );
+  assert(
+    '[built] hub finder reference carries rounded CLP + USD and methodology derives dates/rounding from constants',
+    (hub || '').includes('data-ref="≈ $280 (US$ 0,27)"') &&
+      (read('dist/es/numismatica/metodologia/index.html') || '').includes('próxima revisión: diciembre de 2027') &&
+      (read('dist/es/numismatica/metodologia/index.html') || '').includes('redondean') &&
+      (read('dist/es/numismatica/10-pesos/index.html') || '').includes('≈ $14.500') &&
+      !(read('dist/es/numismatica/10-pesos/index.html') || '').includes('$14.541') &&
+      (read('dist/es/numismatica/100-pesos/index.html') || '').includes('≈ $15.000') &&
+      !(read('dist/es/numismatica/100-pesos/index.html') || '').includes('$15.170'),
   );
   const fiche1991 = read('dist/es/numismatica/100-pesos/1991/index.html') || '';
   assert(

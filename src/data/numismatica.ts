@@ -2187,11 +2187,30 @@ export const denominations: Denomination[] = [
 
 
 export const PRICE_REF_DATE = 'diciembre de 2026';
+export const PRICE_CONSULTED_LABEL = '16 de diciembre de 2026';
+export const PRICE_NEXT_REVIEW_LABEL = 'diciembre de 2027';
 export const PRICE_EXCHANGE_CLP_PER_USD = 1032;
 export const PRICE_SOURCE_LABEL = 'World Coins Catalog (Foronum)';
 
-export function formatCLP(n: number): string {
-  return '$' + Math.round(n).toLocaleString('es-CL');
+/** Referencia original en USD de la fuente (sin conversión). */
+export function formatUSDRef(usd: number | null): string {
+  if (usd === null) return 'Sin dato';
+  return 'US$ ' + usd.toLocaleString('es-CL', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+/**
+ * Redondeo editorial del equivalente en CLP para no aparentar precisión que
+ * la referencia de catálogo no tiene: decenas < $1.000; centenas < $10.000;
+ * medios miles < $100.000; miles desde ahí.
+ */
+export function roundClpApprox(clp: number): number {
+  const step = clp < 1000 ? 10 : clp < 10000 ? 100 : clp < 100000 ? 500 : 1000;
+  return Math.round(clp / step) * step;
+}
+
+/** Equivalente en CLP aproximado y redondeado, listo para mostrar. */
+export function formatCLPApprox(clp: number | null): string {
+  return clp === null ? 'Sin dato' : '≈ $' + roundClpApprox(clp).toLocaleString('es-CL');
 }
 
 export function formatMintage(n: number | null): string {

@@ -4,7 +4,7 @@ import Navbar from '../../../../components/Navbar.astro';
 import NumismaticaSectionNav from '../../../../components/NumismaticaSectionNav.astro';
 import Footer from '../../../../components/Footer.astro';
 import GlossaryRef from '../../../../components/NumismaticaGlossaryRef.astro';
-import { coinErrors, coinYearEntries, denominations, photos, PRICE_EXCHANGE_CLP_PER_USD, PRICE_REF_DATE, PRICE_SOURCE_LABEL } from '../../../../data/numismatica';
+import { coinErrors, coinYearEntries, denominations, photos, PRICE_CONSULTED_LABEL, PRICE_EXCHANGE_CLP_PER_USD, PRICE_NEXT_REVIEW_LABEL, PRICE_REF_DATE, PRICE_SOURCE_LABEL } from '../../../../data/numismatica';
 import { alternatesFor } from '../../../../data/routes';
 import { numismaticaPrimaryItems } from '../../../../data/numismaticaNav';
 import '../../../../styles/global.css';
@@ -57,7 +57,7 @@ const mintageByDenomination = denominations.map((d) => {
           <ul>
             <li>
               <strong>Cantidad acuñada por año, ceca y valores referenciales por grado:</strong>
-              {PRICE_SOURCE_LABEL}, consultado el 16 de diciembre de 2026. Cada tipo enlaza a su ficha
+              {PRICE_SOURCE_LABEL}, consultado el {PRICE_CONSULTED_LABEL}. Cada tipo enlaza a su ficha
               en la fuente desde la página de su denominación y de su año. Cuando la fuente no publica
               una cifra, la ficha dice «Sin dato en la fuente» en vez de estimarla.
             </li>
@@ -107,13 +107,16 @@ const mintageByDenomination = denominations.map((d) => {
               su valor nominal, muy por debajo de la referencia <GlossaryRef id="unc" />.
             </li>
             <li>
-              <strong>Fecha de referencia: {PRICE_REF_DATE}.</strong> Los precios de colección cambian;
-              trata cualquier cifra de este sitio como una foto fechada, no como un precio vigente garantizado.
+              <strong>Fecha de referencia: {PRICE_REF_DATE} (consultado el {PRICE_CONSULTED_LABEL}; próxima revisión: {PRICE_NEXT_REVIEW_LABEL}).</strong>
+              Los precios de colección cambian; trata cualquier cifra de este sitio como una foto fechada,
+              no como un precio vigente garantizado.
             </li>
             <li>
               <strong>Equivalencia en pesos:</strong> las fichas convierten la referencia en USD a CLP a
-              un tipo de cambio fijo de {PRICE_EXCHANGE_CLP_PER_USD} CLP por dólar, solo para que la
-              magnitud sea legible. Es una cuenta de este sitio, no un dato de la fuente.
+              un tipo de cambio referencial fijo de {PRICE_EXCHANGE_CLP_PER_USD} CLP por dólar y redondean
+              el resultado (a decenas, centenas, medios miles o miles según su magnitud) para no aparentar
+              una precisión que la fuente no tiene. El monto original en USD se muestra junto a cada valor;
+              la conversión es una cuenta de este sitio, no un dato de la fuente.
             </li>
             <li>
               <strong>Niveles («Común», «Buscada», «Escasa»…)</strong> se calculan comparando la

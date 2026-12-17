@@ -13,7 +13,7 @@ import {
   typePhotoYears,
   denominationBySlug,
   denominations,
-  formatCLP,
+  formatCLPApprox,
   formatMintage,
   usdToClpRef,
   yearPhotos,
@@ -211,7 +211,7 @@ const itemListJsonLd = {
                   if (y.uncRefUSD !== null && (bestUsd === null || y.uncRefUSD > bestUsd)) bestUsd = y.uncRefUSD;
                 }
                 const clp = usdToClpRef(bestUsd);
-                const refLabel = clp !== null ? '≈ ' + formatCLP(clp) : 'Sin valor en la fuente';
+                const refLabel = clp !== null ? formatCLPApprox(clp) : 'Sin valor en la fuente';
                 const thumbKey = `${d.slug}-${e.year}`;
                 const hasThumb = Boolean(yearPhotos[thumbKey]);
                 return (

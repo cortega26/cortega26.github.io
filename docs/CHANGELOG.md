@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-17 — Numismática: precios con precisión honesta
+
+### Changed
+- **CLP aproximado y redondeado:** nuevo `roundClpApprox` / `formatCLPApprox` (decenas < $1.000; centenas < $10.000; medios miles < $100.000; miles desde ahí). Se acabaron los montos con precisión falsa como `≈ $279` (desde US$ 0,27): ahora se muestra **`≈ $280`** junto al valor original de la fuente **`US$ 0,27`** (`formatUSDRef`). Ejemplos: CHIIE 2008 → `≈ $16.500`, `≈ $14.500`, `≈ $9.900`; CHIIE 2009 → `≈ $57.500`, `≈ $50.500`; común 2008 → `≈ $280`; común 2009 → `≈ $4.200`.
+- **USD + CLP juntos:** la tabla de valores de las fichas muestra el monto CLP redondeado y, debajo, el valor en USD de la fuente; la tarjeta de veredicto (tipo común y CHIIE), el buscador del hub, la tabla de denominación, la página de errores y las tarjetas OG usan los nuevos helpers. El resumen para compartir y el FAQ JSON-LD citan los CLP redondeados.
+- **Fechas derivadas de constantes:** `PRICE_CONSULTED_LABEL` («16 de diciembre de 2026») y `PRICE_NEXT_REVIEW_LABEL` («diciembre de 2027») reemplazan el texto duplicado en metodología. El hub, las fichas, los errores y la metodología muestran consulta y próxima revisión; la metodología explica el redondeo por magnitud, el tipo de cambio referencial fijo (1 USD = $1.032 CLP) y que el monto en USD es el dato de la fuente.
+
+### Tests
+- `tests/numismatica.mjs` (fuente + build) valida los helpers de redondeo/formato USD, la ausencia de fechas hardcodeadas en metodología, los nuevos valores CHIIE en fichas y errores, la presencia de USD junto al CLP en tabla y buscador, el resumen para compartir y que no queden montos exactos previos (p. ej. `$14.541`).
+
 ## 2026-12-17 — Numismática: rendimiento de imágenes y tarjetas OG propias
 
 ### Added

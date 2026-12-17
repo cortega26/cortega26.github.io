@@ -5,7 +5,7 @@ import {
   chiieValueForYear,
   coinYearEntries,
   denominations,
-  formatCLP,
+  formatCLPApprox,
   formatMintage,
   PRICE_REF_DATE,
   typePhotos,
@@ -246,7 +246,7 @@ export const getStaticPaths: GetStaticPaths = () => {
       if (row.mintage !== null && (mintage === null || row.mintage > mintage)) mintage = row.mintage;
     }
     const bestClp = usdToClpRef(bestUsd);
-    const refLine = bestClp !== null ? `Ref. catálogo UNC ≈ ${formatCLP(bestClp)}` : 'Sin valor referencial en la fuente';
+    const refLine = bestClp !== null ? `Ref. catálogo UNC ${formatCLPApprox(bestClp)}` : 'Sin valor referencial en la fuente';
     const mintageLine = mintage !== null ? `Acuñación: ${formatMintage(mintage)}` : 'Acuñación sin dato en la fuente';
     const chiieVal = d.slug === '50-pesos' ? chiieValueForYear(year) : null;
     let lines: string[];
@@ -256,7 +256,7 @@ export const getStaticPaths: GetStaticPaths = () => {
       const chiieTier = valueTierFromUsd(chiieVal.uncRefUSD, d.value);
       lines = [
         `Tipo común: ${tier.label}`,
-        `Error CHIIE: ${chiieTier.label} · UNC ≈ ${clp !== null ? formatCLP(clp) : 'sin dato'}`,
+        `Error CHIIE: ${chiieTier.label} · UNC ${formatCLPApprox(clp)}`,
       ];
       image = tp('6853-50-pesos-error-chiie');
     } else {

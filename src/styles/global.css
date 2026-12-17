@@ -539,18 +539,35 @@ ul { list-style: none; }
 .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--sp-6); }
 .grid-auto { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: var(--sp-6); }
 
-/* ---- Reveal Animations ---- */
-.reveal {
+/* ---- Reveal Animations (progressive enhancement) ----
+   Default is visible. Only reveal-init.js adding .has-js lets the observer
+   hide elements before revealing them, so no-JS and failed-script loads never
+   blank the page. */
+.has-js .reveal {
   opacity: 0;
   transform: translateY(12px);
   transition: opacity var(--dur-slow) var(--ease-out), transform var(--dur-slow) var(--ease-out);
 }
-.reveal.visible {
+.has-js .reveal.visible {
   opacity: 1;
   transform: translateY(0);
 }
-.reveal-delay-1 { transition-delay: 80ms; }
-.reveal-delay-2 { transition-delay: 160ms; }
+.has-js .reveal-delay-1 { transition-delay: 80ms; }
+.has-js .reveal-delay-2 { transition-delay: 160ms; }
+
+/* ---- JS-only controls vs. no-JS fallbacks ---- */
+html:not(.has-js) [data-js-only] {
+  display: none !important;
+}
+.has-js [data-nojs] {
+  display: none !important;
+}
+@media print {
+  .reveal {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
 /* ---- Immediate entrance for above-the-fold content (no JS gate) ---- */
 @keyframes enter-now {
   from { opacity: 0; transform: translateY(12px); }

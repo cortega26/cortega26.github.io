@@ -214,7 +214,7 @@ const breadcrumbJsonLd = {
             <h2 class="finder-panel__title" id="finder-title">¿Cuánto vale tu moneda?</h2>
             <p class="finder-panel__lead">Elige la denominación y el año del reverso. El veredicto aparece al instante.</p>
 
-            <form id="coin-finder" class="finder-form" method="get">
+            <form id="coin-finder" class="finder-form" method="get" data-js-only>
               <div class="field">
                 <label for="finder-denom">Denominación</label>
                 <select id="finder-denom" name="denominacion">
@@ -243,10 +243,26 @@ const breadcrumbJsonLd = {
               </div>
             </form>
 
-            <p class="search-count" data-search-count aria-live="polite">Elige denominación y año para ver el veredicto al instante.</p>
+            <p class="search-count" data-search-count aria-live="polite" data-js-only>Elige denominación y año para ver el veredicto al instante.</p>
             <p class="visually-hidden" data-finder-live aria-live="polite"></p>
 
-            <div class="finder-stage">
+            <div class="finder-nojs" data-nojs>
+              <p class="finder-nojs__title">El buscador instantáneo necesita JavaScript.</p>
+              <p>Puedes entrar por denominación y ver todos los años, variantes y valores referenciales:</p>
+              <ul>
+                {denominations.map((d) => (
+                  <li>
+                    <a href={`/es/numismatica/${d.slug}/`}>{d.label} — {d.name}</a>
+                  </li>
+                ))}
+              </ul>
+              <p class="finder-nojs__links">
+                También puedes revisar los <a href="/es/numismatica/errores/">errores frecuentes</a> o la
+                <a href="/es/numismatica/conservacion/">guía de conservación</a>.
+              </p>
+            </div>
+
+            <div class="finder-stage" data-js-only>
               <div class="finder-intro" data-finder-intro>
                 <figure class="finder-intro__plate">
                   <CoinPhoto
@@ -958,6 +974,36 @@ const breadcrumbJsonLd = {
     font-size: 0.72rem;
     line-height: 1.4;
     color: var(--clr-text-faint);
+  }
+
+  .finder-nojs {
+    margin-top: 1rem;
+    padding-top: 0.95rem;
+    border-top: 1px solid var(--clr-border);
+    color: var(--clr-text-muted);
+    font-size: 0.9rem;
+    line-height: 1.55;
+  }
+  .finder-nojs p {
+    margin: 0 0 0.55rem;
+  }
+  .finder-nojs__title {
+    font-family: var(--ff-heading);
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--clr-text);
+  }
+  .finder-nojs ul {
+    list-style: none;
+    margin: 0 0 0.65rem;
+    padding: 0;
+    display: grid;
+    gap: 0.35rem;
+  }
+  .finder-nojs a {
+    color: var(--clr-accent);
+    text-decoration: underline;
+    text-underline-offset: 0.16em;
   }
 
   /* Hero stats ledger */

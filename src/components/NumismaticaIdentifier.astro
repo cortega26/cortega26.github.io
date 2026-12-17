@@ -43,7 +43,7 @@ const candidates = denominations.flatMap((d) =>
 );
 ---
 <div class="identifier card-glass" data-id-root data-collapse-until-filtered={collapseUntilFiltered ? 'true' : undefined}>
-  <div class="identifier__controls">
+  <div class="identifier__controls" data-js-only>
     <div class="field">
       <label for={`${idPrefix}-color`}>Color de la moneda</label>
       <select id={`${idPrefix}-color`} data-id-color>
@@ -69,11 +69,15 @@ const candidates = denominations.flatMap((d) =>
     </div>
   </div>
 
-  <div class="identifier__status">
+  <div class="identifier__status" data-js-only>
     <p class="identifier__count" data-id-count aria-live="polite"></p>
     <button type="button" class="identifier__reset" data-id-reset hidden>Limpiar filtros</button>
   </div>
-  <p class="identifier__empty" data-id-empty hidden></p>
+  <p class="identifier__empty" data-id-empty hidden data-js-only></p>
+  <p class="identifier__nojs" data-nojs>
+    Los filtros por color, tamaño y motivo necesitan JavaScript. Abajo está la lista completa de
+    tipos del catálogo; cada uno enlaza a su denominación.
+  </p>
 
   <ul class="identifier__list" data-id-list>
     {candidates.map((c) => (
@@ -201,6 +205,16 @@ const candidates = denominations.flatMap((d) =>
   }
   .identifier__empty[hidden] {
     display: none;
+  }
+  .identifier__nojs {
+    margin: 0;
+    padding: 0.85rem 0.95rem;
+    border: 1px dashed var(--clr-border-strong);
+    border-radius: 2px;
+    background: rgb(212 174 84 / 4%);
+    color: var(--clr-text-muted);
+    font-size: 0.86rem;
+    line-height: 1.55;
   }
   .identifier__list {
     list-style: none;

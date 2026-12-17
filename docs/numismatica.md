@@ -73,6 +73,20 @@ Public section: `/es/numismatica/` (ES-only, like `/es/guias/`). Content source 
 - Routes: `numismaticaRouteGroups` in the data file, spread into `src/data/routes.ts`
   (imported with explicit `.ts` extension so Node-based tests can load `routes.ts`).
 
+## Progressive enhancement (no-JS)
+
+- `BaseLayout.astro` loads `/assets/js/reveal-init.js` synchronously in `<head>`. It adds
+  `.has-js` only when JavaScript executes; `global.css` scopes the reveal hiding to
+  `.has-js .reveal`, so without JS (or if the init script fails) all content stays visible.
+  `site-layout.js` observes `.reveal`, falls back to revealing everything when
+  `IntersectionObserver` is missing, and sets `data-reveal-ready`; `reveal-init.js` reveals
+  everything on `window.load` if `site-layout.js` never signals readiness.
+- Interactive-only controls carry `data-js-only`; static fallbacks carry `data-nojs`
+  (hidden when `.has-js` is present). The hub finder, `NumismaticaIdentifier` and the ficha
+  share button use this pattern: without JS the controls are hidden and visitors get direct
+  denomination links, the full static type list, and copy-the-URL guidance. Every new
+  JS-dependent control in this section must ship an equivalent fallback.
+
 ## Extending the catalog
 
 1. Add/refresh `CoinYear` rows inside the relevant type; keep `null` for unknown mintages.

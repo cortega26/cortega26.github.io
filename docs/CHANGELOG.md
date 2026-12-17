@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-12-17 — Numismática: resiliencia sin JavaScript
+
+### Fixed
+- El contenido con `.reveal` ya no queda invisible sin JavaScript: ahora es visible por defecto y la animación solo se activa cuando `reveal-init.js` añade `.has-js` en `<head>` (script externo, sin cambios de CSP). Si `IntersectionObserver` no existe o `site-layout.js` no alcanza a inicializar, todo se revela igualmente. Se añade regla `@media print` para que las secciones no desaparezcan al imprimir.
+- El buscador del hub ya no es un formulario muerto sin JS: se marcan como `data-js-only` el formulario, el contador y el escenario dinámico; sin JS se ocultan y aparece un fallback estático con enlaces a las seis denominaciones, errores y conservación.
+- `NumismaticaIdentifier` oculta sus filtros y estado sin JS y muestra una nota + la lista completa de tipos como directorio estático (en hub e `/identificar/`).
+- El botón «Compartir resumen» de las fichas se oculta sin JS y se reemplaza por una indicación de copiar la URL.
+
+### Tests
+- `tests/numismatica.mjs` comprueba en fuente y build: CSS de reveal con default visible y `@media print`, carga de `reveal-init.js` en `<head>`, fallback de `site-layout.js`, atributos `data-js-only`/`data-nojs` y fallbacks estáticos del buscador, identificador y compartir.
+
 ## 2026-12-17 — Numismática: cobertura de acuñación honesta
 
 ### Changed

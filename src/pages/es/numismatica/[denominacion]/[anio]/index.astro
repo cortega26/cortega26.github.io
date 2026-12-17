@@ -179,10 +179,13 @@ const pageHeading = `${d.label} de ${year}: ${hasMintage ? 'acuñación y valor 
             No es una tasación: el precio real en Chile depende del estado, la variante exacta y el comprador.
             Ver <a href="/es/numismatica/metodologia/">metodología y límites</a>.
           </p>
-          <div class="share-row">
+          <div class="share-row" data-js-only>
             <button class="btn btn-ghost btn-sm" type="button" data-share-text={shareText}>Compartir resumen</button>
             <span class="share-feedback" data-share-feedback aria-live="polite"></span>
           </div>
+          <p class="share-nojs" data-nojs>
+            El botón para compartir necesita JavaScript; puedes copiar la dirección de esta página.
+          </p>
         </div>
 
         <div class="card-glass table-wrap reveal reveal-delay-1">
@@ -523,6 +526,12 @@ const pageHeading = `${d.label} de ${year}: ${hasMintage ? 'acuñación y valor 
     gap: 0.75rem;
     flex-wrap: wrap;
     margin-top: 0.75rem;
+  }
+  .share-nojs {
+    margin: 0.75rem 0 0;
+    color: var(--clr-text-faint);
+    font-size: 0.85rem;
+    line-height: 1.55;
   }
   .share-feedback {
     font-size: 0.85rem;

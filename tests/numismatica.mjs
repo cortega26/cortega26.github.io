@@ -264,6 +264,40 @@ assert(
   (read('src/components/Footer.astro') || '').includes('/es/numismatica/'),
 );
 
+// ─── Progressive enhancement (no-JS) ───────────────────────────────────────
+
+console.log('\n── Numismática: resiliencia sin JavaScript');
+const globalCss = read('src/styles/global.css') || '';
+const baseLayout = read('src/layouts/BaseLayout.astro') || '';
+const siteLayoutJs = read('public/assets/js/site-layout.js') || '';
+const revealInitJs = read('public/assets/js/reveal-init.js') || '';
+
+assert(
+  'reveal content is visible by default; hiding is scoped to .has-js and disabled for print',
+  globalCss.includes('.has-js .reveal {') &&
+    globalCss.includes('.has-js .reveal.visible {') &&
+    !/(^|\n)\.reveal\s*\{\s*opacity:\s*0/m.test(globalCss) &&
+    globalCss.includes('@media print') &&
+    globalCss.includes('html:not(.has-js) [data-js-only]') &&
+    globalCss.includes('.has-js [data-nojs]'),
+);
+
+assert(
+  'reveal-init.js runs in <head> before body paint and marks .has-js only when JS executes',
+  baseLayout.includes('<script is:inline src="/assets/js/reveal-init.js"></script>') &&
+    baseLayout.indexOf('/assets/js/reveal-init.js') < baseLayout.indexOf('<slot name="head"') &&
+    !!revealInitJs &&
+    revealInitJs.includes("classList.add('has-js')") &&
+    revealInitJs.includes('dataset.revealReady'),
+);
+
+assert(
+  'site-layout reveals everything when IntersectionObserver is unavailable and signals readiness',
+  siteLayoutJs.includes("'IntersectionObserver' in window") &&
+    siteLayoutJs.includes("classList.add('visible')") &&
+    siteLayoutJs.includes("dataset.revealReady = '1'"),
+);
+
 // ─── Built output ───────────────────────────────────────────────────────────
 
 if (BUILT) {
@@ -334,6 +368,33 @@ if (BUILT) {
     '[built] specific-year photo exposes native dimensions and display cap',
     curatedFiche.includes('width="707"') && curatedFiche.includes('height="760"') && curatedFiche.includes('max-width:640px'),
   );
+  assert(
+    '[built] every page loads reveal-init.js in <head> and the file is copied to dist',
+    !!hub &&
+      hub.indexOf('/assets/js/reveal-init.js') > -1 &&
+      hub.indexOf('/assets/js/reveal-init.js') < hub.indexOf('</head>') &&
+      (read('dist/es/numismatica/errores/index.html') || '').includes('/assets/js/reveal-init.js') &&
+      existsSync(join(ROOT, 'dist/assets/js/reveal-init.js')),
+  );
+  assert(
+    '[built] hub marks JS-only finder/identifier controls and ships static fallbacks in HTML',
+    !!hub &&
+      /id="coin-finder"[^>]*data-js-only/.test(hub) &&
+      /class="finder-stage"[^>]*data-js-only/.test(hub) &&
+      hub.includes('El buscador instantáneo necesita JavaScript') &&
+      /class="finder-nojs"[^>]*data-nojs/.test(hub) &&
+      /class="identifier__controls"[^>]*data-js-only/.test(hub) &&
+      /class="identifier__nojs"[^>]*data-nojs/.test(hub) &&
+      /class="identifier__list"/.test(hub),
+  );
+  const shareNoJsFiche = read('dist/es/numismatica/100-pesos/1991/index.html') || '';
+  assert(
+    '[built] ficha share control is JS-only with a no-JS text fallback',
+    /class="share-row"[^>]*data-js-only/.test(shareNoJsFiche) &&
+      /class="share-nojs"[^>]*data-nojs/.test(shareNoJsFiche) &&
+      shareNoJsFiche.includes('El botón para compartir necesita JavaScript'),
+  );
+
   const yearSelect = (hub || '').match(/<select id="finder-year"[\s\S]*?<\/select>/)?.[0] || '';
   const optionYears = [...yearSelect.matchAll(/<option value="(\d{4})"/g)].map((m) => Number(m[1]));
   assert(

@@ -48,6 +48,9 @@ const ga4Id = import.meta.env.PUBLIC_GA4_MEASUREMENT_ID as string | undefined;
   <!-- Mobile browser chrome -->
   <meta name="theme-color" content="#0b1121" />
 
+  <!-- Progressive enhancement: hide scroll-reveal content only when JS runs (no-JS stays visible) -->
+  <script is:inline src="/assets/js/reveal-init.js"></script>
+
   <!-- Self-hosted fonts: preload only the LCP font (Archivo 700 = H1/LCP element); JetBrains Mono is discovered from CSS (font-display: swap) -->
   <link rel="preload" href="/fonts/archivo-variable.woff2" as="font" type="font/woff2" crossorigin />
 

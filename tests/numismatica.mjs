@@ -137,16 +137,28 @@ assert(
 );
 const allYearRows = denominations.flatMap((d) => d.types.flatMap((t) => t.years));
 const allowedMintageSources = new Set(['wcc', 'bcch-ta-106-2026', 'bcch-centenario-2025']);
+const validMintageSource = (source) =>
+  allowedMintageSources.has(source) || /^numista-\d+$/.test(source ?? '');
 assert(
   'every mintage row carries a valid explicit source (null rows carry none)',
   allYearRows.every((y) =>
     y.mintage === null
-      ? y.mintageSource === undefined
-      : typeof y.mintage === 'number' && y.mintage > 0 && allowedMintageSources.has(y.mintageSource),
-  ) && allYearRows.filter((y) => y.mintage !== null).length === 87,
+      ? y.mintageSource === undefined && y.mintageNote === undefined
+      : typeof y.mintage === 'number' &&
+        y.mintage > 0 &&
+        validMintageSource(y.mintageSource) &&
+        (y.mintageNote === undefined || typeof y.mintageNote === 'string'),
+  ) &&
+    allYearRows.length === 213 &&
+    allYearRows.filter((y) => y.mintage !== null).length === 205 &&
+    allYearRows.filter((y) => y.mintage === null).length === 8,
+  `rows ${allYearRows.length}, non-null ${allYearRows.filter((y) => y.mintage !== null).length}`,
 );
 const entriesWithWccMintage = entries.filter((e) =>
   e.years.some((y) => y.mintage !== null && y.mintageSource === 'wcc'),
+);
+const entriesWithNumistaMintage = entries.filter((e) =>
+  e.years.some((y) => y.mintage !== null && y.mintageSource.startsWith('numista-')),
 );
 const entriesWithBcchTaMintage = entries.filter((e) =>
   e.years.some((y) => y.mintage !== null && y.mintageSource === 'bcch-ta-106-2026'),
@@ -155,12 +167,13 @@ const entriesWithBcchCentenarioMintage = entries.filter((e) =>
   e.years.some((y) => y.mintage !== null && y.mintageSource === 'bcch-centenario-2025'),
 );
 assert(
-  'mintage coverage counts by source are 84 entries: 80 WCC, 3 BCCh TA 106/2026, 1 BCCh centenary',
-  entriesWithMintage.length === 84 &&
+  'mintage coverage counts by source are 202 entries: 80 WCC, 118 Numista, 3 BCCh TA 106/2026, 1 BCCh centenary',
+  entriesWithMintage.length === 202 &&
     entriesWithWccMintage.length === 80 &&
+    entriesWithNumistaMintage.length === 118 &&
     entriesWithBcchTaMintage.length === 3 &&
     entriesWithBcchCentenarioMintage.length === 1,
-  `${entriesWithMintage.length}/${entriesWithWccMintage.length}/${entriesWithBcchTaMintage.length}/${entriesWithBcchCentenarioMintage.length}`,
+  `${entriesWithMintage.length}/${entriesWithWccMintage.length}/${entriesWithNumistaMintage.length}/${entriesWithBcchTaMintage.length}/${entriesWithBcchCentenarioMintage.length}`,
 );
 const tenPesos2023 = find('10-pesos', 2023);
 const tenPesos1985 = find('10-pesos', 1985);
@@ -170,20 +183,72 @@ const tenPesos2023Type = denominations
 const tenPesos1985Type = denominations
   .find((d) => d.slug === '10-pesos')
   .types.find((t) => t.years.some((y) => y.year === 1985));
+const onePeso1993 = find('1-peso', 1993);
+const onePeso231Type = denominations
+  .find((d) => d.slug === '1-peso')
+  .types.find((t) => t.km === '231');
 const bcchMeta = data.mintageSourceFor(tenPesos2023Type, tenPesos2023.years[0]);
 const wccMeta = data.mintageSourceFor(tenPesos1985Type, tenPesos1985.years[0]);
+const numistaMeta = data.mintageSourceFor(onePeso231Type, onePeso1993.years[0]);
 assert(
-  'mintageSourceFor returns BCCh metadata for official rows and WCC type URL for regular rows',
+  'mintageSourceFor returns BCCh metadata, WCC type URL fallback and Numista catalogue metadata',
   bcchMeta?.id === 'bcch-ta-106-2026' &&
+    bcchMeta?.kind === 'official' &&
     bcchMeta?.shortLabel === 'BCCh · resp. 106/2026' &&
     bcchMeta?.url === data.BCCH_MINTAGE_TA_URL &&
     bcchMeta?.granularity.includes('denominación y año calendario') &&
     bcchMeta?.precisionNote?.includes('±50.000') &&
     wccMeta?.id === 'wcc' &&
+    wccMeta?.kind === 'catalogue' &&
     Boolean(wccMeta?.url?.startsWith('https://www.worldcoinscatalog.com/chile/')) &&
+    numistaMeta?.id === 'numista-1866' &&
+    numistaMeta?.kind === 'catalogue' &&
+    numistaMeta?.shortLabel === 'Numista · N.º 1866' &&
+    numistaMeta?.url === 'https://en.numista.com/1866' &&
+    numistaMeta?.granularity.includes('variedad') &&
     data.isOfficialMintage(tenPesos2023.years[0]) === true &&
     data.isOfficialMintage(tenPesos1985.years[0]) === false &&
-    data.isOfficialMintage(find('1-peso', 2011).years[0]) === false,
+    data.isOfficialMintage(onePeso1993.years[0]) === false,
+);
+const onePeso1992 = find('1-peso', 1992);
+assert(
+  'Numista fills missing years only, keeps BCCh/WCC precedence and records mixed 1992 variants',
+  onePeso1992.years.some((y) => y.mintage === null && y.mintageSource === undefined) &&
+    onePeso1992.years.some((y) => y.mintage === 167250000 && y.mintageSource === 'numista-1866') &&
+    onePeso1993.years[0].mintage === 420000000 &&
+    onePeso1993.years[0].mintageSource === 'numista-1866' &&
+    find('10-pesos', 2023).years.some((y) => y.mintageSource === 'bcch-ta-106-2026') &&
+    find('50-pesos', 2023).years.some((y) => y.mintageSource === 'bcch-ta-106-2026' && y.mintage === 24000000) &&
+    find('500-pesos', 2023).years.some((y) => y.mintageSource === 'bcch-ta-106-2026') &&
+    find('100-pesos', 2025).years.some((y) => y.mintageSource === 'bcch-centenario-2025') &&
+    find('500-pesos', 2010).years[0].mintage === 3000000 &&
+    find('500-pesos', 2010).years[0].mintageSource === 'numista-2722' &&
+    find('100-pesos', 2018).years[0].mintage === 39600000 &&
+    find('100-pesos', 2018).years[0].mintageSource === 'numista-2845' &&
+    find('10-pesos', 2010).years.some((y) => y.mintage === 375000000 && y.mintageSource === 'wcc') &&
+    find('1-peso', 2012).years.some((y) => y.mintage === 160000000 && y.mintageSource === 'wcc'),
+);
+assert(
+  'Numista fills with variant/mint caveats carry visible per-year notes',
+  allYearRows.filter((y) => y.mintageNote).length === 10 &&
+    find('50-pesos', 2008).years[0].mintage === 10000000 &&
+    find('50-pesos', 2008).years[0].mintageSource === 'numista-2834' &&
+    find('50-pesos', 2008).years[0].mintageNote?.includes('fecha estrecha') &&
+    find('5-pesos', 2001).years[0].mintage === 37900000 &&
+    find('5-pesos', 2001).years[0].mintageNote?.includes('Sudáfrica') &&
+    find('10-pesos', 2014).years[0].mintageNote?.includes('Países Bajos') &&
+    find('500-pesos', 2002).years[0].mintageNote?.includes('fecha grande') &&
+    find('1-peso', 2015).years[0].mintage === 155600000 &&
+    find('1-peso', 2015).years[0].mint === 'Utrecht' &&
+    find('1-peso', 2015).years[0].mintageSource === 'numista-1866',
+);
+assert(
+  'the six entries still without any mintage are exactly 2021-2022 of $10, $50 and $100',
+  entries
+    .filter((e) => !e.years.some((y) => y.mintage !== null))
+    .map((e) => `${e.denomination.slug}-${e.year}`)
+    .sort()
+    .join(',') === '10-pesos-2021,10-pesos-2022,100-pesos-2021,100-pesos-2022,50-pesos-2021,50-pesos-2022',
 );
 
 assert(
@@ -826,13 +891,15 @@ if (BUILT) {
       !optionYears.some((y) => y > maxCatalogYear),
   );
   assert(
-    '[built] hub publishes real mintage coverage and cites both sources',
+    '[built] hub publishes real mintage coverage and cites all three sources',
     (hub || '').includes('Cobertura de acuñación') &&
       (hub || '').includes(`${entriesWithMintage.length} de ${entries.length} fichas`) &&
-      (hub || '').includes('Banco Central de Chile según la ficha') &&
+      (hub || '').includes('Numista o del Banco Central de Chile según la ficha') &&
       (hub || '').includes('data-mintage="261.100.000 (BCCh · resp. 106/2026)"') &&
       (hub || '').includes('data-mintage="24.000.000 (BCCh · resp. 106/2026)"') &&
-      (hub || '').includes('data-mintage="34.000.000 (BCCh · resp. 106/2026)"'),
+      (hub || '').includes('data-mintage="34.000.000 (BCCh · resp. 106/2026)"') &&
+      (hub || '').includes('data-mintage="420.000.000 (Numista · N.º 1866)"') &&
+      (hub || '').includes('data-mintage="3.000.000 (Numista · N.º 2722)"'),
   );
 
   const raritySection = (hub || '').split('id="coleccionables"')[1]?.split('</section>')[0] || '';
@@ -842,8 +909,8 @@ if (BUILT) {
       (raritySection.match(/class="rarity-row"/g) || []).length === knownDenoms &&
       raritySection.includes('/es/numismatica/1-peso/1977/') &&
       raritySection.includes('/es/numismatica/100-pesos/1991/') &&
-      raritySection.includes('/es/numismatica/500-pesos/2023/') &&
-      raritySection.includes('BCCh · resp. 106/2026') &&
+      raritySection.includes('/es/numismatica/500-pesos/2010/') &&
+      raritySection.includes('Numista · N.º 2722') &&
       raritySection.includes('World Coins Catalog'),
     `rows ${(raritySection.match(/class="rarity-row"/g) || []).length} vs known denominations ${knownDenoms}`,
   );
@@ -857,16 +924,18 @@ if (BUILT) {
 
   const p500 = read('dist/es/numismatica/500-pesos/index.html') || '';
   assert(
-    '[built] $500 partial chart shows only 2023 with BCCh source and lists its missing years',
+    '[built] $500 charts all 18 years with per-year sources and no missing-data list',
     (p500.match(/class="chart-row"/g) || []).length === knownBySlug['500-pesos'] &&
-      knownBySlug['500-pesos'] === 1 &&
-      p500.includes('chart-missing') &&
-      p500.includes('Sin dato en la fuente (17 años)') &&
-      p500.includes('No se estiman ni se grafican.') &&
-      p500.includes('BCCh · resp. 106/2026') &&
+      knownBySlug['500-pesos'] === 18 &&
+      missingBySlug['500-pesos'] === 0 &&
+      !p500.includes('chart-missing') &&
+      !p500.includes('chart-empty') &&
+      p500.includes('Fuentes de acuñación del gráfico:') &&
+      p500.includes('Fuente: Numista · N.º 2722') &&
       p500.includes('Fuente: BCCh · resp. 106/2026') &&
+      p500.includes('Solo la variedad de fecha grande (5,2 mm)') &&
       p500.includes('<title>Moneda de $500 de Chile por año: acuñación y variantes | Tooltician</title>') &&
-      p500.includes('acuñación publicada en 1 de 18 fichas') &&
+      p500.includes('acuñación publicada en 18 de 18 fichas') &&
       (p500.match(/>Ver ficha</g) || []).length === knownBySlug['500-pesos'] + missingBySlug['500-pesos'],
   );
 
@@ -893,11 +962,11 @@ if (BUILT) {
       ),
   );
 
-  const noMintageFiche = read('dist/es/numismatica/1-peso/2011/index.html') || '';
+  const noMintageFiche = read('dist/es/numismatica/100-pesos/2022/index.html') || '';
   assert(
     '[built] fiche without mintage uses honest heading/description and explains the gap',
-    /<h1[^>]*>\$1 de 2011: variantes y valor referencial<\/h1>/.test(noMintageFiche) &&
-      noMintageFiche.includes('<title>Moneda de $1 2011: variantes y valor referencial | Tooltician</title>') &&
+    /<h1[^>]*>\$100 de 2022: variantes y valor referencial<\/h1>/.test(noMintageFiche) &&
+      noMintageFiche.includes('<title>Moneda de $100 2022: variantes y valor referencial | Tooltician</title>') &&
       noMintageFiche.includes('mintage-missing') &&
       noMintageFiche.includes('Las fuentes consultadas no publican la cantidad acuñada de este año') &&
       noMintageFiche.includes('no publican la acuñación de este año'),
@@ -929,30 +998,54 @@ if (BUILT) {
       fiche100_2025.includes('data-mintage-source="bcch-centenario-2025"') &&
       fiche100_2025.includes('Fuente: BCCh · centenario 2025'),
   );
+  const fiche1_1992 = read('dist/es/numismatica/1-peso/1992/index.html') || '';
+  const fiche50_2008 = read('dist/es/numismatica/50-pesos/2008/index.html') || '';
+  const fiche10_2014 = read('dist/es/numismatica/10-pesos/2014/index.html') || '';
+  assert(
+    '[built] Numista-sourced mintages show source + variant notes and mixed fichas keep null rows honest',
+    fiche1_1992.includes('Sin dato en la fuente') &&
+      fiche1_1992.includes('data-mintage-source="numista-1866"') &&
+      fiche1_1992.includes('167.250.000') &&
+      fiche1_1992.includes('Fuente: Numista · N.º 1866') &&
+      fiche1_1992.includes('Acuñación de catálogo secundario — Numista (ficha del tipo N.º 1866)') &&
+      fiche1_1992.includes('fuente: Numista · N.º 1866') &&
+      fiche50_2008.includes('data-mintage-source="numista-2834"') &&
+      fiche50_2008.includes('Solo la variedad de fecha estrecha sin letra en el hombro') &&
+      fiche50_2008.includes('Acuñación de catálogo secundario — Numista (ficha del tipo N.º 2834)') &&
+      fiche10_2014.includes('Total del año en Numista: incluye las variantes de Países Bajos y de Santiago') &&
+      !fiche10_2014.includes('Acuñación oficial —'),
+  );
   const p10 = read('dist/es/numismatica/10-pesos/index.html') || '';
   assert(
-    '[built] denomination pages mark BCCh chart/table figures and point to methodology',
+    '[built] denomination pages mark per-year sources, variant notes and chart provenance',
     (p10.match(/class="chart-row"/g) || []).length === knownBySlug['10-pesos'] &&
-      p10.includes('BCCh · resp. 106/2026') &&
-      p10.includes('Fuente oficial:') &&
+      p10.includes('Fuentes de acuñación del gráfico:') &&
+      p10.includes('catálogo secundario Numista (fichas N.º 2842, N.º 2756)') &&
+      p10.includes('Banco Central de Chile, respuesta N.º 106/2026 (Ley 20.285)') &&
+      p10.includes('Fuente: Numista · N.º 2756') &&
+      p10.includes('Fuente: Numista · N.º 2842') &&
       p10.includes('Fuente: BCCh · resp. 106/2026') &&
+      p10.includes('Total del año en Numista: incluye las variantes de Países Bajos y de Santiago') &&
       p10.includes(
         `Cobertura de acuñación: ${knownBySlug['10-pesos']} de ${knownBySlug['10-pesos'] + missingBySlug['10-pesos']} fichas`,
       ),
   );
   const metodologia = read('dist/es/numismatica/metodologia/index.html') || '';
   assert(
-    '[built] methodology documents live coverage per denomination and BCCh official source',
+    '[built] methodology documents live coverage per denomination and all mintage sources',
     metodologia.includes('Cobertura de acuñación') &&
       metodologia.includes(`${entriesWithMintage.length} de ${entries.length} fichas`) &&
-      metodologia.includes('$500: 1 de 18') &&
+      metodologia.includes('$500: 18 de 18') &&
       metodologiaText.includes('respuesta N.º 106/2026') &&
       metodologiaText.includes('Ley 20.285') &&
       metodologiaText.includes('24 de marzo de 2026') &&
       metodologiaText.includes('totales oficiales por denominación y año calendario') &&
+      metodologiaText.includes('catálogo secundario Numista') &&
+      metodologiaText.includes('consultada el 17 de diciembre de 2026 mediante su API pública v3') &&
       metodologiaText.includes(`${entriesWithWccMintage.length} incluyen cifras de World Coins Catalog`) &&
+      metodologiaText.includes(`${entriesWithNumistaMintage.length} de Numista`) &&
       metodologiaText.includes(
-        `${entriesWithBcchTaMintage.length + entriesWithBcchCentenarioMintage.length} incluyen cifras oficiales del Banco Central de Chile`,
+        `${entriesWithBcchTaMintage.length + entriesWithBcchCentenarioMintage.length} de fuentes oficiales del Banco Central de Chile`,
       ) &&
       metodologiaText.includes('aún no tienen ficha aquí'),
   );

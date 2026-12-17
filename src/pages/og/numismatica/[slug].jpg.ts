@@ -242,7 +242,7 @@ export const getStaticPaths: GetStaticPaths = () => {
     const tier = valueTier(entry);
     let bestUsd: number | null = null;
     let mintage: number | null = null;
-    let officialMintageLabel: string | null = null;
+    let mintageSourceLabel: string | null = null;
     for (let i = 0; i < years.length; i++) {
       const row = years[i]!;
       if (row.uncRefUSD !== null && (bestUsd === null || row.uncRefUSD > bestUsd)) bestUsd = row.uncRefUSD;
@@ -250,14 +250,14 @@ export const getStaticPaths: GetStaticPaths = () => {
         mintage = row.mintage;
         const variant = variants[i] ?? variants[0];
         const src = variant ? mintageSourceFor(variant, row) : null;
-        officialMintageLabel = src && src.id !== 'wcc' ? src.shortLabel : null;
+        mintageSourceLabel = src && src.id !== 'wcc' ? src.shortLabel : null;
       }
     }
     const bestClp = usdToClpRef(bestUsd);
     const refLine = bestClp !== null ? `Ref. catálogo UNC ${formatCLPApprox(bestClp)}` : 'Sin valor referencial en la fuente';
     const mintageLine =
       mintage !== null
-        ? `Acuñación: ${formatMintage(mintage)}${officialMintageLabel ? ` (${officialMintageLabel})` : ''}`
+        ? `Acuñación: ${formatMintage(mintage)}${mintageSourceLabel ? ` (${mintageSourceLabel})` : ''}`
         : 'Acuñación sin dato en la fuente';
     const chiieVal = d.slug === '50-pesos' ? chiieValueForYear(year) : null;
     let lines: string[];

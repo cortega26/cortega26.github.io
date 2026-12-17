@@ -62,9 +62,14 @@ const mintageSourceLabels = [
   ...new Set(mintageSources.filter((s): s is MintageSourceMeta => s !== null).map((s) => s.shortLabel)),
 ];
 const officialMintageSources: MintageSourceMeta[] = [];
+const secondaryMintageSources: MintageSourceMeta[] = [];
 for (const src of mintageSources) {
-  if (src && src.id !== 'wcc' && !officialMintageSources.some((s) => s.id === src.id)) {
+  if (!src) continue;
+  if (src.kind === 'official' && !officialMintageSources.some((s) => s.id === src.id)) {
     officialMintageSources.push(src);
+  }
+  if (src.kind === 'catalogue' && src.id !== 'wcc' && !secondaryMintageSources.some((s) => s.id === src.id)) {
+    secondaryMintageSources.push(src);
   }
 }
 const isChiieYear = d.slug === '50-pesos' && (year === 2008 || year === 2009);
@@ -300,6 +305,7 @@ const pageHeading = chiie
                     <td data-label="Acuñación" data-mintage-source={y.mintage !== null ? y.mintageSource : undefined}>
                       {formatMintage(y.mintage)}
                       {src && src.id !== 'wcc' && <small class="cell-sub">Fuente: {src.shortLabel}</small>}
+                      {y.mintageNote && <small class="cell-sub mintage-note">{y.mintageNote}</small>}
                     </td>
                     <td data-label="Ceca">{y.mint}</td>
                     <td data-label="Ref. UNC" class="fiche-ref"><span class="cell-value">{money(y.uncRefUSD)}{y.uncRefUSD !== null && <small class="cell-sub">{formatUSDRef(y.uncRefUSD)}</small>}</span></td>
@@ -326,10 +332,18 @@ const pageHeading = chiie
           {officialMintageSources.map((src) => (
             <p class="table-note mintage-official-note">
               <strong>Acuñación oficial — {src.label}:</strong> {src.granularity} {src.precisionNote}{' '}
-              Documento del {src.documentDate}; consultado el {src.consultedLabel}.
+              {src.documentDate && <>Documento del {src.documentDate}; </>}consultado el {src.consultedLabel}.
               <a href={src.archiveUrl ?? src.url ?? '#'} rel="noopener">
                 {src.archiveUrl ? 'Ver copia archivada del documento' : 'Ver documento'}
               </a>.
+            </p>
+          ))}
+          {secondaryMintageSources.map((src) => (
+            <p class="table-note mintage-secondary-note">
+              <strong>Acuñación de catálogo secundario — {src.label}:</strong> {src.granularity}{' '}
+              Consultado el {src.consultedLabel}. Es una referencia colaborativa, no un dato oficial; se usa
+              solo donde World Coins Catalog no publica cifra para ese año.{' '}
+              <a href={src.url ?? '#'} rel="noopener">Ver ficha del tipo en Numista</a>.
             </p>
           ))}
           {!hasMintage && (
@@ -634,6 +648,12 @@ const pageHeading = chiie
     font-size: 0.8rem;
     color: var(--clr-text-faint);
     margin-top: 0.2rem;
+  }
+  .cell-sub.mintage-note {
+    font-size: 0.75rem;
+    font-style: italic;
+    line-height: 1.35;
+    white-space: normal;
   }
   .table-note {
     font-size: 0.85rem;

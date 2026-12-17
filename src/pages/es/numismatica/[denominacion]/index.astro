@@ -15,11 +15,11 @@ import {
   denominations,
   formatCLPApprox,
   formatMintage,
-  isOfficialMintage,
   mintageSourceFor,
   usdToClpRef,
   yearPhotos,
   type Denomination,
+  type MintageSourceMeta,
 } from '../../../../data/numismatica';
 import '../../../../styles/global.css';
 
@@ -50,8 +50,15 @@ const chart = entries.map((e) => {
   return { entry: e, row, source };
 });
 const chartRows = chart.filter((c) => c.row !== null);
-const officialChartRows = chartRows.filter((c) => c.row && isOfficialMintage(c.row));
 const missingMintageYears = chart.filter((c) => c.row === null).map(({ entry }) => entry.year);
+const chartOfficialSources: MintageSourceMeta[] = [];
+const chartSecondarySources: MintageSourceMeta[] = [];
+for (const c of chartRows) {
+  const src = c.source;
+  if (!src || src.id === 'wcc') continue;
+  if (src.kind === 'official' && !chartOfficialSources.some((s) => s.id === src.id)) chartOfficialSources.push(src);
+  if (src.kind === 'catalogue' && !chartSecondarySources.some((s) => s.id === src.id)) chartSecondarySources.push(src);
+}
 const knownMintageCount = chartRows.length;
 const hasAnyMintage = knownMintageCount > 0;
 const pageTitle = hasAnyMintage
@@ -59,7 +66,7 @@ const pageTitle = hasAnyMintage
   : `Moneda de ${d.label} de Chile por año: tipos, valores y fichas | Tooltician`;
 const pageDescription = hasAnyMintage
   ? `Moneda de ${d.label} de Chile (${minYear}–${maxYear}): acuñación publicada en ${knownMintageCount} de ${entries.length} fichas, variantes de cuño, errores y valor referencial.`
-  : `Moneda de ${d.label} de Chile (${minYear}–${maxYear}): tipos, variantes de cuño, valores referenciales y fichas por año. La fuente no publica acuñación de esta denominación.`;
+  : `Moneda de ${d.label} de Chile (${minYear}–${maxYear}): tipos, variantes de cuño, valores referenciales y fichas por año. Ninguna fuente consultada publica acuñación de esta denominación.`;
 
 const rep = (d.slug === '100-pesos' ? d.types.find((t) => t.wcSlug === '342-100-pesos') : undefined) ?? d.types[d.types.length - 1]!;
 
@@ -170,7 +177,7 @@ const itemListJsonLd = {
               Comparación visual de {knownMintageCount === 1 ? 'el único año' : `los ${knownMintageCount} años`} con acuñación publicada, de {entries.length} fichas de la denominación (máximo: {formatMintage(maxMintage)} en un año).
             </p>
             <div class="card-glass chart reveal">
-              {chartRows.map(({ entry, row, source }) => (
+              {chartRows.map(({ entry, row }) => (
                 <a class="chart-row" href={`/es/numismatica/${d.slug}/${entry.year}/`}>
                   <span class="chart-year">{entry.year}</span>
                   <span class="chart-track">
@@ -179,19 +186,23 @@ const itemListJsonLd = {
                       style={`width:${Math.max(2, Math.round(((row!.mintage as number) / maxMintage) * 100))}%`}
                     ></span>
                   </span>
-                  <span class="chart-value">
-                    {formatMintage(row!.mintage)}
-                    {source && source.id !== 'wcc' && <small class="chart-src">{source.shortLabel}</small>}
-                  </span>
+                  <span class="chart-value">{formatMintage(row!.mintage)}</span>
                 </a>
               ))}
             </div>
-            {officialChartRows.length > 0 && (
+            {(chartOfficialSources.length > 0 || chartSecondarySources.length > 0) && (
               <p class="chart-source reveal">
-                <strong>Fuente oficial:</strong>{' '}
-                {officialChartRows.map(({ entry, source }) => `${entry.year} (${source?.shortLabel})`).join(', ')}.
-                Son totales del Banco Central de Chile por denominación y año calendario, sin desglose de variantes; ver{' '}
-                <a href="/es/numismatica/metodologia/#fuentes">fuentes y límites</a>.
+                <strong>Fuentes de acuñación del gráfico:</strong> World Coins Catalog
+                {chartSecondarySources.length > 0 && (
+                  <>
+                    ; catálogo secundario Numista (fichas{' '}
+                    {chartSecondarySources.map((s) => s.shortLabel.replace(/^Numista · /, '')).join(', ')}), usado
+                    solo en años sin cifra en World Coins Catalog
+                  </>
+                )}
+                {chartOfficialSources.length > 0 && <>; {chartOfficialSources.map((s) => s.label).join('; ')}</>}.
+                El detalle por año y las notas de variedad están en la tabla inferior.{' '}
+                <a href="/es/numismatica/metodologia/#fuentes">Ver fuentes y límites</a>.
               </p>
             )}
             {missingMintageYears.length > 0 && (
@@ -263,6 +274,7 @@ const itemListJsonLd = {
                             {i > 0 && ' · '}
                             {formatMintage(y.mintage)}
                             {src && src.id !== 'wcc' && <small class="mintage-src">Fuente: {src.shortLabel}</small>}
+                            {y.mintageNote && <small class="mintage-note">{y.mintageNote}</small>}
                           </span>
                         );
                       })}
@@ -278,6 +290,7 @@ const itemListJsonLd = {
         <p class="table-note reveal">
           «Sin dato en la fuente» significa que ninguna de las fuentes consultadas publica la acuñación de ese año; no es cero y no se estima.
           Cuando la acuñación indica «Fuente: BCCh», proviene del Banco Central de Chile (respuesta N.º 106/2026 o anuncio del centenario 2025, según el año): es un total por denominación y año calendario, sin desglose de variantes.
+          Cuando indica «Fuente: Numista», proviene de la ficha del tipo en Numista (catálogo colaborativo) y se usa solo donde World Coins Catalog no publica cifra para ese año; las notas aclaran si la cifra cubre solo una variedad o ceca.
           Valores referenciales de catálogo internacional (<GlossaryRef id="unc" />), convertidos a CLP con fines orientativos.
           Son estimaciones del catálogo citado (metodología no pública), no promedios de ventas ni ofertas de compra.
           Metodología, límites y aviso de no-tasación en <a href="/es/numismatica/metodologia/">Metodología</a>;
@@ -492,13 +505,16 @@ const itemListJsonLd = {
     text-align: right;
     font-variant-numeric: tabular-nums;
   }
-  .chart-src,
-  .mintage-src {
+  .mintage-src,
+  .mintage-note {
     display: block;
     font-size: 0.75rem;
     font-weight: 400;
     line-height: 1.35;
     color: var(--clr-text-faint);
+  }
+  .mintage-note {
+    font-style: italic;
   }
   .table-wrap {
     padding: 0.5rem 1.25rem;

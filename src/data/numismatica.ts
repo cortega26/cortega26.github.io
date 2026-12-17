@@ -6,12 +6,16 @@
 // Foronum, consultado el 16 de diciembre de 2026. Cada tipo enlaza a su ficha
 // en la fuente. Acuñaciones oficiales del Banco Central de Chile (respuesta
 // N.º 106/2026, Ley 20.285, y anuncio del centenario 2025): identificadas año a
-// año con `mintageSource` y descritas en `MINTAGE_SOURCES`. Especificaciones por
-// tipo: tablas de referencia del peso chileno a partir del Banco Central.
-// Los valores son referenciales de catálogo internacional en USD; ver
+// año con `mintageSource`. Años sin cifra en World Coins Catalog completados con
+// la ficha del tipo en Numista (API v3, consultada el 17 de diciembre de 2026):
+// `mintageSource: 'numista-<id>'`, catálogo colaborativo secundario. Especifica-
+// ciones por tipo: tablas de referencia del peso chileno a partir del Banco
+// Central. Los valores son referenciales de catálogo internacional en USD; ver
 // `metodologia` antes de usarlos como precio de compra/venta en Chile.
 
-export type MintageSourceId = 'wcc' | 'bcch-ta-106-2026' | 'bcch-centenario-2025';
+export type BuiltInMintageSourceId = 'wcc' | 'bcch-ta-106-2026' | 'bcch-centenario-2025';
+export type NumistaMintageSourceId = `numista-${number}`;
+export type MintageSourceId = BuiltInMintageSourceId | NumistaMintageSourceId;
 
 interface CoinYearBase {
   year: number;
@@ -31,26 +35,31 @@ export type CoinYear = CoinYearBase &
         /** Cantidad acuñada según la fuente indicada en `mintageSource`. */
         mintage: number;
         mintageSource: MintageSourceId;
+        /** Aclaración visible cuando la cifra cubre solo una variedad o ceca. */
+        mintageNote?: string;
       }
     | {
         /** null = sin dato en las fuentes consultadas (nunca se estima). */
         mintage: null;
         mintageSource?: never;
+        mintageNote?: never;
       }
   );
 
 export interface MintageSourceMeta {
   id: MintageSourceId;
+  /** 'official' = documento del Banco Central; 'catalogue' = catálogo (WCC/Numista). */
+  kind: 'catalogue' | 'official';
   /** Nombre completo para metodología y notas. */
   label: string;
   /** Etiqueta corta para celdas y textos compartidos. */
   shortLabel: string;
-  /** URL de la ficha (WCC) o del documento oficial. */
+  /** URL de la ficha (WCC/Numista) o del documento oficial. */
   url: string | null;
   /** Copia archivada del documento oficial, si existe. */
   archiveUrl?: string;
-  /** Fecha del documento o edición de la fuente. */
-  documentDate: string;
+  /** Fecha del documento o edición de la fuente (si aplica). */
+  documentDate?: string;
   /** Fecha de consulta de este sitio. */
   consultedLabel: string;
   /** Qué agrega la cifra (año/tipo/ceca o denominación/año). */
@@ -327,7 +336,8 @@ export const denominations: Denomination[] = [
     "years": [
      {
       "year": 1992,
-      "mintage": null,
+      "mintage": 167250000,
+      "mintageSource": "numista-1866",
       "mint": "Santiago",
       "uncRefUSD": 0.18,
       "xfRefUSD": 0.18,
@@ -335,7 +345,8 @@ export const denominations: Denomination[] = [
      },
      {
       "year": 1993,
-      "mintage": null,
+      "mintage": 420000000,
+      "mintageSource": "numista-1866",
       "mint": "Santiago",
       "uncRefUSD": 0.38,
       "xfRefUSD": 0.31,
@@ -343,7 +354,8 @@ export const denominations: Denomination[] = [
      },
      {
       "year": 1994,
-      "mintage": null,
+      "mintage": 166600000,
+      "mintageSource": "numista-1866",
       "mint": "Santiago",
       "uncRefUSD": 0.42,
       "xfRefUSD": 0.36,
@@ -351,7 +363,8 @@ export const denominations: Denomination[] = [
      },
      {
       "year": 1995,
-      "mintage": null,
+      "mintage": 185900000,
+      "mintageSource": "numista-1866",
       "mint": "Santiago",
       "uncRefUSD": 0.26,
       "xfRefUSD": 0.21,
@@ -359,7 +372,8 @@ export const denominations: Denomination[] = [
      },
      {
       "year": 1996,
-      "mintage": null,
+      "mintage": 279200000,
+      "mintageSource": "numista-1866",
       "mint": "Santiago",
       "uncRefUSD": 0.39,
       "xfRefUSD": 0.28,
@@ -367,7 +381,8 @@ export const denominations: Denomination[] = [
      },
      {
       "year": 1997,
-      "mintage": null,
+      "mintage": 291400000,
+      "mintageSource": "numista-1866",
       "mint": "Santiago",
       "uncRefUSD": 0.29,
       "xfRefUSD": 0.26,
@@ -375,7 +390,8 @@ export const denominations: Denomination[] = [
      },
      {
       "year": 1998,
-      "mintage": null,
+      "mintage": 262500000,
+      "mintageSource": "numista-1866",
       "mint": "Santiago",
       "uncRefUSD": 0.33,
       "xfRefUSD": 0.32,
@@ -383,7 +399,8 @@ export const denominations: Denomination[] = [
      },
      {
       "year": 1999,
-      "mintage": null,
+      "mintage": 120200000,
+      "mintageSource": "numista-1866",
       "mint": "Santiago",
       "uncRefUSD": 0.4,
       "xfRefUSD": 0.37,
@@ -391,7 +408,8 @@ export const denominations: Denomination[] = [
      },
      {
       "year": 2000,
-      "mintage": null,
+      "mintage": 90500000,
+      "mintageSource": "numista-1866",
       "mint": "Santiago",
       "uncRefUSD": 0.52,
       "xfRefUSD": 0.46,
@@ -399,7 +417,8 @@ export const denominations: Denomination[] = [
      },
      {
       "year": 2001,
-      "mintage": null,
+      "mintage": 130000000,
+      "mintageSource": "numista-1866",
       "mint": "Santiago",
       "uncRefUSD": 5.68,
       "xfRefUSD": 5.0,
@@ -407,7 +426,8 @@ export const denominations: Denomination[] = [
      },
      {
       "year": 2002,
-      "mintage": null,
+      "mintage": 121000000,
+      "mintageSource": "numista-1866",
       "mint": "Santiago",
       "uncRefUSD": 0.23,
       "xfRefUSD": 0.2,
@@ -415,7 +435,8 @@ export const denominations: Denomination[] = [
      },
      {
       "year": 2003,
-      "mintage": null,
+      "mintage": 92000000,
+      "mintageSource": "numista-1866",
       "mint": "Santiago",
       "uncRefUSD": 0.51,
       "xfRefUSD": 0.46,
@@ -423,7 +444,8 @@ export const denominations: Denomination[] = [
      },
      {
       "year": 2004,
-      "mintage": null,
+      "mintage": 110000000,
+      "mintageSource": "numista-1866",
       "mint": "Santiago",
       "uncRefUSD": 0.4,
       "xfRefUSD": 0.3,
@@ -431,7 +453,8 @@ export const denominations: Denomination[] = [
      },
      {
       "year": 2005,
-      "mintage": null,
+      "mintage": 122000000,
+      "mintageSource": "numista-1866",
       "mint": "Santiago",
       "uncRefUSD": 0.3,
       "xfRefUSD": 0.27,
@@ -439,7 +462,8 @@ export const denominations: Denomination[] = [
      },
      {
       "year": 2006,
-      "mintage": null,
+      "mintage": 155000000,
+      "mintageSource": "numista-1866",
       "mint": "Santiago",
       "uncRefUSD": 0.22,
       "xfRefUSD": 0.16,
@@ -447,7 +471,8 @@ export const denominations: Denomination[] = [
      },
      {
       "year": 2008,
-      "mintage": null,
+      "mintage": 189000000,
+      "mintageSource": "numista-1866",
       "mint": "Santiago",
       "uncRefUSD": 0.32,
       "xfRefUSD": 0.32,
@@ -455,7 +480,8 @@ export const denominations: Denomination[] = [
      },
      {
       "year": 2009,
-      "mintage": null,
+      "mintage": 156600000,
+      "mintageSource": "numista-1866",
       "mint": "Santiago",
       "uncRefUSD": 0.32,
       "xfRefUSD": 0.28,
@@ -463,7 +489,8 @@ export const denominations: Denomination[] = [
      },
      {
       "year": 2011,
-      "mintage": null,
+      "mintage": 49000000,
+      "mintageSource": "numista-1866",
       "mint": "Santiago",
       "uncRefUSD": 0.25,
       "xfRefUSD": 0.22,
@@ -489,8 +516,9 @@ export const denominations: Denomination[] = [
      },
      {
       "year": 2015,
-      "mintage": null,
-      "mint": "Utrech",
+      "mintage": 155600000,
+      "mintageSource": "numista-1866",
+      "mint": "Utrecht",
       "uncRefUSD": 1.27,
       "xfRefUSD": 1.12,
       "vfRefUSD": null
@@ -726,7 +754,8 @@ export const denominations: Denomination[] = [
     "years": [
      {
       "year": 1992,
-      "mintage": null,
+      "mintage": 76000000,
+      "mintageSource": "numista-2843",
       "mint": "Santiago",
       "uncRefUSD": 0.52,
       "xfRefUSD": 0.47,
@@ -734,7 +763,8 @@ export const denominations: Denomination[] = [
      },
      {
       "year": 1993,
-      "mintage": null,
+      "mintage": 40300000,
+      "mintageSource": "numista-2843",
       "mint": "Santiago",
       "uncRefUSD": 2.66,
       "xfRefUSD": 2.01,
@@ -742,7 +772,8 @@ export const denominations: Denomination[] = [
      },
      {
       "year": 1994,
-      "mintage": null,
+      "mintage": 85400000,
+      "mintageSource": "numista-2843",
       "mint": "Santiago",
       "uncRefUSD": 0.43,
       "xfRefUSD": 0.35,
@@ -750,7 +781,8 @@ export const denominations: Denomination[] = [
      },
      {
       "year": 1995,
-      "mintage": null,
+      "mintage": 85400000,
+      "mintageSource": "numista-2843",
       "mint": "Santiago",
       "uncRefUSD": 0.41,
       "xfRefUSD": 0.36,
@@ -758,7 +790,8 @@ export const denominations: Denomination[] = [
      },
      {
       "year": 1996,
-      "mintage": null,
+      "mintage": 85300000,
+      "mintageSource": "numista-2843",
       "mint": "Santiago",
       "uncRefUSD": 0.44,
       "xfRefUSD": 0.39,
@@ -766,7 +799,8 @@ export const denominations: Denomination[] = [
      },
      {
       "year": 1997,
-      "mintage": null,
+      "mintage": 82600000,
+      "mintageSource": "numista-2843",
       "mint": "Santiago",
       "uncRefUSD": 0.45,
       "xfRefUSD": 0.4,
@@ -774,7 +808,8 @@ export const denominations: Denomination[] = [
      },
      {
       "year": 1998,
-      "mintage": null,
+      "mintage": 106000000,
+      "mintageSource": "numista-2843",
       "mint": "Santiago",
       "uncRefUSD": 0.27,
       "xfRefUSD": 0.24,
@@ -782,7 +817,8 @@ export const denominations: Denomination[] = [
      },
      {
       "year": 1999,
-      "mintage": null,
+      "mintage": 40800000,
+      "mintageSource": "numista-2843",
       "mint": "Santiago",
       "uncRefUSD": 0.41,
       "xfRefUSD": 0.36,
@@ -790,7 +826,8 @@ export const denominations: Denomination[] = [
      },
      {
       "year": 2000,
-      "mintage": null,
+      "mintage": 154900000,
+      "mintageSource": "numista-2843",
       "mint": "Santiago",
       "uncRefUSD": 0.41,
       "xfRefUSD": 0.35,
@@ -798,7 +835,9 @@ export const denominations: Denomination[] = [
      },
      {
       "year": 2001,
-      "mintage": null,
+      "mintage": 37900000,
+      "mintageSource": "numista-2843",
+      "mintageNote": "Solo ceca Santiago; Numista registra además 29.100.000 acuñadas en Sudáfrica (SA) ese año.",
       "mint": "Santiago",
       "uncRefUSD": 0.41,
       "xfRefUSD": 0.36,
@@ -806,7 +845,9 @@ export const denominations: Denomination[] = [
      },
      {
       "year": 2002,
-      "mintage": null,
+      "mintage": 62000000,
+      "mintageSource": "numista-2843",
+      "mintageNote": "Cifra total del año: incluye las variantes de Armat y de Santiago.",
       "mint": "Armat",
       "uncRefUSD": 0.46,
       "xfRefUSD": 0.4,
@@ -814,7 +855,8 @@ export const denominations: Denomination[] = [
      },
      {
       "year": 2003,
-      "mintage": null,
+      "mintage": 69000000,
+      "mintageSource": "numista-2843",
       "mint": "Santiago",
       "uncRefUSD": 0.41,
       "xfRefUSD": 0.36,
@@ -822,7 +864,8 @@ export const denominations: Denomination[] = [
      },
      {
       "year": 2004,
-      "mintage": null,
+      "mintage": 107000000,
+      "mintageSource": "numista-2843",
       "mint": "Santiago",
       "uncRefUSD": 0.62,
       "xfRefUSD": 0.55,
@@ -830,7 +873,8 @@ export const denominations: Denomination[] = [
      },
      {
       "year": 2005,
-      "mintage": null,
+      "mintage": 85000000,
+      "mintageSource": "numista-2843",
       "mint": "Santiago",
       "uncRefUSD": 0.41,
       "xfRefUSD": 0.36,
@@ -838,7 +882,8 @@ export const denominations: Denomination[] = [
      },
      {
       "year": 2006,
-      "mintage": null,
+      "mintage": 88000000,
+      "mintageSource": "numista-2843",
       "mint": "Santiago",
       "uncRefUSD": 0.77,
       "xfRefUSD": 0.59,
@@ -846,7 +891,8 @@ export const denominations: Denomination[] = [
      },
      {
       "year": 2007,
-      "mintage": null,
+      "mintage": 139500000,
+      "mintageSource": "numista-2843",
       "mint": "Santiago",
       "uncRefUSD": 0.41,
       "xfRefUSD": 0.36,
@@ -854,7 +900,8 @@ export const denominations: Denomination[] = [
      },
      {
       "year": 2008,
-      "mintage": null,
+      "mintage": 106000000,
+      "mintageSource": "numista-2843",
       "mint": "Santiago",
       "uncRefUSD": 0.59,
       "xfRefUSD": 0.52,
@@ -862,7 +909,8 @@ export const denominations: Denomination[] = [
      },
      {
       "year": 2009,
-      "mintage": null,
+      "mintage": 93200000,
+      "mintageSource": "numista-2843",
       "mint": "Santiago",
       "uncRefUSD": 0.42,
       "xfRefUSD": 0.37,
@@ -870,7 +918,8 @@ export const denominations: Denomination[] = [
      },
      {
       "year": 2010,
-      "mintage": null,
+      "mintage": 50000000,
+      "mintageSource": "numista-2843",
       "mint": "Santiago",
       "uncRefUSD": 0.4,
       "xfRefUSD": 0.35,
@@ -878,7 +927,8 @@ export const denominations: Denomination[] = [
      },
      {
       "year": 2011,
-      "mintage": null,
+      "mintage": 103000000,
+      "mintageSource": "numista-2843",
       "mint": "Santiago",
       "uncRefUSD": 0.55,
       "xfRefUSD": 0.48,
@@ -895,7 +945,8 @@ export const denominations: Denomination[] = [
      },
      {
       "year": 2013,
-      "mintage": null,
+      "mintage": 127000000,
+      "mintageSource": "numista-2843",
       "mint": "Madrid",
       "uncRefUSD": 0.22,
       "xfRefUSD": 0.18,
@@ -903,7 +954,8 @@ export const denominations: Denomination[] = [
      },
      {
       "year": 2014,
-      "mintage": null,
+      "mintage": 10000000,
+      "mintageSource": "numista-2843",
       "mint": "Utrecht",
       "uncRefUSD": 2.27,
       "xfRefUSD": 2.0,
@@ -911,7 +963,8 @@ export const denominations: Denomination[] = [
      },
      {
       "year": 2015,
-      "mintage": null,
+      "mintage": 76800000,
+      "mintageSource": "numista-2843",
       "mint": "Utrecht",
       "uncRefUSD": 1.14,
       "xfRefUSD": 1.0,
@@ -1041,7 +1094,9 @@ export const denominations: Denomination[] = [
      },
      {
       "year": 1986,
-      "mintage": null,
+      "mintage": 25000000,
+      "mintageSource": "numista-2842",
+      "mintageNote": "Solo la variedad de fecha estrecha (6 alineado a la O); la variedad de fecha ancha no tiene cifra publicada.",
       "mint": "Santiago",
       "uncRefUSD": 0.71,
       "xfRefUSD": 0.56,
@@ -1163,7 +1218,8 @@ export const denominations: Denomination[] = [
      },
      {
       "year": 1991,
-      "mintage": null,
+      "mintage": 25000000,
+      "mintageSource": "numista-2756",
       "mint": "Santiago",
       "uncRefUSD": 0.48,
       "xfRefUSD": 0.42,
@@ -1171,7 +1227,8 @@ export const denominations: Denomination[] = [
      },
      {
       "year": 1992,
-      "mintage": null,
+      "mintage": 44000000,
+      "mintageSource": "numista-2756",
       "mint": "Santiago",
       "uncRefUSD": 0.77,
       "xfRefUSD": 0.68,
@@ -1179,7 +1236,8 @@ export const denominations: Denomination[] = [
      },
      {
       "year": 1993,
-      "mintage": null,
+      "mintage": 98000000,
+      "mintageSource": "numista-2756",
       "mint": "Santiago",
       "uncRefUSD": 0.8,
       "xfRefUSD": 0.7,
@@ -1187,7 +1245,8 @@ export const denominations: Denomination[] = [
      },
      {
       "year": 1994,
-      "mintage": null,
+      "mintage": 66500000,
+      "mintageSource": "numista-2756",
       "mint": "Santiago",
       "uncRefUSD": 0.35,
       "xfRefUSD": 0.35,
@@ -1195,7 +1254,8 @@ export const denominations: Denomination[] = [
      },
      {
       "year": 1995,
-      "mintage": null,
+      "mintage": 94000000,
+      "mintageSource": "numista-2756",
       "mint": "Santiago",
       "uncRefUSD": 0.41,
       "xfRefUSD": 0.34,
@@ -1203,7 +1263,8 @@ export const denominations: Denomination[] = [
      },
      {
       "year": 1996,
-      "mintage": null,
+      "mintage": 113500000,
+      "mintageSource": "numista-2756",
       "mint": "Santiago",
       "uncRefUSD": 0.4,
       "xfRefUSD": 0.4,
@@ -1211,7 +1272,8 @@ export const denominations: Denomination[] = [
      },
      {
       "year": 1997,
-      "mintage": null,
+      "mintage": 150700000,
+      "mintageSource": "numista-2756",
       "mint": "Santiago",
       "uncRefUSD": 0.47,
       "xfRefUSD": 0.44,
@@ -1219,7 +1281,8 @@ export const denominations: Denomination[] = [
      },
      {
       "year": 1998,
-      "mintage": null,
+      "mintage": 83600000,
+      "mintageSource": "numista-2756",
       "mint": "Santiago",
       "uncRefUSD": 0.45,
       "xfRefUSD": 0.4,
@@ -1227,7 +1290,8 @@ export const denominations: Denomination[] = [
      },
      {
       "year": 1999,
-      "mintage": null,
+      "mintage": 106700000,
+      "mintageSource": "numista-2756",
       "mint": "Santiago",
       "uncRefUSD": 0.49,
       "xfRefUSD": 0.49,
@@ -1244,7 +1308,8 @@ export const denominations: Denomination[] = [
      },
      {
       "year": 2002,
-      "mintage": null,
+      "mintage": 32000000,
+      "mintageSource": "numista-2756",
       "mint": "Santiago",
       "uncRefUSD": 0.27,
       "xfRefUSD": 0.23,
@@ -1270,7 +1335,8 @@ export const denominations: Denomination[] = [
      },
      {
       "year": 2005,
-      "mintage": null,
+      "mintage": 80000000,
+      "mintageSource": "numista-2756",
       "mint": "Santiago",
       "uncRefUSD": 0.27,
       "xfRefUSD": 0.24,
@@ -1278,7 +1344,8 @@ export const denominations: Denomination[] = [
      },
      {
       "year": 2006,
-      "mintage": null,
+      "mintage": 147000000,
+      "mintageSource": "numista-2756",
       "mint": "Santiago",
       "uncRefUSD": 0.34,
       "xfRefUSD": 0.34,
@@ -1286,7 +1353,8 @@ export const denominations: Denomination[] = [
      },
      {
       "year": 2007,
-      "mintage": null,
+      "mintage": 255000000,
+      "mintageSource": "numista-2756",
       "mint": "Ottawa",
       "uncRefUSD": 0.67,
       "xfRefUSD": 0.67,
@@ -1303,7 +1371,8 @@ export const denominations: Denomination[] = [
      },
      {
       "year": 2009,
-      "mintage": null,
+      "mintage": 250200000,
+      "mintageSource": "numista-2756",
       "mint": "Santiago",
       "uncRefUSD": 0.3,
       "xfRefUSD": 0.27,
@@ -1320,7 +1389,8 @@ export const denominations: Denomination[] = [
      },
      {
       "year": 2011,
-      "mintage": null,
+      "mintage": 290000000,
+      "mintageSource": "numista-2756",
       "mint": "Santiago",
       "uncRefUSD": 0.44,
       "xfRefUSD": 0.27,
@@ -1328,7 +1398,8 @@ export const denominations: Denomination[] = [
      },
      {
       "year": 2012,
-      "mintage": null,
+      "mintage": 600000000,
+      "mintageSource": "numista-2756",
       "mint": "Santiago",
       "uncRefUSD": 0.55,
       "xfRefUSD": 0.55,
@@ -1336,7 +1407,8 @@ export const denominations: Denomination[] = [
      },
      {
       "year": 2013,
-      "mintage": null,
+      "mintage": 492000000,
+      "mintageSource": "numista-2756",
       "mint": "Santiago",
       "uncRefUSD": 0.59,
       "xfRefUSD": 0.42,
@@ -1344,7 +1416,9 @@ export const denominations: Denomination[] = [
      },
      {
       "year": 2014,
-      "mintage": null,
+      "mintage": 495500000,
+      "mintageSource": "numista-2756",
+      "mintageNote": "Total del año en Numista: incluye las variantes de Países Bajos y de Santiago.",
       "mint": "Santiago",
       "uncRefUSD": 0.38,
       "xfRefUSD": 0.35,
@@ -1352,7 +1426,9 @@ export const denominations: Denomination[] = [
      },
      {
       "year": 2015,
-      "mintage": null,
+      "mintage": 727000000,
+      "mintageSource": "numista-2756",
+      "mintageNote": "Total del año en Numista: incluye las variantes de Países Bajos y de Santiago.",
       "mint": "Utrecht",
       "uncRefUSD": 0.32,
       "xfRefUSD": 0.24,
@@ -1360,7 +1436,8 @@ export const denominations: Denomination[] = [
      },
      {
       "year": 2016,
-      "mintage": null,
+      "mintage": 261000000,
+      "mintageSource": "numista-2756",
       "mint": "Santiago",
       "uncRefUSD": 0.22,
       "xfRefUSD": 0.18,
@@ -1368,7 +1445,8 @@ export const denominations: Denomination[] = [
      },
      {
       "year": 2017,
-      "mintage": null,
+      "mintage": 368880000,
+      "mintageSource": "numista-2756",
       "mint": "Santiago",
       "uncRefUSD": 0.26,
       "xfRefUSD": 0.21,
@@ -1376,7 +1454,8 @@ export const denominations: Denomination[] = [
      },
      {
       "year": 2019,
-      "mintage": null,
+      "mintage": 189040000,
+      "mintageSource": "numista-2756",
       "mint": "Santiago",
       "uncRefUSD": 0.17,
       "xfRefUSD": 0.13,
@@ -1531,7 +1610,8 @@ export const denominations: Denomination[] = [
      },
      {
       "year": 1992,
-      "mintage": null,
+      "mintage": 10500000,
+      "mintageSource": "numista-2834",
       "mint": "Santiago",
       "uncRefUSD": 0.45,
       "xfRefUSD": 0.4,
@@ -1539,7 +1619,8 @@ export const denominations: Denomination[] = [
      },
      {
       "year": 1993,
-      "mintage": null,
+      "mintage": 14600000,
+      "mintageSource": "numista-2834",
       "mint": "Santiago",
       "uncRefUSD": 0.41,
       "xfRefUSD": 0.36,
@@ -1547,7 +1628,8 @@ export const denominations: Denomination[] = [
      },
      {
       "year": 1994,
-      "mintage": null,
+      "mintage": 14300000,
+      "mintageSource": "numista-2834",
       "mint": "Santiago",
       "uncRefUSD": 0.59,
       "xfRefUSD": 0.52,
@@ -1555,7 +1637,8 @@ export const denominations: Denomination[] = [
      },
      {
       "year": 1995,
-      "mintage": null,
+      "mintage": 14300000,
+      "mintageSource": "numista-2834",
       "mint": "Santiago",
       "uncRefUSD": 0.45,
       "xfRefUSD": 0.4,
@@ -1563,7 +1646,8 @@ export const denominations: Denomination[] = [
      },
      {
       "year": 1996,
-      "mintage": null,
+      "mintage": 8100000,
+      "mintageSource": "numista-2834",
       "mint": "Santiago",
       "uncRefUSD": 0.34,
       "xfRefUSD": 0.3,
@@ -1571,7 +1655,8 @@ export const denominations: Denomination[] = [
      },
      {
       "year": 1997,
-      "mintage": null,
+      "mintage": 17400000,
+      "mintageSource": "numista-2834",
       "mint": "Santiago",
       "uncRefUSD": 0.48,
       "xfRefUSD": 0.45,
@@ -1579,7 +1664,8 @@ export const denominations: Denomination[] = [
      },
      {
       "year": 1998,
-      "mintage": null,
+      "mintage": 6200000,
+      "mintageSource": "numista-2834",
       "mint": "Santiago",
       "uncRefUSD": 0.5,
       "xfRefUSD": 0.5,
@@ -1587,7 +1673,8 @@ export const denominations: Denomination[] = [
      },
      {
       "year": 1999,
-      "mintage": null,
+      "mintage": 29300000,
+      "mintageSource": "numista-2834",
       "mint": "Santiago",
       "uncRefUSD": 0.48,
       "xfRefUSD": 0.37,
@@ -1595,7 +1682,8 @@ export const denominations: Denomination[] = [
      },
      {
       "year": 2000,
-      "mintage": null,
+      "mintage": 4500000,
+      "mintageSource": "numista-2834",
       "mint": "Santiago",
       "uncRefUSD": 1.38,
       "xfRefUSD": 1.21,
@@ -1603,7 +1691,8 @@ export const denominations: Denomination[] = [
      },
      {
       "year": 2001,
-      "mintage": null,
+      "mintage": 19000000,
+      "mintageSource": "numista-2834",
       "mint": "Santiago",
       "uncRefUSD": 0.49,
       "xfRefUSD": 0.49,
@@ -1611,7 +1700,8 @@ export const denominations: Denomination[] = [
      },
      {
       "year": 2002,
-      "mintage": null,
+      "mintage": 14000000,
+      "mintageSource": "numista-2834",
       "mint": "Santiago",
       "uncRefUSD": 0.62,
       "xfRefUSD": 0.55,
@@ -1619,7 +1709,8 @@ export const denominations: Denomination[] = [
      },
      {
       "year": 2005,
-      "mintage": null,
+      "mintage": 4000000,
+      "mintageSource": "numista-2834",
       "mint": "Santiago",
       "uncRefUSD": 0.09,
       "xfRefUSD": 0.08,
@@ -1627,7 +1718,8 @@ export const denominations: Denomination[] = [
      },
      {
       "year": 2006,
-      "mintage": null,
+      "mintage": 53000000,
+      "mintageSource": "numista-2834",
       "mint": "Santiago",
       "uncRefUSD": 0.45,
       "xfRefUSD": 0.4,
@@ -1635,7 +1727,8 @@ export const denominations: Denomination[] = [
      },
      {
       "year": 2007,
-      "mintage": null,
+      "mintage": 27000000,
+      "mintageSource": "numista-2834",
       "mint": "Ottawa",
       "uncRefUSD": 0.57,
       "xfRefUSD": 0.5,
@@ -1643,7 +1736,9 @@ export const denominations: Denomination[] = [
      },
      {
       "year": 2008,
-      "mintage": null,
+      "mintage": 10000000,
+      "mintageSource": "numista-2834",
+      "mintageNote": "Solo la variedad de fecha estrecha sin letra en el hombro; las demás variantes de 2008 (fecha ancha y error CHIIE) no tienen cifra publicada.",
       "mint": "Santiago",
       "uncRefUSD": 0.27,
       "xfRefUSD": 0.24,
@@ -1651,7 +1746,9 @@ export const denominations: Denomination[] = [
      },
      {
       "year": 2009,
-      "mintage": null,
+      "mintage": 19600000,
+      "mintageSource": "numista-2834",
+      "mintageNote": "Solo las variedades de fecha estrecha; la fecha ancha y el error CHIIE no tienen cifra publicada.",
       "mint": "Santiago",
       "uncRefUSD": 4.03,
       "xfRefUSD": 3.55,
@@ -1659,7 +1756,9 @@ export const denominations: Denomination[] = [
      },
      {
       "year": 2010,
-      "mintage": null,
+      "mintage": 33000000,
+      "mintageSource": "numista-2834",
+      "mintageNote": "Solo la variedad de fecha estrecha con «1» con base; las demás variantes de 2010 no tienen cifra publicada.",
       "mint": "Santiago",
       "uncRefUSD": 0.76,
       "xfRefUSD": 0.67,
@@ -1667,7 +1766,8 @@ export const denominations: Denomination[] = [
      },
      {
       "year": 2011,
-      "mintage": null,
+      "mintage": 19000000,
+      "mintageSource": "numista-2834",
       "mint": "Santiago",
       "uncRefUSD": 0.68,
       "xfRefUSD": 0.6,
@@ -1675,7 +1775,8 @@ export const denominations: Denomination[] = [
      },
      {
       "year": 2012,
-      "mintage": null,
+      "mintage": 15000000,
+      "mintageSource": "numista-2834",
       "mint": "Santiago",
       "uncRefUSD": 0.9,
       "xfRefUSD": 0.79,
@@ -1683,7 +1784,8 @@ export const denominations: Denomination[] = [
      },
      {
       "year": 2013,
-      "mintage": null,
+      "mintage": 38000000,
+      "mintageSource": "numista-2834",
       "mint": "Santiago",
       "uncRefUSD": 0.76,
       "xfRefUSD": 0.67,
@@ -1691,7 +1793,8 @@ export const denominations: Denomination[] = [
      },
      {
       "year": 2014,
-      "mintage": null,
+      "mintage": 22000000,
+      "mintageSource": "numista-2834",
       "mint": "Santiago",
       "uncRefUSD": 0.88,
       "xfRefUSD": 0.78,
@@ -1699,7 +1802,8 @@ export const denominations: Denomination[] = [
      },
      {
       "year": 2015,
-      "mintage": null,
+      "mintage": 61000000,
+      "mintageSource": "numista-2834",
       "mint": "Santiago",
       "uncRefUSD": 1.25,
       "xfRefUSD": 1.25,
@@ -1707,7 +1811,8 @@ export const denominations: Denomination[] = [
      },
      {
       "year": 2016,
-      "mintage": null,
+      "mintage": 19000000,
+      "mintageSource": "numista-2834",
       "mint": "Santiago",
       "uncRefUSD": 1.44,
       "xfRefUSD": 1.26,
@@ -1715,7 +1820,8 @@ export const denominations: Denomination[] = [
      },
      {
       "year": 2017,
-      "mintage": null,
+      "mintage": 65000000,
+      "mintageSource": "numista-2834",
       "mint": "Santiago",
       "uncRefUSD": 0.37,
       "xfRefUSD": 0.27,
@@ -1723,7 +1829,8 @@ export const denominations: Denomination[] = [
      },
      {
       "year": 2018,
-      "mintage": null,
+      "mintage": 41000000,
+      "mintageSource": "numista-2834",
       "mint": "Santiago",
       "uncRefUSD": 0.52,
       "xfRefUSD": 0.46,
@@ -1731,7 +1838,8 @@ export const denominations: Denomination[] = [
      },
      {
       "year": 2019,
-      "mintage": null,
+      "mintage": 14000000,
+      "mintageSource": "numista-2834",
       "mint": "Santiago",
       "uncRefUSD": 0.34,
       "xfRefUSD": 0.3,
@@ -1868,7 +1976,8 @@ export const denominations: Denomination[] = [
      },
      {
       "year": 1992,
-      "mintage": null,
+      "mintage": 19000000,
+      "mintageSource": "numista-2302",
       "mint": "Santiago",
       "uncRefUSD": 1.03,
       "xfRefUSD": 0.91,
@@ -1876,7 +1985,8 @@ export const denominations: Denomination[] = [
      },
      {
       "year": 1993,
-      "mintage": null,
+      "mintage": 23700000,
+      "mintageSource": "numista-2302",
       "mint": "Santiago",
       "uncRefUSD": 1.34,
       "xfRefUSD": 1.34,
@@ -1884,7 +1994,8 @@ export const denominations: Denomination[] = [
      },
      {
       "year": 1994,
-      "mintage": null,
+      "mintage": 21300000,
+      "mintageSource": "numista-2302",
       "mint": "Santiago",
       "uncRefUSD": 1.29,
       "xfRefUSD": 1.29,
@@ -1892,7 +2003,8 @@ export const denominations: Denomination[] = [
      },
      {
       "year": 1995,
-      "mintage": null,
+      "mintage": 21300000,
+      "mintageSource": "numista-2302",
       "mint": "Santiago",
       "uncRefUSD": 1.11,
       "xfRefUSD": 1.11,
@@ -1900,7 +2012,8 @@ export const denominations: Denomination[] = [
      },
      {
       "year": 1996,
-      "mintage": null,
+      "mintage": 25700000,
+      "mintageSource": "numista-2302",
       "mint": "Santiago",
       "uncRefUSD": 0.78,
       "xfRefUSD": 0.74,
@@ -1908,7 +2021,8 @@ export const denominations: Denomination[] = [
      },
      {
       "year": 1997,
-      "mintage": null,
+      "mintage": 48600000,
+      "mintageSource": "numista-2302",
       "mint": "Santiago",
       "uncRefUSD": 1.22,
       "xfRefUSD": 0.81,
@@ -1916,7 +2030,8 @@ export const denominations: Denomination[] = [
      },
      {
       "year": 1998,
-      "mintage": null,
+      "mintage": 45800000,
+      "mintageSource": "numista-2302",
       "mint": "Santiago",
       "uncRefUSD": 1.49,
       "xfRefUSD": 1.46,
@@ -1924,7 +2039,8 @@ export const denominations: Denomination[] = [
      },
      {
       "year": 1999,
-      "mintage": null,
+      "mintage": 21000000,
+      "mintageSource": "numista-2302",
       "mint": "Santiago",
       "uncRefUSD": 0.95,
       "xfRefUSD": 0.83,
@@ -1932,7 +2048,8 @@ export const denominations: Denomination[] = [
      },
      {
       "year": 2000,
-      "mintage": null,
+      "mintage": 14000000,
+      "mintageSource": "numista-2302",
       "mint": "Santiago",
       "uncRefUSD": 4.17,
       "xfRefUSD": 3.67,
@@ -2090,7 +2207,8 @@ export const denominations: Denomination[] = [
      },
      {
       "year": 2018,
-      "mintage": null,
+      "mintage": 39600000,
+      "mintageSource": "numista-2845",
       "mint": "Santiago",
       "uncRefUSD": 0.37,
       "xfRefUSD": 0.33,
@@ -2164,7 +2282,8 @@ export const denominations: Denomination[] = [
     "years": [
      {
       "year": 2000,
-      "mintage": null,
+      "mintage": 20000000,
+      "mintageSource": "numista-2722",
       "mint": "Santiago",
       "uncRefUSD": 1.36,
       "xfRefUSD": 1.22,
@@ -2172,7 +2291,8 @@ export const denominations: Denomination[] = [
      },
      {
       "year": 2001,
-      "mintage": null,
+      "mintage": 30000000,
+      "mintageSource": "numista-2722",
       "mint": "Santiago",
       "uncRefUSD": 1.75,
       "xfRefUSD": 1.54,
@@ -2180,7 +2300,9 @@ export const denominations: Denomination[] = [
      },
      {
       "year": 2002,
-      "mintage": null,
+      "mintage": 39800000,
+      "mintageSource": "numista-2722",
+      "mintageNote": "Solo la variedad de fecha grande (5,2 mm); la de fecha pequeña (4,1 mm) no tiene cifra publicada.",
       "mint": "Santiago",
       "uncRefUSD": 1.91,
       "xfRefUSD": 1.69,
@@ -2188,7 +2310,8 @@ export const denominations: Denomination[] = [
      },
      {
       "year": 2003,
-      "mintage": null,
+      "mintage": 35000000,
+      "mintageSource": "numista-2722",
       "mint": "Santiago",
       "uncRefUSD": 1.28,
       "xfRefUSD": 1.19,
@@ -2196,7 +2319,9 @@ export const denominations: Denomination[] = [
      },
      {
       "year": 2008,
-      "mintage": null,
+      "mintage": 38000000,
+      "mintageSource": "numista-2722",
+      "mintageNote": "Solo la variedad de marca de ceca grande y fecha gruesa; la de marca pequeña y fecha fina no tiene cifra publicada.",
       "mint": "Santiago",
       "uncRefUSD": 1.49,
       "xfRefUSD": 1.31,
@@ -2204,7 +2329,8 @@ export const denominations: Denomination[] = [
      },
      {
       "year": 2010,
-      "mintage": null,
+      "mintage": 3000000,
+      "mintageSource": "numista-2722",
       "mint": "Santiago",
       "uncRefUSD": 1.69,
       "xfRefUSD": 1.48,
@@ -2212,7 +2338,8 @@ export const denominations: Denomination[] = [
      },
      {
       "year": 2011,
-      "mintage": null,
+      "mintage": 20000000,
+      "mintageSource": "numista-2722",
       "mint": "Santiago",
       "uncRefUSD": 2.74,
       "xfRefUSD": 2.41,
@@ -2220,7 +2347,8 @@ export const denominations: Denomination[] = [
      },
      {
       "year": 2012,
-      "mintage": null,
+      "mintage": 25000000,
+      "mintageSource": "numista-2722",
       "mint": "Santiago",
       "uncRefUSD": 1.57,
       "xfRefUSD": 1.38,
@@ -2228,7 +2356,8 @@ export const denominations: Denomination[] = [
      },
      {
       "year": 2013,
-      "mintage": null,
+      "mintage": 32000000,
+      "mintageSource": "numista-2722",
       "mint": "Santiago",
       "uncRefUSD": 1.55,
       "xfRefUSD": 1.28,
@@ -2236,7 +2365,8 @@ export const denominations: Denomination[] = [
      },
      {
       "year": 2014,
-      "mintage": null,
+      "mintage": 21000000,
+      "mintageSource": "numista-2722",
       "mint": "Santiago",
       "uncRefUSD": 1.37,
       "xfRefUSD": 1.21,
@@ -2244,7 +2374,8 @@ export const denominations: Denomination[] = [
      },
      {
       "year": 2015,
-      "mintage": null,
+      "mintage": 68000000,
+      "mintageSource": "numista-2722",
       "mint": "Santiago",
       "uncRefUSD": 1.65,
       "xfRefUSD": 1.65,
@@ -2252,7 +2383,8 @@ export const denominations: Denomination[] = [
      },
      {
       "year": 2016,
-      "mintage": null,
+      "mintage": 28000000,
+      "mintageSource": "numista-2722",
       "mint": "Santiago",
       "uncRefUSD": 1.91,
       "xfRefUSD": 1.88,
@@ -2260,7 +2392,8 @@ export const denominations: Denomination[] = [
      },
      {
       "year": 2017,
-      "mintage": null,
+      "mintage": 77000000,
+      "mintageSource": "numista-2722",
       "mint": "Santiago",
       "uncRefUSD": 2.4,
       "xfRefUSD": 2.11,
@@ -2268,7 +2401,8 @@ export const denominations: Denomination[] = [
      },
      {
       "year": 2018,
-      "mintage": null,
+      "mintage": 22000000,
+      "mintageSource": "numista-2722",
       "mint": "Santiago",
       "uncRefUSD": 2.46,
       "xfRefUSD": 2.16,
@@ -2276,7 +2410,8 @@ export const denominations: Denomination[] = [
      },
      {
       "year": 2019,
-      "mintage": null,
+      "mintage": 20000000,
+      "mintageSource": "numista-2722",
       "mint": "Santiago",
       "uncRefUSD": 2.05,
       "xfRefUSD": 1.81,
@@ -2284,7 +2419,8 @@ export const denominations: Denomination[] = [
      },
      {
       "year": 2021,
-      "mintage": null,
+      "mintage": 25000000,
+      "mintageSource": "numista-2722",
       "mint": "Santiago",
       "uncRefUSD": 2.05,
       "xfRefUSD": 1.49,
@@ -2292,7 +2428,8 @@ export const denominations: Denomination[] = [
      },
      {
       "year": 2022,
-      "mintage": null,
+      "mintage": 32000000,
+      "mintageSource": "numista-2722",
       "mint": "Santiago",
       "uncRefUSD": 0.68,
       "xfRefUSD": 0.6,
@@ -2335,10 +2472,13 @@ export const BCCH_CENTENARIO_ARCHIVE_URL =
 export const BCCH_MINTAGE_CONSULTED_LABEL = '17 de diciembre de 2026';
 export const BCCH_MINTAGE_SOURCE_LABEL = 'Banco Central de Chile, respuesta N.º 106/2026 (Ley 20.285)';
 export const BCCH_MINTAGE_SOURCE_SHORT = 'BCCh · resp. 106/2026';
+export const NUMISTA_CONSULTED_LABEL = '17 de diciembre de 2026';
+export const NUMISTA_API_URL = 'https://api.numista.com/api/v3';
 
-export const MINTAGE_SOURCES: Record<MintageSourceId, MintageSourceMeta> = {
+export const MINTAGE_SOURCES: Record<BuiltInMintageSourceId, MintageSourceMeta> = {
   wcc: {
     id: 'wcc',
+    kind: 'catalogue',
     label: PRICE_SOURCE_LABEL,
     shortLabel: 'World Coins Catalog',
     url: null,
@@ -2348,6 +2488,7 @@ export const MINTAGE_SOURCES: Record<MintageSourceId, MintageSourceMeta> = {
   },
   'bcch-ta-106-2026': {
     id: 'bcch-ta-106-2026',
+    kind: 'official',
     label: BCCH_MINTAGE_SOURCE_LABEL,
     shortLabel: BCCH_MINTAGE_SOURCE_SHORT,
     url: BCCH_MINTAGE_TA_URL,
@@ -2359,6 +2500,7 @@ export const MINTAGE_SOURCES: Record<MintageSourceId, MintageSourceMeta> = {
   },
   'bcch-centenario-2025': {
     id: 'bcch-centenario-2025',
+    kind: 'official',
     label: 'Banco Central de Chile, anuncio del 24 de junio de 2025 (moneda de $100 del centenario)',
     shortLabel: 'BCCh · centenario 2025',
     url: BCCH_CENTENARIO_URL,
@@ -2370,16 +2512,35 @@ export const MINTAGE_SOURCES: Record<MintageSourceId, MintageSourceMeta> = {
   },
 };
 
+/** Metadatos de una ficha de tipo de Numista (catálogo colaborativo secundario). */
+export function numistaMintageSourceMeta(typeId: number): MintageSourceMeta {
+  return {
+    id: `numista-${typeId}`,
+    kind: 'catalogue',
+    label: `Numista (ficha del tipo N.º ${typeId})`,
+    shortLabel: `Numista · N.º ${typeId}`,
+    url: `https://en.numista.com/${typeId}`,
+    consultedLabel: NUMISTA_CONSULTED_LABEL,
+    granularity:
+      'Por año y variedad/ceca según la ficha de Numista; las notas de año aclaran cuándo la cifra cubre solo una variedad o ceca.',
+  };
+}
+
 /** Fuente de una fila con acuñación; null si la fila no tiene cifra. */
 export function mintageSourceFor(type: CoinType, y: CoinYear): MintageSourceMeta | null {
   if (y.mintage === null) return null;
-  const base = MINTAGE_SOURCES[y.mintageSource];
+  if (y.mintageSource.startsWith('numista-')) {
+    const typeId = Number(y.mintageSource.slice('numista-'.length));
+    if (!Number.isInteger(typeId) || typeId <= 0) throw new Error(`Invalid Numista source id: ${y.mintageSource}`);
+    return numistaMintageSourceMeta(typeId);
+  }
+  const base = MINTAGE_SOURCES[y.mintageSource as BuiltInMintageSourceId];
   return base.id === 'wcc' ? { ...base, url: type.sourceUrl } : base;
 }
 
-/** true para cifras oficiales del BCCh (distintas de World Coins Catalog). */
+/** true solo para cifras oficiales del BCCh (no para catálogos como WCC o Numista). */
 export function isOfficialMintage(y: CoinYear): boolean {
-  return y.mintage !== null && y.mintageSource !== 'wcc';
+  return y.mintage !== null && (y.mintageSource === 'bcch-ta-106-2026' || y.mintageSource === 'bcch-centenario-2025');
 }
 
 /** Referencia original en USD de la fuente (sin conversión). */

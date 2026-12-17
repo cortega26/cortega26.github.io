@@ -50,16 +50,16 @@ const mintageOf = (e: (typeof entries)[number]): number | null => {
 const entriesWithMintage = entries.filter((e) => mintageOf(e) !== null);
 const mintageCoveragePct = Math.round((entriesWithMintage.length / entries.length) * 100);
 // Acuñación máxima de la ficha y, si es oficial del BCCh, su etiqueta corta para mostrarla junto al dato.
-const mintageInfoOf = (e: (typeof entries)[number]): { value: number | null; officialLabel: string | null } => {
+const mintageInfoOf = (e: (typeof entries)[number]): { value: number | null; sourceLabel: string | null } => {
   let bestIdx = -1;
   e.years.forEach((y, i) => {
     if (y.mintage !== null && (bestIdx < 0 || y.mintage > (e.years[bestIdx]!.mintage as number))) bestIdx = i;
   });
-  if (bestIdx < 0) return { value: null, officialLabel: null };
+  if (bestIdx < 0) return { value: null, sourceLabel: null };
   const y = e.years[bestIdx]!;
   const v = e.variants[bestIdx] ?? e.variants[0];
   const src = v ? mintageSourceFor(v, y) : null;
-  return { value: y.mintage as number, officialLabel: src && src.id !== 'wcc' ? src.shortLabel : null };
+  return { value: y.mintage as number, sourceLabel: src && src.id !== 'wcc' ? src.shortLabel : null };
 };
 
 const heroSpecimenSlug = '29216-100-pesos-100-years-of-the-central-bank-of-chile';
@@ -89,7 +89,7 @@ const finderEntries = entries.map((e) => {
     mintageText:
       mintage === null
         ? formatMintage(null)
-        : `${formatMintage(mintage)}${mintageInfo.officialLabel ? ` (${mintageInfo.officialLabel})` : ''}`,
+        : `${formatMintage(mintage)}${mintageInfo.sourceLabel ? ` (${mintageInfo.sourceLabel})` : ''}`,
     refText: bestClp !== null ? `${formatCLPApprox(bestClp)} (${formatUSDRef(bestUsd)})` : 'Sin valor referencial en la fuente',
     photo,
   };
@@ -353,7 +353,7 @@ const breadcrumbJsonLd = {
         <p class="hero-source enter-now enter-now--delay-2">
           Valores referenciales de catálogo (<GlossaryRef id="unc" />): estimaciones de {PRICE_SOURCE_LABEL}, consultado el {PRICE_CONSULTED_LABEL} (edición {PRICE_REF_DATE}; próxima revisión: {PRICE_NEXT_REVIEW_LABEL}); no son precios de venta ni ofertas de compra. <a href="/es/numismatica/metodologia/">Ver metodología y límites</a> · <a href="/es/numismatica/glosario/">Glosario numismático</a>.
           <br />
-          Cobertura de acuñación: hay cifra publicada en <strong>{entriesWithMintage.length} de {entries.length} fichas</strong> ({mintageCoveragePct} %), de World Coins Catalog o del Banco Central de Chile según la ficha; el resto se marca «Sin dato en la fuente» y no se estima.
+          Cobertura de acuñación: hay cifra publicada en <strong>{entriesWithMintage.length} de {entries.length} fichas</strong> ({mintageCoveragePct} %), de World Coins Catalog, Numista o del Banco Central de Chile según la ficha; el resto se marca «Sin dato en la fuente» y no se estima.
         </p>
       </div>
     </section>
@@ -475,7 +475,7 @@ const breadcrumbJsonLd = {
             <span class="section-eyebrow reveal">04 / Índice de rarezas</span>
             <h2 class="section-heading reveal">Las acuñaciones más bajas por denominación</h2>
           </div>
-          <p class="section-lead reveal reveal-delay-1">El año con menos ejemplares acuñados de cada denominación, entre los años con cifra publicada (World Coins Catalog o Banco Central de Chile, según la ficha). Acuñación baja no basta: el valor también exige buen estado y demanda.</p>
+          <p class="section-lead reveal reveal-delay-1">El año con menos ejemplares acuñados de cada denominación, entre los años con cifra publicada (World Coins Catalog, Numista o Banco Central de Chile, según la ficha). Acuñación baja no basta: el valor también exige buen estado y demanda.</p>
         </div>
         <ol class="rarity-list reveal">
           {featured.map(({ e, y, source }, i) => (

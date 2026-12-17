@@ -4,7 +4,7 @@ import Navbar from '../../../../components/Navbar.astro';
 import NumismaticaSectionNav from '../../../../components/NumismaticaSectionNav.astro';
 import Footer from '../../../../components/Footer.astro';
 import GlossaryRef from '../../../../components/NumismaticaGlossaryRef.astro';
-import { BCCH_CENTENARIO_ARCHIVE_URL, BCCH_MINTAGE_CONSULTED_LABEL, BCCH_MINTAGE_SOURCE_SHORT, BCCH_MINTAGE_TA_ARCHIVE_URL, coinErrors, coinYearEntries, denominations, photos, PRICE_CONSULTED_LABEL, PRICE_EXCHANGE_CLP_PER_USD, PRICE_NEXT_REVIEW_LABEL, PRICE_REF_DATE, PRICE_SOURCE_LABEL } from '../../../../data/numismatica';
+import { BCCH_CENTENARIO_ARCHIVE_URL, BCCH_MINTAGE_CONSULTED_LABEL, BCCH_MINTAGE_SOURCE_SHORT, BCCH_MINTAGE_TA_ARCHIVE_URL, NUMISTA_CONSULTED_LABEL, coinErrors, coinYearEntries, denominations, photos, PRICE_CONSULTED_LABEL, PRICE_EXCHANGE_CLP_PER_USD, PRICE_NEXT_REVIEW_LABEL, PRICE_REF_DATE, PRICE_SOURCE_LABEL } from '../../../../data/numismatica';
 import { alternatesFor } from '../../../../data/routes';
 import { numismaticaPrimaryItems } from '../../../../data/numismaticaNav';
 import '../../../../styles/global.css';
@@ -20,6 +20,9 @@ const entriesWithMintage = allEntries.filter((e) => e.years.some((y) => y.mintag
 const mintageCoveragePct = Math.round((entriesWithMintage.length / allEntries.length) * 100);
 const entriesWithWccMintage = allEntries.filter((e) =>
   e.years.some((y) => y.mintage !== null && y.mintageSource === 'wcc'),
+).length;
+const entriesWithNumistaMintage = allEntries.filter((e) =>
+  e.years.some((y) => y.mintage !== null && y.mintageSource.startsWith('numista-')),
 ).length;
 const entriesWithBcchTaMintage = allEntries.filter((e) =>
   e.years.some((y) => y.mintage !== null && y.mintageSource === 'bcch-ta-106-2026'),
@@ -65,12 +68,21 @@ const mintageByDenomination = denominations.map((d) => {
         <div class="card-glass prose-card reveal">
           <ul>
             <li>
-              <strong>Valores referenciales por grado y cantidad acuñada (salvo los años con fuente oficial BCCh):</strong>
+              <strong>Valores referenciales por grado y cantidad acuñada (salvo los años con fuente oficial BCCh o catálogo secundario Numista):</strong>
               {PRICE_SOURCE_LABEL}, consultado el {PRICE_CONSULTED_LABEL}. Cada tipo enlaza a su ficha
               en la fuente desde la página de su denominación y de su año. Los valores en USD son
               estimaciones de ese catálogo (no promedios de ventas cerradas ni ofertas de compra); su
               metodología de cálculo y sus fuentes primarias no son públicas. Cuando no hay cifra
               publicada, la ficha dice «Sin dato en la fuente» en vez de estimarla.
+            </li>
+            <li>
+              <strong>Cantidad acuñada — catálogo secundario Numista:</strong> para años sin cifra en{' '}
+              {PRICE_SOURCE_LABEL}, la acuñación proviene de la ficha del tipo en Numista (marcada
+              «Fuente: Numista · N.º …» en las tablas), consultada el {NUMISTA_CONSULTED_LABEL} mediante su
+              API pública v3. Numista es un catálogo colaborativo: sus cifras no son oficiales y pueden
+              variar. Cuando su ficha distingue variedades o cecas, la nota del año aclara si la cifra
+              cubre solo una de ellas. No se usa para reemplazar cifras ya publicadas por{' '}
+              {PRICE_SOURCE_LABEL}.
             </li>
             <li>
               <strong>Cantidad acuñada — datos oficiales del Banco Central de Chile:</strong> las cifras
@@ -106,8 +118,9 @@ const mintageByDenomination = denominations.map((d) => {
             <strong>Cobertura de acuñación:</strong> hay cifra publicada en{' '}
             <strong>{entriesWithMintage.length} de {allEntries.length} fichas</strong> ({mintageCoveragePct} %):
             {mintageByDenomination.map((d) => ` ${d.label}: ${d.known} de ${d.total}`).join(';')}.
-            De ellas, {entriesWithWccMintage} incluyen cifras de {PRICE_SOURCE_LABEL} y{' '}
-            {entriesWithBcchTaMintage + entriesWithBcchCentenarioMintage} incluyen cifras oficiales del
+            De ellas, {entriesWithWccMintage} incluyen cifras de {PRICE_SOURCE_LABEL},{' '}
+            {entriesWithNumistaMintage} de Numista y{' '}
+            {entriesWithBcchTaMintage + entriesWithBcchCentenarioMintage} de fuentes oficiales del
             Banco Central de Chile ({entriesWithBcchTaMintage} de la respuesta N.º 106/2026 y{' '}
             {entriesWithBcchCentenarioMintage} del anuncio del centenario de 2025).
             Cuando no hay cifra publicada en las fuentes consultadas, la ficha lo indica con

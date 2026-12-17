@@ -1,5 +1,22 @@
 # Changelog
 
+## 2026-12-17 — Numismática: acuñaciones de Numista como catálogo secundario (cobertura 202/208)
+
+### Added
+- **118 acuñaciones desde Numista (API v3, consultada el 17-12-2026):** rellena filas `null` de 8 fichas de tipo: N.º 1866 `$1` KM 231 (19), N.º 2843 `$5` KM 232 (23), N.º 2842 `$10` KM 218.1 (1986), N.º 2756 `$10` KM 228.2 (22), N.º 2834 `$50` KM 219.2 (26), N.º 2302 `$100` KM 226.2 (9), N.º 2845 `$100` KM 236 (2018), N.º 2722 `$500` KM 235 (17). Solo se rellenan filas sin cifra: las de World Coins Catalog y del BCCh no se sobrescriben (2023 y `$100 2025` conservan su fuente original).
+- **Procedencia por fila:** `MintageSourceId` admite `numista-<idDeTipo>`; `MINTAGE_SOURCES` incorpora `kind: 'catalogue' | 'official'` y `numistaMintageSourceMeta` genera la ficha de fuente (etiqueta «Numista · N.º …», enlace `https://en.numista.com/<id>`, fecha de consulta y granularidad). `isOfficialMintage` ahora solo devuelve `true` para fuentes del BCCh.
+- **Notas de año (`mintageNote`):** 10 filas con cifra de Numista que cubre solo una variedad o ceca se muestran con nota visible: `$10 1986`, `$5 2001` (solo Santiago; Sudáfrica 29,1 M aparte), `$5 2002` (total Armat + Santiago), `$10 2014/2015` (total Países Bajos + Santiago), `$50 2008/2009/2010` (variedades de fecha estrecha; fecha ancha y CHIIE sin cifra), `$500 2002/2008` (fecha/marca grande; variante pequeña sin cifra).
+- **Cobertura:** 202 de 208 fichas (97 %): 80 incluyen WCC, 118 Numista, 3 BCCh TA 106/2026 y 1 BCCh centenario 2025. Quedan 6 fichas sin ninguna cifra (2021–2022 de `$10`, `$50` y `$100`) y 8 filas tipo-año nulas (las 6 anteriores más una variante de `$1 1992` KM 216.2 y `$5 1992` KM 229, con la otra variante de 1992 ya cubierta por Numista).
+
+### Changed
+- **Fichas y denominaciones:** las celdas de acuñación muestran «Fuente: Numista · N.º …» y la nota de variedad/ceca cuando corresponde; la ficha añade una nota de «Acuñación de catálogo secundario — Numista (ficha del tipo N.º …)» aclarando que es colaborativa, no oficial y usada solo donde WCC no publica cifra. El texto para compartir incorpora la fuente (incluida Numista). Los gráficos de denominación reemplazan la marca por fila por una nota «Fuentes de acuñación del gráfico» que distingue WCC, catálogo secundario Numista y fuente oficial BCCh; la tabla inferior conserva la fuente por año y las notas de variedad.
+- **Hub, buscador, rarezas y OG:** la cobertura y el texto del índice de rarezas citan World Coins Catalog, Numista y BCCh; el buscador añade la etiqueta «(Numista · N.º …)» al dato de acuñación; el índice de rarezas incluye `$500 2010` (3.000.000, Numista · N.º 2722) como mínimo de su denominación; las tarjetas OG marcan la fuente no-WCC (incluida Numista). `$500` pasa a mostrar los 18 años en su gráfico, sin lista de años sin dato.
+- **Metodología (`#fuentes`):** nueva viñeta de Numista como catálogo secundario (consulta vía API pública v3, cifras no oficiales, notas de variedad/ceca y uso solo en años sin cifra en WCC); la cobertura se calcula de los datos (202 de 208; 80 WCC, 118 Numista y 4 BCCh). Se mantiene el aviso de que no reemplaza cifras de WCC.
+- **Datos y documentación:** corregida la ceca de `$1 2015` de «Utrech» a «Utrecht» (la fila mantiene las referencias USD de Utrecht y toma 155.600.000 de Numista). `docs/numismatica.md` documenta la importación, las 8 fichas de tipo usadas, la coincidencia de 2023 con el BCCh, los 2 conflictos de solapamiento conservados como WCC (`$1 2012`: 160 vs 257 M; `$10 2010`: 375 vs 375,5 M), las 10 notas y el manejo de la clave fuera del repositorio.
+
+### Tests
+- `tests/numismatica.mjs` valida: 213 filas tipo-año (205 con cifra y 8 nulas), 202 fichas con acuñación (80 WCC, 118 Numista, 3 BCCh TA, 1 BCCh centenario), fuente válida para toda fila con cifra, prioridad BCCh/WCC sin sobrescritura, variantes mixtas de 1992, las 10 notas de variedad/ceca, `mintageSourceFor` para WCC/BCCh/Numista, fuente y nota visibles en fichas y tablas, `$500` completo (18/18), cobertura del hub, rarezas (`$500 2010`), buscador y metodología con las tres fuentes.
+
 ## 2026-12-17 — Numismática: acuñaciones oficiales del BCCh (2023) y procedencia por año
 
 ### Added

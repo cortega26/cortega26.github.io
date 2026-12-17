@@ -2702,6 +2702,28 @@ export interface ErrorEntry {
   sources?: ErrorSource[];
 }
 
+// Dimensiones nativas de las fotos de errores (para width/height y evitar CLS).
+export const errorPhotoDimensions: Record<string, { width: number; height: number }> = {
+  'brockage-ejemplo-eduardoiii': { width: 800, height: 465 },
+  'canto-ejemplo-broadstrike': { width: 596, height: 269 },
+  'ceca-1878-doble': { width: 640, height: 480 },
+  'ceca-1892-detalle': { width: 640, height: 480 },
+  'ceca-1892': { width: 640, height: 480 },
+  'cospel-ejemplo-partido': { width: 716, height: 384 },
+  'cospel-equivocado-ejemplo-india': { width: 1200, height: 860 },
+  'cospel-recortado-1934': { width: 640, height: 480 },
+  'cuno-roto-ejemplo-rusia': { width: 1200, height: 631 },
+  'descentrado-ejemplo-eeuu': { width: 570, height: 537 },
+  'die-cap-ejemplo': { width: 477, height: 350 },
+  'doble-acunacion-ejemplo-flipover': { width: 498, height: 289 },
+  'doble-cuno-1951-ddo': { width: 640, height: 480 },
+  'doble-cuno-1958-ddo': { width: 640, height: 480 },
+  'doble-cuno-1958-ddr': { width: 640, height: 480 },
+  'huevo-frito-ejemplo-euro': { width: 800, height: 754 },
+  'mula-ejemplo-obv': { width: 600, height: 597 },
+  'mula-ejemplo-rev': { width: 600, height: 585 },
+};
+
 export const coinErrors: ErrorEntry[] = [
   // ─── Casos documentados con fotografía ────────────────────────────────────
   {

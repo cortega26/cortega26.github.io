@@ -73,7 +73,14 @@ const candidates = denominations.flatMap((d) =>
   <div class="identifier__status" data-js-only>
     <p class="identifier__count" data-id-count aria-live="polite"></p>
     <div class="identifier__actions">
-      <button type="button" class="identifier__toggle" data-id-toggle hidden>Ver los {candidates.length} tipos</button>
+      <button
+        type="button"
+        class="identifier__toggle"
+        data-id-toggle
+        aria-controls={`${idPrefix}-list`}
+        aria-expanded="false"
+        hidden
+      >Ver los {candidates.length} tipos</button>
       <button type="button" class="identifier__reset" data-id-reset hidden>Limpiar filtros</button>
     </div>
   </div>
@@ -83,7 +90,7 @@ const candidates = denominations.flatMap((d) =>
     tipos del catálogo; cada uno enlaza a su ficha dentro de la denominación.
   </p>
 
-  <ul class="identifier__list" data-id-list>
+  <ul class="identifier__list" id={`${idPrefix}-list`} data-id-list>
     {candidates.map((c) => (
       <li
         data-color={c.color}
@@ -278,7 +285,7 @@ const candidates = denominations.flatMap((d) =>
   }
   .identifier__item-era {
     font-family: var(--ff-label);
-    font-size: 0.62rem;
+    font-size: 0.75rem;
     letter-spacing: 0.03em;
     line-height: 1.45;
     color: var(--clr-text-faint);

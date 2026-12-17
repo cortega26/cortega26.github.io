@@ -44,6 +44,7 @@ const {
   yearPhotos,
   yearPhotoSources,
   yearPhotoDimensions,
+  errorPhotoDimensions,
   chiieValues,
   valueTierFromUsd,
   numismaticaRouteGroups,
@@ -156,6 +157,21 @@ assert(
       );
     }),
   `photos ${totalErrorPhotos}`,
+);
+
+let errorDimMismatches = [];
+for (const p of errorPhotos) {
+  const key = p.src.split('/').pop();
+  const meta = await sharp(join(ROOT, 'public', `${p.src.replace(/^\//, '')}.webp`)).metadata();
+  const dim = errorPhotoDimensions[key];
+  if (!dim || dim.width !== meta.width || dim.height !== meta.height) {
+    errorDimMismatches.push(`${key}: data ${dim?.width}x${dim?.height} vs file ${meta.width}x${meta.height}`);
+  }
+}
+assert(
+  'every error photo has recorded native width/height matching the WebP file',
+  errorPhotoDimensions && errorDimMismatches.length === 0,
+  errorDimMismatches.slice(0, 4).join('; '),
 );
 
 assert(
@@ -409,6 +425,54 @@ assert(
     erroresSrc.includes('top: calc(var(--nav-height) + 44px)') &&
     erroresSrc.includes('aria-label="Índice de errores"') &&
     erroresSrc.includes('scroll-margin-top: calc(var(--nav-height) + 44px + 5rem)'),
+);
+
+// ─── Accessibility & legibility guards ──────────────────────────────────────
+
+console.log('\n── Numismática: accesibilidad y legibilidad');
+const navbarSrc = read('src/components/Navbar.astro') || '';
+const footerSrc = read('src/components/Footer.astro') || '';
+const identificarSrc = read('src/pages/es/numismatica/identificar/index.astro') || '';
+const glossarySrc = read('src/pages/es/numismatica/glosario/index.astro') || '';
+const smallFontFiles = [
+  ...subnavPages.map(([rel]) => rel),
+  'src/components/NumismaticaIdentifier.astro',
+  'src/components/NumismaticaSectionNav.astro',
+  'src/components/Navbar.astro',
+];
+const tinyDeclarations = [];
+for (const rel of smallFontFiles) {
+  const src = read(rel) || '';
+  for (const m of src.matchAll(/font-size:\s*(0\.\d+)rem/g)) {
+    if (Number(m[1]) < 0.75) tinyDeclarations.push(`${rel}: ${m[0]}`);
+  }
+}
+assert(
+  'no explicit font-size below 0.75rem (12px) in numismatica styles and shared nav',
+  tinyDeclarations.length === 0,
+  tinyDeclarations.slice(0, 6).join('; '),
+);
+assert(
+  'numismatica pages hide the ES/EN switch (ES-only section); Navbar name includes visible label elsewhere',
+  subnavPages.every(([rel]) => (read(rel) || '').includes('hideLangSwitch')) &&
+    navbarSrc.includes('hideLangSwitch') &&
+    navbarSrc.includes("'EN — Cambiar a inglés'") &&
+    navbarSrc.includes("'ES — Cambiar a español'"),
+);
+assert(
+  'identifier tips follow an h2 to avoid the h1→h3 heading-order jump',
+  identificarSrc.includes('<h2 class="tips-title reveal">Cómo confirmar el tipo</h2>'),
+);
+assert(
+  'key touch targets reach 44px and identifier toggle exposes aria-controls/aria-expanded',
+  sectionNavSrc.includes('min-height: 44px;') &&
+    footerSrc.includes('min-height: 44px;') &&
+    glossarySrc.includes('min-height: 44px;') &&
+    erroresSrc.includes('min-height: 44px;') &&
+    fichaTemplate.includes('min-height: 44px;') &&
+    identifierSrc.includes('aria-controls={`${idPrefix}-list`}') &&
+    identifierSrc.includes('aria-expanded="false"') &&
+    identifierSrc.includes('id={`${idPrefix}-list`}'),
 );
 
 // ─── Built output ───────────────────────────────────────────────────────────
@@ -742,6 +806,31 @@ if (BUILT) {
       identJsBuilt.includes('data-id-toggle') &&
       identJsBuilt.includes('expanded = !expanded') &&
       (read('dist/es/numismatica/1-peso/index.html') || '').includes('id="3381-1-peso"'),
+  );
+  assert(
+    '[built] identifier toggle exposes aria-controls/aria-expanded matching its list id',
+    identPage.includes('aria-controls="page-list"') &&
+      identPage.includes('aria-expanded="false"') &&
+      identPage.includes('id="page-list"'),
+  );
+  assert(
+    '[built] identificar adds an h2 tips heading before the h3 tip cards',
+    /<h2 class="tips-title[^>]*>Cómo confirmar el tipo<\/h2>/.test(identPage) &&
+      identPage.indexOf('tips-title') < identPage.indexOf('tips-grid'),
+  );
+  const esHome = read('dist/es/index.html') || '';
+  assert(
+    '[built] ES-only numismatica pages hide the language switch while global ES pages keep a label-in-name switch',
+    !hub.includes('<a class="navbar__lang-switch"') &&
+      !erroresPage.includes('<a class="navbar__lang-switch"') &&
+      !identPage.includes('<a class="navbar__lang-switch"') &&
+      esHome.includes('<a class="navbar__lang-switch"') &&
+      esHome.includes('EN — Cambiar a inglés'),
+  );
+  assert(
+    '[built] errors photo <img> tags carry native width/height',
+    /<img[^>]*width="800"[^>]*height="465"/.test(erroresPage) &&
+      /<img[^>]*width="1200"[^>]*height="860"/.test(erroresPage),
   );
   assert(
     '[built] errors page renders the sticky index bar with case and section anchors',

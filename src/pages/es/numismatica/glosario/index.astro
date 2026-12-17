@@ -55,7 +55,7 @@ const breadcrumbJsonLd = {
     <script type="application/ld+json" is:inline set:html={JSON.stringify(breadcrumbJsonLd)} />
   </Fragment>
 
-  <Navbar lang="es" items={numismaticaPrimaryItems} ctaHref="/es/numismatica/" ctaLabel="Buscar mi moneda" />
+  <Navbar lang="es" items={numismaticaPrimaryItems} hideLangSwitch ctaHref="/es/numismatica/" ctaLabel="Buscar mi moneda" />
   <NumismaticaSectionNav current="glosario" />
 
   <main id="main">
@@ -217,7 +217,7 @@ const breadcrumbJsonLd = {
     flex: 0 0 auto;
     margin-right: 0.15rem;
     font-family: var(--ff-label);
-    font-size: 0.62rem;
+    font-size: 0.75rem;
     letter-spacing: 0.1em;
     text-transform: uppercase;
     color: var(--clr-accent);
@@ -225,13 +225,15 @@ const breadcrumbJsonLd = {
   .term-chip {
     display: inline-flex;
     align-items: center;
-    min-height: 40px;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
     padding: 0.35rem 0.7rem;
     border: 1px solid var(--clr-border);
     border-radius: var(--radius-sm);
     background: rgb(241 245 249 / 3%);
     font-family: var(--ff-label);
-    font-size: 0.7rem;
+    font-size: 0.75rem;
     letter-spacing: 0.03em;
     color: var(--clr-text-muted);
     text-decoration: none;
@@ -282,7 +284,7 @@ const breadcrumbJsonLd = {
     padding: 0.75rem 0.95rem;
     text-align: left;
     font-family: var(--ff-label);
-    font-size: 0.62rem;
+    font-size: 0.75rem;
     font-weight: 600;
     letter-spacing: 0.08em;
     text-transform: uppercase;
@@ -309,7 +311,7 @@ const breadcrumbJsonLd = {
   }
   .equiv-table td:nth-child(2) {
     font-family: var(--ff-label);
-    font-size: 0.74rem;
+    font-size: 0.75rem;
     letter-spacing: 0.03em;
     color: var(--clr-accent);
     white-space: nowrap;
@@ -369,7 +371,7 @@ const breadcrumbJsonLd = {
   }
   .glossary-card__expansion {
     font-family: var(--ff-label);
-    font-size: 0.64rem;
+    font-size: 0.75rem;
     letter-spacing: 0.04em;
     line-height: 1.45;
     color: var(--clr-text-faint);
@@ -462,7 +464,7 @@ const breadcrumbJsonLd = {
       content: attr(data-label);
       display: block;
       font-family: var(--ff-label);
-      font-size: 0.6rem;
+      font-size: 0.75rem;
       letter-spacing: 0.08em;
       text-transform: uppercase;
       color: var(--clr-text-faint);

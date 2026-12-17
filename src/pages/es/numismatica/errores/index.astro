@@ -7,6 +7,7 @@ import CoinPhoto from '../../../../components/CoinPhoto.astro';
 import {
   chiieValues,
   coinErrors,
+  errorPhotoDimensions,
   formatCLP,
   PRICE_REF_DATE,
   PRICE_SOURCE_LABEL,
@@ -29,6 +30,8 @@ const photoCount = mediaCases.reduce(
   (count, e) => count + (e.coinPhoto ? 1 : 0) + (e.photos?.length ?? 0),
   0,
 );
+const errorPhotoSize = (src: string) =>
+  errorPhotoDimensions[src.split('/').pop() ?? ''] ?? { width: 800, height: 600 };
 const jumpLabels: Record<string, string> = {
   chiie: 'CHIIE',
   'doble-cuno': 'Doble cuño',
@@ -48,7 +51,7 @@ const jumpCases = mediaCases.filter((e) => jumpLabels[e.anchor]);
   canonical={canonical}
   alternates={alternates}
 >
-  <Navbar lang="es" items={numismaticaPrimaryItems} ctaHref="/es/numismatica/" ctaLabel="Buscar mi moneda" />
+  <Navbar lang="es" items={numismaticaPrimaryItems} hideLangSwitch ctaHref="/es/numismatica/" ctaLabel="Buscar mi moneda" />
   <NumismaticaSectionNav current="errores" />
 
   <main id="main">
@@ -155,7 +158,14 @@ const jumpCases = mediaCases.filter((e) => jumpLabels[e.anchor]);
                         <picture>
                           <source type="image/avif" srcset={`${photo.src}.avif`} />
                           <source type="image/webp" srcset={`${photo.src}.webp`} />
-                          <img src={`${photo.src}.webp`} alt={photo.alt} loading="lazy" />
+                          <img
+                            src={`${photo.src}.webp`}
+                            alt={photo.alt}
+                            width={errorPhotoSize(photo.src).width}
+                            height={errorPhotoSize(photo.src).height}
+                            loading="lazy"
+                            decoding="async"
+                          />
                         </picture>
                         <figcaption>
                           {photo.illustrative && <span class="error-photo__tag">Ejemplo ilustrativo · no es moneda chilena</span>}
@@ -288,7 +298,7 @@ const jumpCases = mediaCases.filter((e) => jumpLabels[e.anchor]);
   }
   .error-stats dt {
     font-family: var(--ff-label);
-    font-size: 0.6rem;
+    font-size: 0.75rem;
     letter-spacing: 0.09em;
     text-transform: uppercase;
     color: var(--clr-text-faint);
@@ -333,13 +343,15 @@ const jumpCases = mediaCases.filter((e) => jumpLabels[e.anchor]);
     flex: none;
     display: inline-flex;
     align-items: center;
-    min-height: 40px;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
     padding: 0.3rem 0.55rem;
     border: 1px solid var(--clr-border);
     border-radius: var(--radius-sm);
     background: rgb(241 245 249 / 3%);
     font-family: var(--ff-label);
-    font-size: 0.64rem;
+    font-size: 0.75rem;
     letter-spacing: 0.01em;
     color: var(--clr-text-muted);
     text-decoration: none;
@@ -419,7 +431,7 @@ const jumpCases = mediaCases.filter((e) => jumpLabels[e.anchor]);
   .error-case-badge {
     display: inline-block;
     font-family: var(--ff-label);
-    font-size: 0.62rem;
+    font-size: 0.75rem;
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.07em;
@@ -455,7 +467,7 @@ const jumpCases = mediaCases.filter((e) => jumpLabels[e.anchor]);
   .error-denom {
     margin: 0 0 0.6rem !important;
     font-family: var(--ff-label);
-    font-size: 0.66rem !important;
+    font-size: 0.75rem !important;
     letter-spacing: 0.03em;
     line-height: 1.5 !important;
     color: var(--clr-text-faint) !important;
@@ -570,7 +582,7 @@ const jumpCases = mediaCases.filter((e) => jumpLabels[e.anchor]);
     border: 1px solid var(--clr-border-glow);
     border-radius: 2px;
     font-family: var(--ff-label);
-    font-size: 0.56rem;
+    font-size: 0.75rem;
     letter-spacing: 0.06em;
     text-transform: uppercase;
     color: var(--clr-accent);
@@ -580,7 +592,7 @@ const jumpCases = mediaCases.filter((e) => jumpLabels[e.anchor]);
     display: block;
     margin-top: 0.1rem;
     font-family: var(--ff-label);
-    font-size: 0.6rem;
+    font-size: 0.75rem;
     letter-spacing: 0.02em;
     color: var(--clr-text-faint);
     text-decoration: underline;

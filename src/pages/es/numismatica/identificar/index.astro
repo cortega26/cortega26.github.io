@@ -20,7 +20,7 @@ const alternates = alternatesFor('numismatica-identificar');
   canonical={canonical}
   alternates={alternates}
 >
-  <Navbar lang="es" items={numismaticaPrimaryItems} ctaHref="/es/numismatica/" ctaLabel="Ir al catálogo" />
+  <Navbar lang="es" items={numismaticaPrimaryItems} hideLangSwitch ctaHref="/es/numismatica/" ctaLabel="Ir al catálogo" />
   <NumismaticaSectionNav current="identificar" />
 
   <main id="main">
@@ -42,6 +42,7 @@ const alternates = alternatesFor('numismatica-identificar');
       <div class="container">
         <NumismaticaIdentifier idPrefix="page" collapseUntilFiltered={true} />
 
+        <h2 class="tips-title reveal">Cómo confirmar el tipo</h2>
         <div class="tips-grid">
           <article class="card-glass reveal">
             <h3>Compara el tamaño</h3>
@@ -80,11 +81,20 @@ const alternates = alternatesFor('numismatica-identificar');
     padding-bottom: 3rem;
     border-bottom: 1px solid var(--clr-border);
   }
+  .tips-title {
+    margin: 2.75rem 0 0;
+    font-family: var(--ff-heading);
+    font-size: clamp(1.5rem, 2.4vw, 1.95rem);
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -0.025em;
+    color: var(--clr-text);
+  }
   .tips-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--sp-6);
-    margin-top: 2rem;
+    margin-top: 1rem;
   }
   .tips-grid p {
     color: var(--clr-text-muted);

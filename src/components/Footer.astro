@@ -126,7 +126,16 @@ const legalLinks = [
   display: flex;
   flex-wrap: wrap;
   justify-content: flex-end;
-  gap: 0.9rem;
+  gap: 0.15rem 0.9rem;
+}
+.footer__meta-links a,
+.footer__legal-links a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding-inline: 0.15rem;
 }
 
 @media (max-width: 720px) {

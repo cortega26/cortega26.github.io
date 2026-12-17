@@ -97,6 +97,23 @@ Public section: `/es/numismatica/` (ES-only, like `/es/guias/`). Content source 
 - Routes: `numismaticaRouteGroups` in the data file, spread into `src/data/routes.ts`
   (imported with explicit `.ts` extension so Node-based tests can load `routes.ts`).
 
+## Accessibility & legibility guards
+
+- **12 px floor:** no `font-size` below `0.75rem` in numismatica templates,
+  `NumismaticaIdentifier`, `NumismaticaSectionNav` or `Navbar` (enforced by `tests/numismatica.mjs`).
+  Keep micro-labels at `0.75rem` or larger; use spacing/weight instead of shrinking type.
+- **Language switch:** numismatica pages are ES-only and pass `hideLangSwitch` to `Navbar`.
+  Global pages keep the switch with accessible names that start with the visible label
+  (`EN — Cambiar a inglés`, `ES — Cambiar a español`).
+- **Touch targets:** chips, subnav links, buttons, year navigation and footer links are at least
+  44 px in their interactive dimension; chart rows 40 px. Inline links inside sentences/figcaptions
+  are the only accepted exception.
+- **Error photos:** `errorPhotoDimensions` (in `src/data/numismatica.ts`) mirrors the native WebP
+  dimensions used for `<img width height>`; update it if a photo is replaced
+  (`tests/numismatica.mjs` compares it with the files).
+- **Heading order:** `/identificar/` tips live under `<h2>Cómo confirmar el tipo</h2>` with `h3`
+  cards. Axe should stay at 0 violations on the nine audited templates.
+
 ## Progressive enhancement (no-JS)
 
 - `BaseLayout.astro` loads `/assets/js/reveal-init.js` synchronously in `<head>`. It adds

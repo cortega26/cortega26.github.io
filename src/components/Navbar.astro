@@ -14,6 +14,8 @@ interface Props {
   ctaContactIntent?: string;
   ctaTrackLocation?: string;
   switchHref?: string;
+  /** Oculta el selector de idioma en secciones que solo existen en un idioma. */
+  hideLangSwitch?: boolean;
 }
 
 const {
@@ -26,6 +28,7 @@ const {
   ctaContactIntent = 'send_brief',
   ctaTrackLocation = 'navbar',
   switchHref,
+  hideLangSwitch = false,
 } = Astro.props;
 const ctaLabel = customCtaLabel ?? (lang === 'en' ? 'Start a project' : 'Inicia un proyecto');
 const resolvedCtaHref = ctaHref ?? '#contact';
@@ -78,16 +81,18 @@ const resolvedSwitchHref = switchHref ?? (lang === 'en' ? '/es/' : '/en/');
             <a class="navbar__link" href={item.href}>{item.label}</a>
           </li>
         ))}
-        <li>
-          <a
-            class="navbar__lang-switch"
-            href={resolvedSwitchHref}
-            hreflang={lang === 'en' ? 'es' : 'en'}
-            data-language-preference={lang === 'en' ? 'es' : 'en'}
-            aria-label={lang === 'en' ? 'Switch to Spanish' : 'Cambiar a inglés'}
-            title={lang === 'en' ? 'Ver en español' : 'View in English'}
-          >{switchLabel}</a>
-        </li>
+        {!hideLangSwitch && (
+          <li>
+            <a
+              class="navbar__lang-switch"
+              href={resolvedSwitchHref}
+              hreflang={lang === 'en' ? 'es' : 'en'}
+              data-language-preference={lang === 'en' ? 'es' : 'en'}
+              aria-label={lang === 'en' ? 'ES — Cambiar a español' : 'EN — Cambiar a inglés'}
+              title={lang === 'en' ? 'Ver en español' : 'View in English'}
+            >{switchLabel}</a>
+          </li>
+        )}
         <li>
           <a class="navbar__cta" href={resolvedCtaHref} data-track={ctaTrackName || undefined} data-track-loc={ctaTrackLocation} data-contact-intent={ctaContactIntent || undefined}>
             {ctaLabel}
@@ -102,9 +107,12 @@ const resolvedSwitchHref = switchHref ?? (lang === 'en' ? '/es/' : '/en/');
 .navbar__lang-switch {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
+  min-width: 40px;
+  min-height: 40px;
   padding: 0.42rem 0.65rem;
   font-family: var(--ff-label);
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   font-weight: 600;
   letter-spacing: 0.05em;
   text-transform: uppercase;
@@ -136,10 +144,18 @@ const resolvedSwitchHref = switchHref ?? (lang === 'en' ? '/es/' : '/en/');
 
 .navbar__brand-tag {
   font-family: var(--ff-label);
-  font-size: 0.62rem;
+  font-size: 0.75rem;
   font-weight: 500;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--clr-text-faint);
+}
+.navbar__brand {
+  min-height: 44px;
+}
+@media (max-width: 1100px) {
+  .navbar__brand-tag {
+    display: none;
+  }
 }
 </style>

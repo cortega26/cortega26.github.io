@@ -1,5 +1,23 @@
 # Changelog
 
+## 2026-12-17 — Numismática: accesibilidad, legibilidad y objetivos táctiles
+
+### Changed
+- **Piso tipográfico de 12 px:** todas las declaraciones `font-size` menores a `0.75rem` en las páginas de numismática, `NumismaticaIdentifier`, `NumismaticaSectionNav` y `Navbar` se elevaron a `0.75rem` (43 declaraciones). También suben `.section-eyebrow`, `.badge` y `.footer__tagline` globales. El hub, errores, glosario, fichas y demás plantillas quedan sin texto visible bajo 12 px (medido en navegador: 0 elementos).
+- **Switch de idioma:** las 8 plantillas de numismática (sección solo en español) pasan `hideLangSwitch` al `Navbar` y ya no muestran un botón «EN» que salía a la portada inglesa. Globalmente el `aria-label` incluye la etiqueta visible (`EN — Cambiar a inglés` / `ES — Cambiar a español`) para cumplir *label in name* (axe deja de marcar `label-content-name-mismatch` en todo el sitio). La etiqueta de marca del navbar se oculta bajo 1100 px para no comprimir el menú.
+- **Jerarquía en `/identificar/`:** se añade `<h2>Cómo confirmar el tipo</h2>` antes de las tarjetas de consejos, corrigiendo el salto h1→h3 (`heading-order`).
+- **Objetivos táctiles:** subnav, chips de errores/glosario, botones «Compartir resumen», enlaces de años vecinos, enlaces del footer (44×44 mín.), toggle de menú, skip link, botón de idioma y filas del gráfico de acuñación (40 px) amplían su área interactiva.
+- **Imágenes de errores:** nuevo `errorPhotoDimensions` en `src/data/numismatica.ts`; las 18 fotos de Wikimedia llevan `width`/`height` nativos (verificados contra el WebP) y `decoding="async"`, evitando saltos de layout.
+- **Identificador:** el botón de lista completa expone `aria-controls` hacia el `id` de la lista y `aria-expanded`.
+
+### Verified
+- axe-core (WCAG 2.0/2.1/2.2 A/AA + best-practice) sobre 9 plantillas: **0 violaciones** (antes: `label-content-name-mismatch` en todas y `heading-order` en identificar; `empty-table-header` ya corregido).
+- Sin overflow horizontal en 320, 360, 390, 768, 820 y 1024 px.
+- Objetivos táctiles restantes bajo 44 px son solo enlaces inline dentro de texto (excepción WCAG).
+
+### Tests
+- `tests/numismatica.mjs` (fuente + build) añade: dimensiones de fotos de error vs archivo, ausencia de `font-size` < 0.75rem en estilos de la sección/nav, `hideLangSwitch` en las 8 plantillas y switch global con etiqueta visible, `h2` en identificar, `aria-controls`/`aria-expanded` del identificador, `width`/`height` en imágenes de errores y áreas táctiles de 44 px.
+
 ## 2026-12-17 — Numismática: navegación estable, identificador compacto e índice de errores
 
 ### Added

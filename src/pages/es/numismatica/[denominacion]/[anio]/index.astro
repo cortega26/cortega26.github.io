@@ -152,7 +152,7 @@ const pageHeading = chiie
     <script is:inline src="/assets/js/numismatica-share.js" defer></script>
   </Fragment>
 
-  <Navbar lang="es" items={numismaticaPrimaryItems} ctaHref={`/es/numismatica/${d.slug}/`} ctaLabel={`Más ${d.label}`} />
+  <Navbar lang="es" items={numismaticaPrimaryItems} hideLangSwitch ctaHref={`/es/numismatica/${d.slug}/`} ctaLabel={`Más ${d.label}`} />
   <NumismaticaSectionNav current="catalogo" />
 
   <main id="main">
@@ -439,7 +439,7 @@ const pageHeading = chiie
     display: block;
     margin-bottom: 0.45rem;
     font-family: var(--ff-label);
-    font-size: 0.68rem;
+    font-size: 0.75rem;
     letter-spacing: 0.06em;
     text-transform: uppercase;
     color: var(--clr-text-faint);
@@ -482,7 +482,7 @@ const pageHeading = chiie
   }
   .verdict-option__values dt {
     font-family: var(--ff-label);
-    font-size: 0.62rem;
+    font-size: 0.75rem;
     letter-spacing: 0.05em;
     text-transform: uppercase;
     color: var(--clr-text-faint);
@@ -626,7 +626,7 @@ const pageHeading = chiie
     margin: 0.75rem 0;
   }
   .spec-list dt {
-    font-size: 0.72rem;
+    font-size: 0.75rem;
     text-transform: uppercase;
     letter-spacing: 0.06em;
     color: var(--clr-text-faint);
@@ -701,6 +701,9 @@ const pageHeading = chiie
     flex-wrap: wrap;
     margin-top: 0.75rem;
   }
+  .share-row :global(.btn) {
+    min-height: 44px;
+  }
   .share-nojs {
     margin: 0.75rem 0 0;
     color: var(--clr-text-faint);
@@ -735,6 +738,11 @@ const pageHeading = chiie
     gap: 1rem;
     margin-top: 2rem;
     font-weight: 600;
+  }
+  .year-nav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
   }
   @media (max-width: 900px) {
     .types-grid,
@@ -815,7 +823,7 @@ const pageHeading = chiie
       text-align: left;
       color: var(--clr-text-faint);
       font-family: var(--ff-label);
-      font-size: 0.7rem;
+      font-size: 0.75rem;
       letter-spacing: 0.04em;
       text-transform: uppercase;
     }

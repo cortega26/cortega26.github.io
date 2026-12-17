@@ -2,9 +2,11 @@
 import BaseLayout from '../../../../layouts/BaseLayout.astro';
 import Navbar from '../../../../components/Navbar.astro';
 import Footer from '../../../../components/Footer.astro';
+import NumismaticaSectionNav from '../../../../components/NumismaticaSectionNav.astro';
 import CoinPhoto from '../../../../components/CoinPhoto.astro';
 import GlossaryRef from '../../../../components/NumismaticaGlossaryRef.astro';
 import { alternatesFor } from '../../../../data/routes';
+import { numismaticaPrimaryItems } from '../../../../data/numismaticaNav';
 import {
   coinYearEntries,
   typePhotoMaxDisplayWidth,
@@ -27,14 +29,6 @@ const { denominacion } = Astro.params;
 const d: Denomination = denominationBySlug(denominacion as string);
 const canonical = `https://tooltician.com/es/numismatica/${d.slug}/`;
 const alternates = alternatesFor(`numismatica:${d.slug}`);
-
-const navItems = [
-  { href: '#tipos', label: 'Tipos' },
-  { href: '#acuna', label: 'Acuñación' },
-  { href: '#anos', label: 'Por año' },
-  { href: '/es/numismatica/errores/', label: 'Errores' },
-  { href: '/es/numismatica/', label: 'Catálogo' },
-];
 
 const entries = coinYearEntries().filter((e) => e.denomination.slug === d.slug);
 const allYears = d.types.flatMap((t) => t.years);
@@ -97,7 +91,8 @@ const itemListJsonLd = {
     <script type="application/ld+json" is:inline set:html={JSON.stringify(itemListJsonLd)} />
   </Fragment>
 
-  <Navbar lang="es" items={navItems} ctaHref="#anos" ctaLabel="Ver por año" />
+  <Navbar lang="es" items={numismaticaPrimaryItems} ctaHref="#anos" ctaLabel="Ver por año" />
+  <NumismaticaSectionNav current="catalogo" />
 
   <main id="main">
     <section class="den-hero">
@@ -135,7 +130,7 @@ const itemListJsonLd = {
         <h2 class="section-heading reveal">Tipos y variantes de cuño</h2>
         <div class="types-grid">
           {d.types.map((t, i) => (
-            <article class={`card-glass type-card reveal reveal-delay-${(i % 2) + 1}`}>
+            <article id={t.wcSlug} class={`card-glass type-card reveal reveal-delay-${(i % 2) + 1}`}>
               <CoinPhoto slug={t.wcSlug} class="type-photo" alt={'Moneda de ' + d.label + ' (' + t.era + '): anverso y reverso'} width={600} height={305} maxWidth={typePhotoMaxDisplayWidth[t.wcSlug]} />
               <p class="photo-note">Anverso y reverso de un ejemplar de {typePhotoYears[t.wcSlug]}; el diseño se mantuvo en los demás años del tipo.</p>
               <h3>{t.era}</h3>
@@ -307,6 +302,13 @@ const itemListJsonLd = {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--sp-6);
     margin-top: 1.5rem;
+  }
+  .types-grid .type-card {
+    scroll-margin-top: calc(var(--nav-height) + 44px + 1.25rem);
+  }
+  .types-grid .type-card:target {
+    border-color: var(--clr-accent);
+    box-shadow: 0 0 0 1px var(--clr-border-glow);
   }
   .spec-list {
     display: grid;

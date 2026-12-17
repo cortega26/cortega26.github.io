@@ -2,6 +2,7 @@
 import BaseLayout from '../../../../../layouts/BaseLayout.astro';
 import Navbar from '../../../../../components/Navbar.astro';
 import Footer from '../../../../../components/Footer.astro';
+import NumismaticaSectionNav from '../../../../../components/NumismaticaSectionNav.astro';
 import CoinPhoto from '../../../../../components/CoinPhoto.astro';
 import YearPhoto from '../../../../../components/YearPhoto.astro';
 import GlossaryRef from '../../../../../components/NumismaticaGlossaryRef.astro';
@@ -25,6 +26,7 @@ import {
   type CoinYearEntry,
 } from '../../../../../data/numismatica';
 import { alternatesFor } from '../../../../../data/routes';
+import { numismaticaPrimaryItems } from '../../../../../data/numismaticaNav';
 import '../../../../../styles/global.css';
 
 export function getStaticPaths() {
@@ -38,14 +40,6 @@ const { entry } = Astro.props as { entry: CoinYearEntry };
 const { denomination: d, year, variants, years } = entry;
 const canonical = `https://tooltician.com/es/numismatica/${d.slug}/${year}/`;
 const alternates = alternatesFor(`numismatica-year:${d.slug}-${year}`);
-
-const navItems = [
-  { href: '#valor', label: '¿Vale algo?' },
-  { href: '#variantes', label: 'Variantes' },
-  { href: '/es/numismatica/errores/', label: 'Errores' },
-  { href: `/es/numismatica/${d.slug}/`, label: d.label },
-  { href: '/es/numismatica/', label: 'Catálogo' },
-];
 
 const tier = valueTier(entry);
 let bestUsd: number | null = null;
@@ -158,7 +152,8 @@ const pageHeading = chiie
     <script is:inline src="/assets/js/numismatica-share.js" defer></script>
   </Fragment>
 
-  <Navbar lang="es" items={navItems} ctaHref={`/es/numismatica/${d.slug}/`} ctaLabel={`Más ${d.label}`} />
+  <Navbar lang="es" items={numismaticaPrimaryItems} ctaHref={`/es/numismatica/${d.slug}/`} ctaLabel={`Más ${d.label}`} />
+  <NumismaticaSectionNav current="catalogo" />
 
   <main id="main">
     <section class="year-hero">

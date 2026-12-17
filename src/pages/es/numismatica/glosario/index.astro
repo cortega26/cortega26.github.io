@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../../../layouts/BaseLayout.astro';
 import Navbar from '../../../../components/Navbar.astro';
+import NumismaticaSectionNav from '../../../../components/NumismaticaSectionNav.astro';
 import Footer from '../../../../components/Footer.astro';
 import { alternatesFor } from '../../../../data/routes';
 import {
@@ -9,18 +10,12 @@ import {
   gradeEquivalences,
   gradeTerms,
 } from '../../../../data/numismaticaGlossary';
+import { numismaticaPrimaryItems } from '../../../../data/numismaticaNav';
 import '../../../../styles/global.css';
 
 const canonical = 'https://tooltician.com/es/numismatica/glosario/';
 const alternates = alternatesFor('numismatica-glosario');
 
-const navItems = [
-  { href: '#grados', label: 'Grados' },
-  { href: '#terminos', label: 'Términos' },
-  { href: '/es/numismatica/conservacion/', label: 'Conservación' },
-  { href: '/es/numismatica/errores/', label: 'Errores' },
-  { href: '/es/numismatica/', label: 'Catálogo' },
-];
 
 const definedTermSetJsonLd = {
   '@context': 'https://schema.org',
@@ -60,7 +55,8 @@ const breadcrumbJsonLd = {
     <script type="application/ld+json" is:inline set:html={JSON.stringify(breadcrumbJsonLd)} />
   </Fragment>
 
-  <Navbar lang="es" items={navItems} ctaHref="/es/numismatica/" ctaLabel="Buscar mi moneda" />
+  <Navbar lang="es" items={numismaticaPrimaryItems} ctaHref="/es/numismatica/" ctaLabel="Buscar mi moneda" />
+  <NumismaticaSectionNav current="glosario" />
 
   <main id="main">
     <section class="glossary-hero">

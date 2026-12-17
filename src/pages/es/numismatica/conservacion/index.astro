@@ -1,22 +1,17 @@
 ---
 import BaseLayout from '../../../../layouts/BaseLayout.astro';
 import Navbar from '../../../../components/Navbar.astro';
+import NumismaticaSectionNav from '../../../../components/NumismaticaSectionNav.astro';
 import Footer from '../../../../components/Footer.astro';
 import GlossaryRef from '../../../../components/NumismaticaGlossaryRef.astro';
 import { conservationGrades, photos } from '../../../../data/numismatica';
 import { alternatesFor } from '../../../../data/routes';
+import { numismaticaPrimaryItems } from '../../../../data/numismaticaNav';
 import '../../../../styles/global.css';
 
 const canonical = 'https://tooltician.com/es/numismatica/conservacion/';
 const alternates = alternatesFor('numismatica-conservacion');
 
-const navItems = [
-  { href: '#estados', label: 'Estados' },
-  { href: '#cuidado', label: 'Cómo cuidarla' },
-  { href: '/es/numismatica/errores/', label: 'Errores' },
-  { href: '/es/numismatica/glosario/', label: 'Glosario' },
-  { href: '/es/numismatica/', label: 'Catálogo' },
-];
 ---
 <BaseLayout
   title="Estados de conservación de monedas chilenas: guía práctica | Tooltician"
@@ -25,7 +20,8 @@ const navItems = [
   canonical={canonical}
   alternates={alternates}
 >
-  <Navbar lang="es" items={navItems} ctaHref="/es/numismatica/" ctaLabel="Ir al catálogo" />
+  <Navbar lang="es" items={numismaticaPrimaryItems} ctaHref="/es/numismatica/" ctaLabel="Ir al catálogo" />
+  <NumismaticaSectionNav current="conservacion" />
 
   <main id="main">
     <section class="page-hero">

@@ -2,6 +2,7 @@
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import Navbar from '../../../components/Navbar.astro';
 import Footer from '../../../components/Footer.astro';
+import NumismaticaSectionNav from '../../../components/NumismaticaSectionNav.astro';
 import NumismaticaIdentifier from '../../../components/NumismaticaIdentifier.astro';
 import CoinPhoto from '../../../components/CoinPhoto.astro';
 import GlossaryRef from '../../../components/NumismaticaGlossaryRef.astro';
@@ -22,18 +23,11 @@ import {
   valueTier,
   yearPhotos,
 } from '../../../data/numismatica';
+import { numismaticaPrimaryItems } from '../../../data/numismaticaNav';
 import '../../../styles/global.css';
 
 const canonical = 'https://tooltician.com/es/numismatica/';
 const alternates = alternatesFor('numismatica-hub');
-
-const navItems = [
-  { href: '#denominaciones', label: 'Denominaciones' },
-  { href: '#buscador', label: 'Buscar por año' },
-  { href: '#identificar', label: 'Identificar' },
-  { href: '/es/numismatica/errores/', label: 'Errores' },
-  { href: '#faq', label: 'FAQ' },
-];
 
 const entries = coinYearEntries();
 const minCatalogYear = Math.min(...entries.map((e) => e.year));
@@ -182,7 +176,8 @@ const breadcrumbJsonLd = {
     <script type="application/ld+json" is:inline set:html={JSON.stringify(breadcrumbJsonLd)} />
   </Fragment>
 
-  <Navbar lang="es" items={navItems} ctaHref="#buscador" ctaLabel="Buscar mi moneda" />
+  <Navbar lang="es" items={numismaticaPrimaryItems} ctaHref="#buscador" ctaLabel="Buscar mi moneda" />
+  <NumismaticaSectionNav current="catalogo" />
 
   <main id="main">
     <section class="num-hero" id="hero">

@@ -11,8 +11,10 @@
     var count = root.querySelector('[data-id-count]');
     var empty = root.querySelector('[data-id-empty]');
     var reset = root.querySelector('[data-id-reset]');
+    var toggle = root.querySelector('[data-id-toggle]');
     var collapse = root.dataset.collapseUntilFiltered === 'true';
     var items = Array.prototype.slice.call(list.querySelectorAll('li'));
+    var expanded = false;
 
     function apply() {
       var active = !!(color.value || size.value || motif.value);
@@ -26,14 +28,20 @@
         li.style.display = ok ? '' : 'none';
         if (ok) visible++;
       });
-      var hideList = visible === 0 || (collapse && !active);
+      var hideList = visible === 0 || (collapse && !active && !expanded);
       list.hidden = hideList;
       if (reset) reset.hidden = !active;
+      if (toggle) {
+        toggle.hidden = !collapse || active;
+        toggle.textContent = expanded ? 'Ocultar lista' : 'Ver los ' + items.length + ' tipos';
+        toggle.setAttribute('aria-expanded', String(!active && expanded));
+      }
       if (empty) {
         if (!active && collapse) {
           empty.hidden = false;
-          empty.textContent =
-            'Elige color, tamaño o motivo para ver los tipos candidatos entre los ' + items.length + ' del catálogo.';
+          empty.textContent = expanded
+            ? 'Lista completa de tipos del catálogo. Cada uno abre su ficha dentro de la denominación.'
+            : 'Elige color, tamaño o motivo para ver los tipos candidatos entre los ' + items.length + ' del catálogo, o muestra la lista completa.';
         } else if (active && visible === 0) {
           empty.hidden = false;
           empty.textContent =
@@ -57,11 +65,18 @@
     [color, size, motif].forEach(function (el) {
       if (el) el.addEventListener('change', apply);
     });
+    if (toggle) {
+      toggle.addEventListener('click', function () {
+        expanded = !expanded;
+        apply();
+      });
+    }
     if (reset) {
       reset.addEventListener('click', function () {
         color.value = '';
         size.value = '';
         motif.value = '';
+        expanded = false;
         apply();
         if (color.focus) color.focus();
       });

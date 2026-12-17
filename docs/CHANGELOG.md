@@ -1,5 +1,18 @@
 # Changelog
 
+## 2026-12-17 — Numismática: navegación estable, identificador compacto e índice de errores
+
+### Added
+- **Subnav fija de sección** (`NumismaticaSectionNav.astro` + `src/data/numismaticaNav.ts`): las 8 plantillas de numismática comparten ahora el mismo ítem principal («Numismática») y una barra fija bajo el navbar con las seis secciones (`Catálogo`, `Identificar`, `Errores`, `Conservación`, `Glosario`, `Metodología`) y `aria-current="page"`. Desaparecen los `navItems` distintos por página. La subnav reserva su franja con `main { padding-top: 44px }` y compensa los anclajes (`scroll-margin-top` con la altura de subnav).
+- **Índice persistente en errores:** los chips de casos y secciones salen del hero a una barra `position: sticky` justo bajo la subnav, en una sola fila con scroll horizontal en pantallas estrechas; en escritorio (≥1024 px) caben los 10 chips. Los anclas de casos y subsecciones compensan la barra fija.
+- **Identificador más útil:** `/identificar/` arranca plegado (la página móvil pasa de ~6.600 px a ~2.900 px), con botón «Ver los 24 tipos» / «Ocultar lista» y «Limpiar filtros». Cada resultado enlaza a la ficha exacta del tipo (`/es/numismatica/1-peso/#3381-1-peso`); las tarjetas de tipo en la página de denominación llevan `id` y resaltado `:target`.
+
+### Changed
+- El identificador deja de mostrar 24 tarjetas antes de filtrar en `/identificar/` y en el hub; el fallback sin JS sigue mostrando la lista completa y enlazando a cada tipo.
+
+### Tests
+- `tests/numismatica.mjs` (fuente + build) comprueba: subnav compartida con seis enlaces y un solo activo por plantilla, navbar principal consistente, página de errores con barra sticky y anclas, identificador plegado con toggle y enlaces a anclas existentes.
+
 ## 2026-12-17 — Numismática: veredicto dual para la variante CHIIE ($50 2008 y 2009)
 
 ### Added

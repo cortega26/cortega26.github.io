@@ -1,22 +1,17 @@
 ---
 import BaseLayout from '../../../../layouts/BaseLayout.astro';
 import Navbar from '../../../../components/Navbar.astro';
+import NumismaticaSectionNav from '../../../../components/NumismaticaSectionNav.astro';
 import Footer from '../../../../components/Footer.astro';
 import GlossaryRef from '../../../../components/NumismaticaGlossaryRef.astro';
 import { coinErrors, coinYearEntries, denominations, photos, PRICE_EXCHANGE_CLP_PER_USD, PRICE_REF_DATE, PRICE_SOURCE_LABEL } from '../../../../data/numismatica';
 import { alternatesFor } from '../../../../data/routes';
+import { numismaticaPrimaryItems } from '../../../../data/numismaticaNav';
 import '../../../../styles/global.css';
 
 const canonical = 'https://tooltician.com/es/numismatica/metodologia/';
 const alternates = alternatesFor('numismatica-metodologia');
 
-const navItems = [
-  { href: '#fuentes', label: 'Fuentes' },
-  { href: '#valores', label: 'Valores' },
-  { href: '#fotos', label: 'Fotografías' },
-  { href: '/es/numismatica/glosario/', label: 'Glosario' },
-  { href: '/es/numismatica/', label: 'Catálogo' },
-];
 
 const photoList = Object.values(photos);
 const errorPhotoList = coinErrors.flatMap((e) => e.photos ?? []);
@@ -36,7 +31,8 @@ const mintageByDenomination = denominations.map((d) => {
   canonical={canonical}
   alternates={alternates}
 >
-  <Navbar lang="es" items={navItems} ctaHref="/es/numismatica/" ctaLabel="Ir al catálogo" />
+  <Navbar lang="es" items={numismaticaPrimaryItems} ctaHref="/es/numismatica/" ctaLabel="Ir al catálogo" />
+  <NumismaticaSectionNav current="metodologia" />
 
   <main id="main">
     <section class="page-hero">

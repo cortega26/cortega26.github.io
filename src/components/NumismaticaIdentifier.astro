@@ -36,6 +36,7 @@ const candidates = denominations.flatMap((d) =>
     label: d.label,
     name: d.name,
     era: t.era,
+    wcSlug: t.wcSlug,
     diameterMm: t.diameterMm,
     color: t.color,
     motif: t.motif,
@@ -71,12 +72,15 @@ const candidates = denominations.flatMap((d) =>
 
   <div class="identifier__status" data-js-only>
     <p class="identifier__count" data-id-count aria-live="polite"></p>
-    <button type="button" class="identifier__reset" data-id-reset hidden>Limpiar filtros</button>
+    <div class="identifier__actions">
+      <button type="button" class="identifier__toggle" data-id-toggle hidden>Ver los {candidates.length} tipos</button>
+      <button type="button" class="identifier__reset" data-id-reset hidden>Limpiar filtros</button>
+    </div>
   </div>
   <p class="identifier__empty" data-id-empty hidden data-js-only></p>
   <p class="identifier__nojs" data-nojs>
     Los filtros por color, tamaño y motivo necesitan JavaScript. Abajo está la lista completa de
-    tipos del catálogo; cada uno enlaza a su denominación.
+    tipos del catálogo; cada uno enlaza a su ficha dentro de la denominación.
   </p>
 
   <ul class="identifier__list" data-id-list>
@@ -86,14 +90,14 @@ const candidates = denominations.flatMap((d) =>
         data-size={sizeBucket(c.diameterMm)}
         data-motif={c.motif}
       >
-        <a href={`/es/numismatica/${c.denominationSlug}/`}>
+        <a href={`/es/numismatica/${c.denominationSlug}/#${c.wcSlug}`}>
           <span class="identifier__item-head">
             <strong class="identifier__item-value">{c.label}</strong>
             <span class="identifier__item-era">{c.era}</span>
           </span>
           <span class="identifier__item-name">{c.name}</span>
           <span class="identifier__item-specs">{c.diameterMm} mm · {colorLabels[c.color]} · {motifLabels[c.motif]}</span>
-          <span class="identifier__item-action" aria-hidden="true">Ver catálogo →</span>
+          <span class="identifier__item-action" aria-hidden="true">Ver ficha del tipo →</span>
         </a>
       </li>
     ))}
@@ -173,6 +177,13 @@ const candidates = denominations.flatMap((d) =>
     line-height: 1.5;
     color: var(--clr-text-muted);
   }
+  .identifier__actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .identifier__toggle,
   .identifier__reset {
     min-height: 44px;
     padding: 0.4rem 0.8rem;
@@ -186,10 +197,12 @@ const candidates = denominations.flatMap((d) =>
     cursor: pointer;
     transition: border-color var(--dur-fast), background var(--dur-fast);
   }
+  .identifier__toggle:hover,
   .identifier__reset:hover {
     border-color: var(--clr-accent);
     background: rgb(212 174 84 / 8%);
   }
+  .identifier__toggle[hidden],
   .identifier__reset[hidden] {
     display: none;
   }

@@ -354,6 +354,63 @@ assert(
     fichaTemplate.includes('overflow-x: auto;'),
 );
 
+// ─── Stable section navigation, identifier and errors index ─────────────────
+
+console.log('\n── Numismática: navegación estable e identificador');
+const subnavPages = [
+  ['src/pages/es/numismatica/index.astro', 'catalogo'],
+  ['src/pages/es/numismatica/[denominacion]/index.astro', 'catalogo'],
+  ['src/pages/es/numismatica/[denominacion]/[anio]/index.astro', 'catalogo'],
+  ['src/pages/es/numismatica/identificar/index.astro', 'identificar'],
+  ['src/pages/es/numismatica/errores/index.astro', 'errores'],
+  ['src/pages/es/numismatica/conservacion/index.astro', 'conservacion'],
+  ['src/pages/es/numismatica/glosario/index.astro', 'glosario'],
+  ['src/pages/es/numismatica/metodologia/index.astro', 'metodologia'],
+];
+assert(
+  'every numismatica page uses the shared primary item and its section subnav (no per-page navItems)',
+  subnavPages.every(([rel, key]) => {
+    const src = read(rel) || '';
+    return (
+      src.includes(`<NumismaticaSectionNav current="${key}" />`) &&
+      src.includes('items={numismaticaPrimaryItems}') &&
+      !src.includes('const navItems')
+    );
+  }),
+);
+const navData = read('src/data/numismaticaNav.ts') || '';
+const sectionNavSrc = read('src/components/NumismaticaSectionNav.astro') || '';
+assert(
+  'section subnav defines the six stable links, active aria-current and fixed-bar offset',
+  ['/es/numismatica/', '/es/numismatica/identificar/', '/es/numismatica/errores/', '/es/numismatica/conservacion/', '/es/numismatica/glosario/', '/es/numismatica/metodologia/'].every((href) =>
+    navData.includes(`href: '${href}'`),
+  ) &&
+    sectionNavSrc.includes("aria-current={item.key === current ? 'page' : undefined}") &&
+    sectionNavSrc.includes('top: var(--nav-height)') &&
+    sectionNavSrc.includes(':global(body:has(.num-subnav) main)'),
+);
+const identifierSrc = read('src/components/NumismaticaIdentifier.astro') || '';
+const identifierJs = read('public/assets/js/numismatica-identifier.js') || '';
+assert(
+  'identifier links to the exact type anchor and ships a show-all toggle',
+  identifierSrc.includes('href={`/es/numismatica/${c.denominationSlug}/#${c.wcSlug}`}') &&
+    identifierSrc.includes('Ver ficha del tipo') &&
+    identifierSrc.includes('data-id-toggle') &&
+    identifierJs.includes('data-id-toggle') &&
+    identifierJs.includes('expanded = !expanded') &&
+    (read('src/pages/es/numismatica/identificar/index.astro') || '').includes('collapseUntilFiltered={true}') &&
+    (read('src/pages/es/numismatica/[denominacion]/index.astro') || '').includes('id={t.wcSlug}'),
+);
+const erroresSrc = read('src/pages/es/numismatica/errores/index.astro') || '';
+assert(
+  'errors page has a sticky in-page index under the subnav with adjusted anchor offsets',
+  erroresSrc.includes('class="error-index-bar"') &&
+    erroresSrc.includes('position: sticky;') &&
+    erroresSrc.includes('top: calc(var(--nav-height) + 44px)') &&
+    erroresSrc.includes('aria-label="Índice de errores"') &&
+    erroresSrc.includes('scroll-margin-top: calc(var(--nav-height) + 44px + 5rem)'),
+);
+
 // ─── Built output ───────────────────────────────────────────────────────────
 
 if (BUILT) {
@@ -635,6 +692,64 @@ if (BUILT) {
       'Fotos con permiso',
       '/es/numismatica/#aportar',
     ].every((needle) => erroresPage.includes(needle)),
+  );
+
+  const subnavLinks = (rel) => {
+    const block = ((read(rel) || '').match(/<nav class="num-subnav"[\s\S]*?<\/nav>/) || [''])[0];
+    return [...block.matchAll(/<a class="num-subnav__link" href="([^"]+)"([^>]*)>([^<]+)<\/a>/g)].map((m) => ({
+      href: m[1],
+      active: m[2].includes('aria-current="page"'),
+      label: m[3].trim(),
+    }));
+  };
+  const navChecks = [
+    ['dist/es/numismatica/index.html', 'Catálogo'],
+    ['dist/es/numismatica/1-peso/index.html', 'Catálogo'],
+    ['dist/es/numismatica/50-pesos/2008/index.html', 'Catálogo'],
+    ['dist/es/numismatica/identificar/index.html', 'Identificar'],
+    ['dist/es/numismatica/errores/index.html', 'Errores'],
+    ['dist/es/numismatica/conservacion/index.html', 'Conservación'],
+    ['dist/es/numismatica/glosario/index.html', 'Glosario'],
+    ['dist/es/numismatica/metodologia/index.html', 'Metodología'],
+  ];
+  const navResults = navChecks.map(([rel, activeLabel]) => {
+    const links = subnavLinks(rel);
+    return { rel, count: links.length, activeLabel: links.find((l) => l.active)?.label, expected: activeLabel };
+  });
+  assert(
+    '[built] every numismatica page type renders the same six-link subnav with exactly one active section',
+    navResults.every((r) => r.count === 6 && r.activeLabel === r.expected),
+    JSON.stringify(navResults.filter((r) => r.count !== 6 || r.activeLabel !== r.expected)),
+  );
+  assert(
+    '[built] primary navbar is consistent across pages (only Numismática section item)',
+    navChecks.every(([rel]) => {
+      const block = ((read(rel) || '').match(/<nav class="navbar"[\s\S]*?<\/nav>/) || [''])[0];
+      const labels = [...block.matchAll(/<a class="navbar__link" href="([^"]+)"[^>]*>([^<]+)<\/a>/g)].map((m) => m[2].trim());
+      return JSON.stringify(labels) === JSON.stringify(['Numismática']);
+    }),
+  );
+
+  const identPage = read('dist/es/numismatica/identificar/index.html') || '';
+  const identJsBuilt = read('dist/assets/js/numismatica-identifier.js') || '';
+  assert(
+    '[built] identifier page starts collapsed and exposes exact type anchors + show-all toggle',
+    identPage.includes('data-collapse-until-filtered="true"') &&
+      identPage.includes('data-id-toggle') &&
+      identPage.includes('Ver los 24 tipos') &&
+      identPage.includes('href="/es/numismatica/1-peso/#3381-1-peso"') &&
+      identPage.includes('Ver ficha del tipo') &&
+      identJsBuilt.includes('data-id-toggle') &&
+      identJsBuilt.includes('expanded = !expanded') &&
+      (read('dist/es/numismatica/1-peso/index.html') || '').includes('id="3381-1-peso"'),
+  );
+  assert(
+    '[built] errors page renders the sticky index bar with case and section anchors',
+    erroresPage.includes('class="error-index-bar"') &&
+      erroresPage.includes('aria-label="Índice de errores"') &&
+      erroresPage.includes('href="#chiie"') &&
+      erroresPage.includes('href="#tipos-errores"') &&
+      erroresPage.includes('href="#no-es-error"'),
   );
 
   const sitemap = read('dist/sitemap-0.xml') || read('dist/sitemap.xml') || '';

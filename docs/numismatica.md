@@ -61,6 +61,18 @@ Public section: `/es/numismatica/` (ES-only, like `/es/guias/`). Content source 
 
 ## Structure
 
+- **Navigation:** every numismatica page passes `numismaticaPrimaryItems` (only
+  «Numismática») to `Navbar` and renders `<NumismaticaSectionNav current="…" />` right after
+  it. The subnav is fixed under the navbar (`top: var(--nav-height)`, 44 px) and the six
+  links live in `src/data/numismaticaNav.ts` (`catalogo`, `identificar`, `errores`,
+  `conservacion`, `glosario`, `metodologia`). Catalog pages (hub, denomination, year fiche)
+  use `current="catalogo"`. `NumismaticaSectionNav` adds `main { padding-top: 44px }` and
+  re-bases `scroll-margin-top` for `[id]` targets; the errors page overrides it to also clear
+  its sticky `.error-index-bar` (+5rem).
+- **Identifier:** `NumismaticaIdentifier` is collapsed until a filter is applied on both the
+  hub and `/identificar/`; a `data-id-toggle` button expands the full type list. Each result
+  links to `/es/numismatica/<slug>/#<wcSlug>`, so denomination type cards must keep their
+  `id={t.wcSlug}` and `.type-card` scroll offset.
 - Hub `index.astro`: denomination grid, year search (denomination-dependent year options,
   URL state `?denominacion=&anio=`, disabled submit until a selection, “Ver todas las fichas”
   link for single-denomination filters), visual identifier, low-mintage featured list, FAQ,

@@ -981,6 +981,22 @@ if (BUILT) {
       !mintageFiche.includes('Fuente: World Coins Catalog') &&
       !mintageFiche.includes('Acuñación oficial —'),
   );
+  const answerFactsIdx = mintageFiche.indexOf('class="verdict-facts"');
+  const introIdx = mintageFiche.indexOf('De la gran moneda plateada');
+  const tableCaptionIdx = mintageFiche.indexOf('Valores referenciales por variante y grado');
+  assert(
+    '[built] year fiche answers first: verdict facts precede the denomination intro and the values table',
+    answerFactsIdx > 0 &&
+      introIdx > answerFactsIdx &&
+      tableCaptionIdx > introIdx &&
+      mintageFiche.includes('Ref. UNC') &&
+      mintageFiche.includes('≈ $14.500') &&
+      mintageFiche.includes('US$ 14,09') &&
+      mintageFiche.includes('400.000') &&
+      mintageFiche.includes('Variantes') &&
+      chiiePage.includes('Acuñación · tipo común') &&
+      chiiePage.includes('10.000.000'),
+  );
   const fiche10_2023 = read('dist/es/numismatica/10-pesos/2023/index.html') || '';
   const fiche50_2023 = read('dist/es/numismatica/50-pesos/2023/index.html') || '';
   const fiche500_2023 = read('dist/es/numismatica/500-pesos/2023/index.html') || '';

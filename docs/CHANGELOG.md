@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-17 — Numismática: ficha de año con la respuesta primero (P2-2)
+
+### Changed
+- **Orden de la ficha:** el título ya no va seguido de la introducción genérica de la denominación. La tarjeta de veredicto abre la página y, para el tipo común, suma una fila de hechos clave (`.verdict-facts`): referencia UNC (CLP aproximado + USD original), acuñación con su fuente y número de variantes/KM. En las fichas con error CHIIE se añade el hecho «Acuñación · tipo común» bajo el veredicto dual. La introducción de la denominación se muestra después del veredicto y antes de la tabla de valores.
+- En móvil, la fila de hechos se apila en una columna (sin texto bajo 12 px).
+
+### Tests
+- `tests/numismatica.mjs --built` comprueba el orden real en el HTML: `.verdict-facts` → introducción de la denominación → tabla de valores, con la referencia UNC y la acuñación presentes en los hechos, y el hecho de acuñación del tipo común en la ficha CHIIE.
+
 ## 2026-12-17 — Numismática: acuñaciones de Numista como catálogo secundario (cobertura 202/208)
 
 ### Added

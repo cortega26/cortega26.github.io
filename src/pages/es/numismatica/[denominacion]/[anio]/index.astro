@@ -199,9 +199,6 @@ const pageHeading = chiie
         <span class="section-eyebrow reveal">Moneda de {d.label} · {year}</span>
         <h1 class="section-title enter-now enter-now--delay-1">{pageHeading}</h1>
         <div class="divider reveal"></div>
-        <p class="section-subtitle reveal reveal-delay-2">
-          {d.intro}
-        </p>
       </div>
     </section>
 
@@ -240,6 +237,12 @@ const pageHeading = chiie
                   </p>
                 </article>
               </div>
+              <dl class="verdict-facts">
+                <div>
+                  <dt>Acuñación · tipo común</dt>
+                  <dd>{mintageSummary}{hasMintage && <small>{mintageSourceLabels.join(', ')}</small>}</dd>
+                </div>
+              </dl>
               <figure class="chiie-figure">
                 <CoinPhoto
                   slug="6853-50-pesos-error-chiie"
@@ -258,6 +261,20 @@ const pageHeading = chiie
             <>
               <h2>{tier.label}</h2>
               <p>{tier.detail}</p>
+              <dl class="verdict-facts">
+                <div>
+                  <dt>Ref. <GlossaryRef id="unc" /></dt>
+                  <dd>{money(bestUsd)}{bestUsd !== null && <small>{formatUSDRef(bestUsd)}</small>}</dd>
+                </div>
+                <div>
+                  <dt>Acuñación</dt>
+                  <dd>{mintageSummary}{hasMintage && <small>{mintageSourceLabels.join(', ')}</small>}</dd>
+                </div>
+                <div>
+                  <dt>Variantes</dt>
+                  <dd>{variants.length} · KM {variants.map((v) => v?.km).join(', ')}</dd>
+                </div>
+              </dl>
             </>
           )}
           <p class="verdict-note">
@@ -274,6 +291,8 @@ const pageHeading = chiie
             El botón para compartir necesita JavaScript; puedes copiar la dirección de esta página.
           </p>
         </div>
+
+        <p class="section-subtitle fiche-intro reveal">{d.intro}</p>
 
         <div class="card-glass table-wrap fiche-values reveal reveal-delay-1">
           <table class="fiche-table">
@@ -586,6 +605,40 @@ const pageHeading = chiie
     margin-top: 1rem;
     font-size: 0.88rem;
   }
+  .verdict-facts {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.5rem;
+    margin: 0.7rem 0 0.6rem;
+    padding-top: 0.65rem;
+    border-top: 1px solid var(--clr-border);
+  }
+  .verdict-facts dt {
+    font-family: var(--ff-label);
+    font-size: 0.75rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--clr-text-faint);
+  }
+  .verdict-facts dd {
+    margin: 0.15rem 0 0;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--clr-text);
+    font-variant-numeric: tabular-nums;
+  }
+  .verdict-facts dd small {
+    display: block;
+    margin-top: 0.1rem;
+    font-family: var(--ff-label);
+    font-size: 0.75rem;
+    font-weight: 400;
+    color: var(--clr-text-faint);
+  }
+  .fiche-intro {
+    max-width: 70ch;
+    margin: 0 0 1.25rem;
+  }
   .table-wrap {
     padding: 0.5rem 1.25rem;
     overflow-x: auto;
@@ -854,6 +907,9 @@ const pageHeading = chiie
       font-size: 1.45rem;
     }
     .verdict-compare {
+      grid-template-columns: 1fr;
+    }
+    .verdict-facts {
       grid-template-columns: 1fr;
     }
     .fiche-values {

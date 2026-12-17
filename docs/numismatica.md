@@ -158,7 +158,10 @@ Public section: `/es/numismatica/` (ES-only, like `/es/guias/`). Content source 
   link for single-denomination filters), visual identifier, low-mintage featured list, FAQ,
   moderated corrections form (existing Formspree endpoint, subject-tagged).
 - `[denominacion]/index.astro`: types, mintage chart, per-year table.
-- `[denominacion]/[anio]/index.astro`: per-year fiche (variants table, value tier, checklist).
+- `[denominacion]/[anio]/index.astro`: per-year fiche, answer-first (verdict tier with
+  `.verdict-facts` summary — Ref. UNC, mintage with source, variants/KM — right under the
+  heading; the denomination intro follows the verdict, then the variants table, checklist).
+  CHIIE fichas add an «Acuñación · tipo común» fact under the dual verdict.
 - Static subpages: `errores/`, `conservacion/identificar/`, `metodologia/`, `glosario/`.
   `errores/` renders `coinErrors` with two groups: foto-backed cases
   (`coinPhoto` for the WCC CHIIE image; `photos` under `public/images/numismatica/errores/`

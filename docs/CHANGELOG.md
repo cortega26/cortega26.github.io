@@ -13,6 +13,9 @@
 - Specific-year photographs for 197 of 208 fichas (sourced via image search from numismatic catalogues and marketplaces, mismatches audited out), shown on each year fiche and as thumbnails in the denomination year table.
 - `tests/numismatica.mjs` invariants wired into `npm test` (source + built modes); footer link (ES).
 
+### Fixed
+- Rebuilt all 25 per-type coin photo pairs from clean Foronum originals via `scripts/sync-numismatica-photos.mjs` (`npm run photos:sync`): removed dark/blocky alpha halos and codec noise, inpainted the red inspection ellipse from the CHIIE photo (lettering preserved), and added `npm run photos:check` to `npm test`. Low-resolution 2025 $100 photo is no longer upscaled.
+
 ## 2026-12-07 — Remote Fit Report proposal and analytics policy repair
 
 ### Added

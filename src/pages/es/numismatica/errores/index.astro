@@ -55,8 +55,8 @@ const notErrors = coinErrors.filter((e) => e.kind === 'no-es-error');
               <p>{e.detail}</p>
               {e.anchor === 'chiie' && (
                 <figure class="error-photo">
-                  <CoinPhoto slug="6853-50-pesos-error-chiie" alt="Moneda chilena de $50 de 2008 con la leyenda CHIIE marcada en rojo, anverso y reverso" width={600} height={290} />
-                  <figcaption>Ejemplo documentado (2008): «CHIIE» en lugar de «CHILE», marcado en rojo.</figcaption>
+                  <CoinPhoto slug="6853-50-pesos-error-chiie" alt="Moneda chilena de $50 de 2008 con la leyenda CHIIE en el anverso, anverso y reverso" width={600} height={290} />
+                  <figcaption>Ejemplo documentado (2008): el anverso dice «CHIIE» en lugar de «CHILE».</figcaption>
                 </figure>
               )}
               <p class="error-value"><strong>En la práctica:</strong> {e.collectible}</p>

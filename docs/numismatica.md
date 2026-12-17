@@ -19,9 +19,17 @@ Public section: `/es/numismatica/` (ES-only, like `/es/guias/`). Content source 
   `PRICE_REF_DATE` label, then re-run `npm run build && npm test`.
 - **Photos:** every type (plus the CHIIE variety) has an obverse+reverse reference photo in
   `public/images/numismatica/tipos/<wcSlug>.{avif,webp}` (AVIF with WebP fallback via
-  `CoinPhoto.astro`), cut out onto transparent backgrounds shown on white plates;
-  `typePhotos` maps wcSlug -> path and `typePhotoYears` records the photographed specimen's
-  year. Most year fichas also have a specific-year photo (`public/images/numismatica/anos/`,
+  `CoinPhoto.astro`), transparent cutouts shown on white plates; `typePhotos` maps
+  wcSlug -> path and `typePhotoYears` records the photographed specimen's year. These files
+  are generated from the credited World Coins Catalog (Foronum) originals with
+  `npm run photos:sync` (`scripts/sync-numismatica-photos.mjs`): it downloads each
+  `sourceUrl` original, clears the faint alpha-1..15 fringe, removes stray alpha islands,
+  inpaints the red inspection ellipse from the CHIIE photo without touching the “CHIIE”
+  lettering, and re-encodes both formats with high-quality alpha. Do not hand-replace them
+  with re-encoded copies; `npm run photos:check` (also in `npm test`) audits alpha edges,
+  components, dimensions and the CHIIE cleanup. The 2025 $100 original is only 381×198, so
+  `typePhotoMaxDisplayWidth` caps its rendered width instead of upscaling it.
+  Most year fichas also have a specific-year photo (`public/images/numismatica/anos/`,
   via `YearPhoto.astro`; `yearPhotos`/`yearPhotoSources` in the data file), sourced from
   public numismatic catalogues/marketplaces through image search — audit any new candidate
   visually (denomination AND year digits) before assigning it. Credits for all photos are
@@ -43,3 +51,5 @@ Public section: `/es/numismatica/` (ES-only, like `/es/guias/`). Content source 
 2. For a new type, add a `CoinType` with its World Coins Catalog `sourceUrl`.
 3. Run `node tests/numismatica.mjs` — route-group coverage for new year pages is asserted.
 4. New photos: verify license on Commons, resize to ≤1000 px, add a `PhotoCredit` entry.
+   For a new type photo, add its `sourceUrl` and run
+   `npm run photos:sync -- --only <wcSlug>`; then `npm run photos:check`.

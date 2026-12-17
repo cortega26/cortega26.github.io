@@ -12,9 +12,11 @@
     "preview": "astro preview",
     "check": "astro check",
     "check:prod": "node scripts/check-production.mjs",
-    "test": "node tests/run.js && node tests/analytics-service-funnel.mjs && node tests/analytics-guard.mjs && node tests/analytics-intake-attribution.mjs && node tests/case-studies-invariants.mjs && node tests/root-language-decision.mjs && node tests/script-guards.mjs && node tests/numismatica.mjs && node tests/remote-fit-report.mjs && node scripts/generate-og.mjs --lang=en --check && node scripts/generate-og.mjs --lang=es --check && node tests/contrapeso-memorial-fallback.mjs && node tests/run.js --built && node tests/numismatica.mjs --built && node tests/sitemap-i18n.mjs && node tests/blog-language-switch.mjs && node tests/htw-snapshot.mjs && node tests/behavioral.mjs",
+    "test": "node tests/run.js && node tests/analytics-service-funnel.mjs && node tests/analytics-guard.mjs && node tests/analytics-intake-attribution.mjs && node tests/case-studies-invariants.mjs && node tests/root-language-decision.mjs && node tests/script-guards.mjs && node tests/numismatica.mjs && node scripts/sync-numismatica-photos.mjs --check && node tests/remote-fit-report.mjs && node scripts/generate-og.mjs --lang=en --check && node scripts/generate-og.mjs --lang=es --check && node tests/contrapeso-memorial-fallback.mjs && node tests/run.js --built && node tests/numismatica.mjs --built && node tests/sitemap-i18n.mjs && node tests/blog-language-switch.mjs && node tests/htw-snapshot.mjs && node tests/behavioral.mjs",
     "test:htw": "node tests/htw-snapshot.mjs",
     "test:links": "node scripts/check-links-seo.js",
+    "photos:sync": "node scripts/sync-numismatica-photos.mjs",
+    "photos:check": "node scripts/sync-numismatica-photos.mjs --check",
     "astro": "astro",
     "support:dev": "astro dev --root support",
     "support:build": "node support/generate-og.mjs && astro build --root support",
@@ -33,6 +35,7 @@
     "@astrojs/sitemap": "^3.2.0",
     "@playwright/test": "^1.60.0",
     "astro": "^7.4.7",
+    "sharp": "^0.35.5",
     "typescript": "^6.0.3"
   }
 }

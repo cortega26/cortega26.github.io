@@ -9,15 +9,25 @@ interface Props {
   width?: number;
   height?: number;
   loading?: 'lazy' | 'eager';
+  /** Ancho nativo máximo para no ampliar originales de baja resolución. */
+  maxWidth?: number | undefined;
 }
 
-const { slug, alt, class: cls, width = 600, height = 305, loading = 'lazy' } = Astro.props;
+const { slug, alt, class: cls, width = 600, height = 305, loading = 'lazy', maxWidth } = Astro.props;
 const base = (typePhotos[slug] ?? '').replace(/\.(webp|jpg)$/, '');
 ---
 <picture>
   <source type="image/avif" srcset={`${base}.avif`} />
   <source type="image/webp" srcset={`${base}.webp`} />
-  <img class={cls} src={`${base}.webp`} alt={alt} width={width} height={height} loading={loading} />
+  <img
+    class={cls}
+    src={`${base}.webp`}
+    alt={alt}
+    width={width}
+    height={height}
+    loading={loading}
+    style={maxWidth ? `max-width:${maxWidth}px;margin-inline:auto;` : undefined}
+  />
 </picture>
 
 <style>

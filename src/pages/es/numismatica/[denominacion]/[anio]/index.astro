@@ -11,6 +11,7 @@ import {
   photos,
   PRICE_REF_DATE,
   scarcityLabel,
+  typePhotoMaxDisplayWidth,
   typePhotoYears,
   usdToClpRef,
   valueTier,
@@ -154,8 +155,8 @@ function money(usd: number | null): string {
           )}
           {isChiieYear && (
             <figure class="chiie-figure">
-              <CoinPhoto slug="6853-50-pesos-error-chiie" alt="Moneda chilena de $50 de 2008 con la leyenda CHIIE marcada en rojo, anverso y reverso" width={600} height={290} />
-              <figcaption>Ejemplo documentado: el anverso lee «CHIIE» en vez de «CHILE» (marcado en rojo).</figcaption>
+              <CoinPhoto slug="6853-50-pesos-error-chiie" alt="Moneda chilena de $50 de 2008 con la leyenda CHIIE en el anverso, anverso y reverso" width={600} height={290} />
+              <figcaption>Ejemplo documentado: el anverso lee «CHIIE» en vez de «CHILE».</figcaption>
             </figure>
           )}
           <p class="verdict-note">
@@ -245,7 +246,7 @@ function money(usd: number | null): string {
         <div class="types-grid">
           {variants.map((v, i) => (
             <article class={`card-glass type-card reveal reveal-delay-${(i % 2) + 1}`}>
-              <CoinPhoto slug={v.wcSlug} class="type-photo" alt={'Moneda de ' + d.label + ' de ' + year + ' (' + v.era + '): anverso y reverso'} width={600} height={305} />
+              <CoinPhoto slug={v.wcSlug} class="type-photo" alt={'Moneda de ' + d.label + ' de ' + year + ' (' + v.era + '): anverso y reverso'} width={600} height={305} maxWidth={typePhotoMaxDisplayWidth[v.wcSlug]} />
               <p class="photo-note">{typePhotoYears[v.wcSlug] === year ? 'Fotografía de un ejemplar del mismo año buscado.' : 'Fotografía de referencia del tipo (ejemplar de ' + (typePhotoYears[v.wcSlug] ?? '—') + '); el diseño se mantiene en ' + year + ' salvo la fecha.'}</p>
               <h3>KM {v.km} — {v.era}</h3>
               <dl class="spec-list">

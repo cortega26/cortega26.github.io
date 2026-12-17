@@ -2369,6 +2369,15 @@ export const typePhotoYears: Record<string, number> = {
   '341-500-pesos-cardinal-raul-silva-henriquez': 2002,
 };
 
+/**
+ * Ancho nativo máximo para fotos de tipo de baja resolución: evita que el
+ * navegador las amplíe en tarjetas anchas (el $100 de 2025 solo existe a
+ * 381 px en la ficha de origen de World Coins Catalog).
+ */
+export const typePhotoMaxDisplayWidth: Record<string, number> = {
+  '29216-100-pesos-100-years-of-the-central-bank-of-chile': 381,
+};
+
 /** Fotografía de un ejemplar del año (clave denominación-año). Fuentes en Metodología. */
 export const yearPhotos: Record<string, string> = {
   '1-peso-1975': '/images/numismatica/anos/1-peso-1975.webp',

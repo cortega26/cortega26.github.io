@@ -6,6 +6,7 @@ import CoinPhoto from '../../../../components/CoinPhoto.astro';
 import { alternatesFor } from '../../../../data/routes';
 import {
   coinYearEntries,
+  typePhotoMaxDisplayWidth,
   typePhotoYears,
   denominationBySlug,
   denominations,
@@ -119,7 +120,7 @@ const itemListJsonLd = {
         <div class="types-grid">
           {d.types.map((t, i) => (
             <article class={`card-glass type-card reveal reveal-delay-${(i % 2) + 1}`}>
-              <CoinPhoto slug={t.wcSlug} class="type-photo" alt={'Moneda de ' + d.label + ' (' + t.era + '): anverso y reverso'} width={600} height={305} />
+              <CoinPhoto slug={t.wcSlug} class="type-photo" alt={'Moneda de ' + d.label + ' (' + t.era + '): anverso y reverso'} width={600} height={305} maxWidth={typePhotoMaxDisplayWidth[t.wcSlug]} />
               <p class="photo-note">Anverso y reverso de un ejemplar de {typePhotoYears[t.wcSlug]}; el diseño se mantuvo en los demás años del tipo.</p>
               <h3>{t.era}</h3>
               <dl class="spec-list">

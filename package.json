@@ -17,6 +17,7 @@
     "test:links": "node scripts/check-links-seo.js",
     "photos:sync": "node scripts/sync-numismatica-photos.mjs",
     "photos:check": "node scripts/sync-numismatica-photos.mjs --check",
+    "photos:thumbs": "node scripts/build-numismatica-thumbs.mjs",
     "astro": "astro",
     "support:dev": "astro dev --root support",
     "support:build": "node support/generate-og.mjs && astro build --root support",

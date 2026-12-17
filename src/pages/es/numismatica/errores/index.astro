@@ -32,6 +32,18 @@ const photoCount = mediaCases.reduce(
 );
 const errorPhotoSize = (src: string) =>
   errorPhotoDimensions[src.split('/').pop() ?? ''] ?? { width: 800, height: 600 };
+const ERROR_PHOTO_SIZES = '(max-width: 720px) 92vw, 560px';
+const errorPhotoSrcSet = (src: string, ext: 'avif' | 'webp') => {
+  const slash = src.lastIndexOf('/');
+  const dir = src.slice(0, slash);
+  const key = src.slice(slash + 1);
+  const width = errorPhotoSize(src).width;
+  const parts = [480, 800]
+    .filter((w) => width > w)
+    .map((w) => `${dir}/resp/${key}-${w}.${ext} ${w}w`);
+  parts.push(`${src}.${ext} ${width}w`);
+  return parts.join(', ');
+};
 const jumpLabels: Record<string, string> = {
   chiie: 'CHIIE',
   'doble-cuno': 'Doble cuño',
@@ -50,6 +62,9 @@ const jumpCases = mediaCases.filter((e) => jumpLabels[e.anchor]);
   lang="es"
   canonical={canonical}
   alternates={alternates}
+  ogImage="https://tooltician.com/og/numismatica/errores.jpg"
+  ogImageType="image/jpeg"
+  ogImageAlt="Errores en monedas chilenas: CHIIE, dobles cuños y falsos errores"
 >
   <Navbar lang="es" items={numismaticaPrimaryItems} hideLangSwitch ctaHref="/es/numismatica/" ctaLabel="Buscar mi moneda" />
   <NumismaticaSectionNav current="errores" />
@@ -156,8 +171,8 @@ const jumpCases = mediaCases.filter((e) => jumpLabels[e.anchor]);
                     {e.photos.map((photo) => (
                       <figure class="error-photo__item">
                         <picture>
-                          <source type="image/avif" srcset={`${photo.src}.avif`} />
-                          <source type="image/webp" srcset={`${photo.src}.webp`} />
+                          <source type="image/avif" srcset={errorPhotoSrcSet(photo.src, 'avif')} sizes={ERROR_PHOTO_SIZES} />
+                          <source type="image/webp" srcset={errorPhotoSrcSet(photo.src, 'webp')} sizes={ERROR_PHOTO_SIZES} />
                           <img
                             src={`${photo.src}.webp`}
                             alt={photo.alt}

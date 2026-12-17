@@ -1,5 +1,21 @@
 # Changelog
 
+## 2026-12-17 — Numismática: rendimiento de imágenes y tarjetas OG propias
+
+### Added
+- **Miniaturas ligeras para la tabla de fichas por año:** `scripts/build-numismatica-thumbs.mjs` (`npm run photos:thumbs`) genera 83 pares AVIF/WebP de 160 px en `public/images/numismatica/thumbs/` (2–5 KB por archivo, antes se servían originales de 14–118 KB). La tabla de `[denominacion]/` usa `<picture>` con AVIF/WebP, `width="72" height="48"` y `decoding="async"`.
+- **Fotos de errores responsivas:** el mismo script genera variantes 480w/800w AVIF/WebP en `public/images/numismatica/errores/resp/`; la página de errores usa `srcset` + `sizes="(max-width: 720px) 92vw, 560px"` manteniendo los originales como candidato mayor.
+- **Tarjetas OG propias por página:** endpoint estático `src/pages/og/numismatica/[slug].jpg.ts` que genera en build 220 JPEG 1200×630 (<150 KB, ~14 MB en `dist/og/numismatica/`): hub, 5 secciones, 6 denominaciones y las 208 fichas de año. Cada tarjeta lleva título, nivel/referencias o contexto, placa con la moneda (foto de año verificada, variante CHIIE o foto de tipo) y la edición. `BaseLayout` acepta `ogImageAlt` y `ogImageType`; las páginas de numismática pasan su JPEG y un alt descriptivo, mientras el resto del sitio conserva la tarjeta PNG genérica.
+
+### Measured (mobile 390×844, carga inicial + scroll completo)
+- `/100-pesos/`: **829 KB → 257 KB** (−69 %); imágenes 738 KB → 167 KB; miniaturas de 2–5 KB en AVIF.
+- `/1-peso/`: **642 KB → 279 KB** (−57 %); la carga inicial no cambia (~215–247 KB).
+- `/errores/`: **835 KB → 379 KB** tras scroll completo (−55 %) y **259 KB → 173 KB** en carga inicial; las fotos de Wikimedia pasan a servirse en AVIF 480w en móvil.
+- Las tarjetas OG pesan ~58–67 KB cada una y se sirven con `Cache-Control: immutable`.
+
+### Tests
+- `tests/numismatica.mjs` (fuente + build) comprueba miniaturas ≤160 px por cada foto de año, variantes responsivas 480/800 de errores con sus dimensiones, uso de `thumbs/` en la tabla (sin originales), 220 OG JPEG existentes con 1200×630 y <150 KB, `og:image`/`og:image:type`/`og:image:alt`/`twitter:image` por página y que las páginas fuera de numismática conservan la tarjeta PNG.
+
 ## 2026-12-17 — Numismática: accesibilidad, legibilidad y objetivos táctiles
 
 ### Changed

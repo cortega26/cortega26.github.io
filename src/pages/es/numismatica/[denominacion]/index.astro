@@ -85,6 +85,9 @@ const itemListJsonLd = {
   lang="es"
   canonical={canonical}
   alternates={alternates}
+  ogImage={`https://tooltician.com/og/numismatica/${d.slug}.jpg`}
+  ogImageType="image/jpeg"
+  ogImageAlt={`Moneda de ${d.label} de Chile: fichas por año, tipos y valores referenciales`}
 >
   <Fragment slot="head">
     <script type="application/ld+json" is:inline set:html={JSON.stringify(breadcrumbJsonLd)} />
@@ -209,11 +212,26 @@ const itemListJsonLd = {
                 }
                 const clp = usdToClpRef(bestUsd);
                 const refLabel = clp !== null ? '≈ ' + formatCLP(clp) : 'Sin valor en la fuente';
-                const thumb = yearPhotos[`${d.slug}-${e.year}`];
+                const thumbKey = `${d.slug}-${e.year}`;
+                const hasThumb = Boolean(yearPhotos[thumbKey]);
                 return (
                   <tr>
                     <td>
-                      {thumb && <img class="year-thumb" src={thumb} alt="" width="104" height="72" loading="lazy" />}
+                      {hasThumb && (
+                        <picture class="year-thumb-wrap">
+                          <source type="image/avif" srcset={`/images/numismatica/thumbs/${thumbKey}.avif`} />
+                          <source type="image/webp" srcset={`/images/numismatica/thumbs/${thumbKey}.webp`} />
+                          <img
+                            class="year-thumb"
+                            src={`/images/numismatica/thumbs/${thumbKey}.webp`}
+                            alt=""
+                            width="72"
+                            height="48"
+                            loading="lazy"
+                            decoding="async"
+                          />
+                        </picture>
+                      )}
                       <strong>{e.year}</strong>
                     </td>
                     <td>{e.years.map((y) => formatMintage(y.mintage)).join(' · ')}</td>
@@ -460,15 +478,26 @@ const itemListJsonLd = {
     font-size: 0.88rem;
     color: var(--clr-text-faint);
   }
-  .year-thumb {
+  .year-thumb-wrap {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     width: 72px;
     height: 48px;
-    object-fit: contain;
+    padding: 0;
+    margin-right: 0.6rem;
+    overflow: hidden;
+    vertical-align: middle;
     background: #fff;
     border: 1px solid var(--clr-border);
     border-radius: 6px;
-    margin-right: 0.6rem;
-    vertical-align: middle;
+  }
+  .year-thumb-wrap .year-thumb {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    background: #fff;
   }
   @media (max-width: 900px) {
     .den-hero__grid,

@@ -59,6 +59,23 @@ Public section: `/es/numismatica/` (ES-only, like `/es/guias/`). Content source 
   photos, 4 static photos, 20 error photos; no year/label mismatch found). Credits for all
   photos are declared once, on the methodology page — not per image.
 
+## Performance & OG cards
+
+- **Table thumbnails:** `npm run photos:thumbs` (`scripts/build-numismatica-thumbs.mjs`) derives
+  160 px AVIF/WebP thumbnails for every `yearPhotos` key into
+  `public/images/numismatica/thumbs/`, and 480w/800w responsive variants for error photos into
+  `public/images/numismatica/errores/resp/`. Run it whenever year photos or error photos change
+  (or a new year photo is added); `tests/numismatica.mjs` fails if any thumbnail/variant is
+  missing or wider than expected. The denomination table must use the `thumbs/` `<picture>`,
+  never the full-size `anos/` original.
+- **OG cards:** `src/pages/og/numismatica/[slug].jpg.ts` generates 220 JPEG cards (1200×630)
+  at build time: `hub`, `identificar`, `errores`, `conservacion`, `glosario`, `metodologia`,
+  the six denomination slugs and every `<denominacion>-<anio>` ficha. Keep `ogImage`
+  (`https://tooltician.com/og/numismatica/<slug>.jpg`), `ogImageType="image/jpeg"` and
+  `ogImageAlt` in sync when adding a page. The endpoint embeds each coin image as a cached PNG
+  data URI and renders SVG→JPEG with `sharp` (~24 s extra build time). Static/informational
+  pages keep the default PNG card from `BaseLayout`.
+
 ## Structure
 
 - **Navigation:** every numismatica page passes `numismaticaPrimaryItems` (only

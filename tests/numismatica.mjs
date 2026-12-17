@@ -174,6 +174,29 @@ assert(
   errorDimMismatches.slice(0, 4).join('; '),
 );
 
+const errorRespIssues = [];
+for (const p of errorPhotos) {
+  const key = p.src.split('/').pop();
+  const width = errorPhotoDimensions[key]?.width ?? 0;
+  for (const variant of [480, 800]) {
+    if (width <= variant) continue;
+    for (const ext of ['avif', 'webp']) {
+      const file = join(ROOT, 'public/images/numismatica/errores/resp', `${key}-${variant}.${ext}`);
+      if (!existsSync(file)) {
+        errorRespIssues.push(`${key}-${variant}.${ext} missing`);
+        continue;
+      }
+      const meta = await sharp(file).metadata();
+      if (meta.width !== variant) errorRespIssues.push(`${key}-${variant}.${ext} is ${meta.width}px`);
+    }
+  }
+}
+assert(
+  'error photos ship 480w/800w responsive AVIF/WebP variants on disk',
+  errorRespIssues.length === 0,
+  errorRespIssues.slice(0, 5).join('; '),
+);
+
 assert(
   'non-Chilean photo-backed entries use only flagged illustrative photos',
   coinErrors
@@ -243,6 +266,26 @@ assert('recorded specific-year photo dimensions match the WebP files', dimension
 
 const orphanYearFiles = yearPhotoFiles.filter((f) => !yearPhotoBaseNames.has(f.replace(/\.(avif|webp)$/, '')));
 assert('no orphan AVIF/WebP files remain in public/images/numismatica/anos', orphanYearFiles.length === 0, orphanYearFiles.slice(0, 6).join(', '));
+
+const thumbIssues = [];
+for (const k of yearPhotoKeys) {
+  for (const ext of ['avif', 'webp']) {
+    const thumbPath = join(ROOT, 'public/images/numismatica/thumbs', `${k}.${ext}`);
+    if (!existsSync(thumbPath)) {
+      thumbIssues.push(`${k}.${ext} missing`);
+    }
+  }
+  const webpThumb = join(ROOT, 'public/images/numismatica/thumbs', `${k}.webp`);
+  if (existsSync(webpThumb)) {
+    const meta = await sharp(webpThumb).metadata();
+    if ((meta.width ?? 9999) > 160) thumbIssues.push(`${k}.webp is ${meta.width}px wide`);
+  }
+}
+assert(
+  'every curated year photo has <=160px AVIF/WebP table thumbnails on disk',
+  thumbIssues.length === 0 && existsSync(join(ROOT, 'scripts/build-numismatica-thumbs.mjs')),
+  thumbIssues.slice(0, 6).join('; '),
+);
 
 const rejectedYearPhotoKeys = [
   '1-peso-2000',
@@ -571,10 +614,13 @@ if (BUILT) {
     '[built] year fiche has share summary button and low-mintage suggestions',
     fiche1991.includes('data-share-text=') && fiche1991.includes('Otras acuñaciones bajas de $100') && fiche1991.includes('/es/numismatica/100-pesos/1989/'),
   );
+  const denom100 = read('dist/es/numismatica/100-pesos/index.html') || '';
   assert(
-    '[built] year fiche embeds its specific-year photo and denom table has thumbs',
+    '[built] year fiche embeds its specific-year photo and denom table uses lightweight AVIF/WebP thumbs',
     (read('dist/es/numismatica/100-pesos/1991/index.html') || '').includes('/images/numismatica/anos/100-pesos-1991.avif') &&
-      (read('dist/es/numismatica/100-pesos/index.html') || '').includes('/images/numismatica/anos/100-pesos-1991.webp'),
+      denom100.includes('/images/numismatica/thumbs/100-pesos-1991.avif') &&
+      denom100.includes('/images/numismatica/thumbs/100-pesos-1991.webp') &&
+      !denom100.includes('/images/numismatica/anos/100-pesos-1991.webp'),
   );
   const auditedOutFiche = read('dist/es/numismatica/1-peso/2011/index.html') || '';
   assert(
@@ -833,12 +879,75 @@ if (BUILT) {
       /<img[^>]*width="1200"[^>]*height="860"/.test(erroresPage),
   );
   assert(
+    '[built] error photo sources expose responsive 480w/800w srcset and sizes',
+    erroresPage.includes('/images/numismatica/errores/resp/brockage-ejemplo-eduardoiii-480.avif 480w') &&
+      erroresPage.includes('/images/numismatica/errores/resp/brockage-ejemplo-eduardoiii-480.webp 480w') &&
+      erroresPage.includes('/images/numismatica/errores/resp/cospel-equivocado-ejemplo-india-800.avif 800w') &&
+      erroresPage.includes('sizes="(max-width: 720px) 92vw, 560px"'),
+  );
+  assert(
     '[built] errors page renders the sticky index bar with case and section anchors',
     erroresPage.includes('class="error-index-bar"') &&
       erroresPage.includes('aria-label="Índice de errores"') &&
       erroresPage.includes('href="#chiie"') &&
       erroresPage.includes('href="#tipos-errores"') &&
       erroresPage.includes('href="#no-es-error"'),
+  );
+
+  const ogExpected = [
+    'hub',
+    'identificar',
+    'errores',
+    'conservacion',
+    'glosario',
+    'metodologia',
+    ...denominations.map((d) => d.slug),
+    ...entries.map((e) => `${e.denomination.slug}-${e.year}`),
+  ];
+  const ogDir = join(ROOT, 'dist/og/numismatica');
+  const ogFiles = existsSync(ogDir) ? readdirSync(ogDir) : [];
+  const ogMissing = ogExpected.filter((slug) => !ogFiles.includes(`${slug}.jpg`));
+  assert(
+    '[built] static OG JPEGs exist for hub, sections, denominations and all 208 year fichas',
+    ogMissing.length === 0 && ogFiles.length === ogExpected.length,
+    `found ${ogFiles.length}/${ogExpected.length}; missing ${ogMissing.slice(0, 4).join(', ')}`,
+  );
+  const ogMetaChecks = [];
+  for (const slug of ['hub', 'errores', '100-pesos', '50-pesos-2008', '1-peso-1976']) {
+    const file = join(ogDir, `${slug}.jpg`);
+    if (!existsSync(file)) {
+      ogMetaChecks.push(`${slug}: missing`);
+      continue;
+    }
+    const meta = await sharp(file).metadata();
+    if (meta.format !== 'jpeg' || meta.width !== 1200 || meta.height !== 630) {
+      ogMetaChecks.push(`${slug}: ${meta.format} ${meta.width}x${meta.height}`);
+    }
+    if (readFileSync(file).length > 150 * 1024) ogMetaChecks.push(`${slug}: >150KB`);
+  }
+  assert(
+    '[built] OG cards are 1200x630 JPEG under 150KB',
+    ogMetaChecks.length === 0,
+    ogMetaChecks.join('; '),
+  );
+  const fiche1976 = read('dist/es/numismatica/1-peso/1976/index.html') || '';
+  assert(
+    '[built] hub, denomination, ficha and section pages point og:image/twitter:image to their own JPEG with alt text',
+    hub.includes('property="og:image" content="https://tooltician.com/og/numismatica/hub.jpg"') &&
+      hub.includes('property="og:image:type" content="image/jpeg"') &&
+      hub.includes('property="og:image:alt" content="Numismática de Chile en Tooltician') &&
+      hub.includes('name="twitter:image" content="https://tooltician.com/og/numismatica/hub.jpg"') &&
+      denom100.includes('content="https://tooltician.com/og/numismatica/100-pesos.jpg"') &&
+      fiche1976.includes('content="https://tooltician.com/og/numismatica/1-peso-1976.jpg"') &&
+      fiche1976.includes('content="Moneda de $1 de 1976: valor referencial y datos de catálogo"') &&
+      chiiePage.includes('content="https://tooltician.com/og/numismatica/50-pesos-2008.jpg"') &&
+      chiiePage.includes('content="Moneda de $50 de 2008: tipo común y variante con error CHIIE"') &&
+      erroresPage.includes('content="https://tooltician.com/og/numismatica/errores.jpg"'),
+  );
+  assert(
+    '[built] non-numismatica pages keep the default PNG OG card',
+    esHome.includes('/assets/images/og-card-es.png') &&
+      esHome.includes('property="og:image:type" content="image/png"'),
   );
 
   const sitemap = read('dist/sitemap-0.xml') || read('dist/sitemap.xml') || '';

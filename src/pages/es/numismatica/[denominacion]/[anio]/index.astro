@@ -145,6 +145,9 @@ const pageHeading = chiie
   lang="es"
   canonical={canonical}
   alternates={alternates}
+  ogImage={`https://tooltician.com/og/numismatica/${d.slug}-${year}.jpg`}
+  ogImageType="image/jpeg"
+  ogImageAlt={chiie ? `Moneda de ${d.label} de ${year}: tipo común y variante con error CHIIE` : `Moneda de ${d.label} de ${year}: valor referencial y datos de catálogo`}
 >
   <Fragment slot="head">
     <script type="application/ld+json" is:inline set:html={JSON.stringify(breadcrumbJsonLd)} />

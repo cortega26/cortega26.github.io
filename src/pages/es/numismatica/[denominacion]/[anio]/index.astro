@@ -4,6 +4,7 @@ import Navbar from '../../../../../components/Navbar.astro';
 import Footer from '../../../../../components/Footer.astro';
 import CoinPhoto from '../../../../../components/CoinPhoto.astro';
 import YearPhoto from '../../../../../components/YearPhoto.astro';
+import GlossaryRef from '../../../../../components/NumismaticaGlossaryRef.astro';
 import {
   coinYearEntries,
   formatCLP,
@@ -160,7 +161,7 @@ function money(usd: number | null): string {
             </figure>
           )}
           <p class="verdict-note">
-            Nivel calculado sobre el valor referencial UNC de catálogo ({PRICE_REF_DATE}) frente al valor facial de ${d.value}.
+            Nivel calculado sobre el valor referencial <GlossaryRef id="unc" /> de catálogo ({PRICE_REF_DATE}) frente al valor facial de ${d.value}.
             No es una tasación: el precio real en Chile depende del estado, la variante exacta y el comprador.
             Ver <a href="/es/numismatica/metodologia/">metodología y límites</a>.
           </p>
@@ -175,7 +176,7 @@ function money(usd: number | null): string {
             <thead>
               <tr>
                 <th>Variante / tipo</th><th>Acuñación</th><th>Ceca</th>
-                <th>Ref. UNC</th><th>Ref. XF</th><th>Ref. VF</th>
+                <th>Ref. <GlossaryRef id="unc" /></th><th>Ref. <GlossaryRef id="xf" /></th><th>Ref. <GlossaryRef id="vf" /></th>
               </tr>
             </thead>
             <tbody>
@@ -184,7 +185,7 @@ function money(usd: number | null): string {
                 return (
                   <tr>
                     <td>
-                      <strong>KM {v?.km}</strong> — {v?.era}
+                      <strong><GlossaryRef id="km" /> {v?.km}</strong> — {v?.era}
                       <span class="cell-sub">{scarcityLabel(y.mintage)}</span>
                     </td>
                     <td>{formatMintage(y.mintage)}</td>
@@ -198,8 +199,9 @@ function money(usd: number | null): string {
             </tbody>
           </table>
           <p class="table-note">
-            Referencias: UNC = sin circular; XF/VF = grados intermedios de desgaste (ver
-            <a href="/es/numismatica/conservacion/">guía de conservación</a>). Equivalencias CLP aproximadas
+            Referencias: <GlossaryRef id="unc" /> = sin circular; <GlossaryRef id="xf" />/<GlossaryRef id="vf" /> = grados intermedios de desgaste
+            (ver <a href="/es/numismatica/conservacion/">guía de conservación</a> y
+            <a href="/es/numismatica/glosario/">glosario numismático</a>). Equivalencias CLP aproximadas
             calculadas por este sitio desde la referencia en USD de la fuente ({PRICE_REF_DATE}).
           </p>
         </div>
@@ -248,7 +250,7 @@ function money(usd: number | null): string {
             <article class={`card-glass type-card reveal reveal-delay-${(i % 2) + 1}`}>
               <CoinPhoto slug={v.wcSlug} class="type-photo" alt={'Moneda de ' + d.label + ' de ' + year + ' (' + v.era + '): anverso y reverso'} width={600} height={305} maxWidth={typePhotoMaxDisplayWidth[v.wcSlug]} />
               <p class="photo-note">{typePhotoYears[v.wcSlug] === year ? 'Fotografía de un ejemplar del mismo año buscado.' : 'Fotografía de referencia del tipo (ejemplar de ' + (typePhotoYears[v.wcSlug] ?? '—') + '); el diseño se mantiene en ' + year + ' salvo la fecha.'}</p>
-              <h3>KM {v.km} — {v.era}</h3>
+              <h3><GlossaryRef id="km" /> {v.km} — {v.era}</h3>
               <dl class="spec-list">
                 <div><dt>Anverso</dt><dd>{v.portrait}</dd></div>
                 <div><dt>Diámetro</dt><dd>{v.diameterMm} mm</dd></div>
@@ -256,7 +258,7 @@ function money(usd: number | null): string {
                 <div><dt>Canto</dt><dd>{v.edge}</dd></div>
               </dl>
               <p class="type-note">{v.note}</p>
-              <p class="type-source">Ficha completa en <a href={v.sourceUrl} rel="noopener">World Coins Catalog</a> (KM {v.km}).</p>
+              <p class="type-source">Ficha completa en <a href={v.sourceUrl} rel="noopener">World Coins Catalog</a> (<GlossaryRef id="km" /> {v.km}).</p>
             </article>
           ))}
         </div>
@@ -265,7 +267,7 @@ function money(usd: number | null): string {
           <h3>Antes de ofrecerla o comprarla</h3>
           <ul>
             <li>Confirma la <strong>variante</strong>: en años de transición puede haber dos cuños distintos.</li>
-            <li>Revisa el <strong>estado</strong> con la <a href="/es/numismatica/conservacion/">guía de conservación</a>: una circulada común no alcanza los valores UNC de la tabla.</li>
+            <li>Revisa el <strong>estado</strong> con la <a href="/es/numismatica/conservacion/">guía de conservación</a>: una circulada común no alcanza los valores <GlossaryRef id="unc" /> de la tabla.</li>
             <li>Descarta daños: rayones, golpes, limpieza o corrosión. Contrasta con <a href="/es/numismatica/errores/">errores frecuentes</a>.</li>
             <li><strong>No la limpies.</strong> La superficie original es parte de su valor.</li>
           </ul>

@@ -2,6 +2,7 @@
 import BaseLayout from '../../../../layouts/BaseLayout.astro';
 import Navbar from '../../../../components/Navbar.astro';
 import Footer from '../../../../components/Footer.astro';
+import GlossaryRef from '../../../../components/NumismaticaGlossaryRef.astro';
 import { denominations, photos, PRICE_EXCHANGE_CLP_PER_USD, PRICE_REF_DATE, PRICE_SOURCE_LABEL } from '../../../../data/numismatica';
 import { alternatesFor } from '../../../../data/routes';
 import '../../../../styles/global.css';
@@ -13,6 +14,7 @@ const navItems = [
   { href: '#fuentes', label: 'Fuentes' },
   { href: '#valores', label: 'Valores' },
   { href: '#fotos', label: 'Fotografías' },
+  { href: '/es/numismatica/glosario/', label: 'Glosario' },
   { href: '/es/numismatica/', label: 'Catálogo' },
 ];
 
@@ -82,9 +84,9 @@ const photoList = Object.values(photos);
           <ul>
             <li>
               <strong>Referencia de catálogo internacional, no precio de venta en Chile.</strong>
-              Los valores provienen de un catálogo en dólares (UNC/XF/VF) pensado para el mercado
+              Los valores provienen de un catálogo en dólares (<GlossaryRef id="unc" />/<GlossaryRef id="xf" />/<GlossaryRef id="vf" />) pensado para el mercado
               internacional de coleccionismo. En Chile, una moneda común circulada se transa cerca de
-              su valor nominal, muy por debajo de la referencia UNC.
+              su valor nominal, muy por debajo de la referencia <GlossaryRef id="unc" />.
             </li>
             <li>
               <strong>Fecha de referencia: {PRICE_REF_DATE}.</strong> Los precios de colección cambian;
@@ -97,13 +99,14 @@ const photoList = Object.values(photos);
             </li>
             <li>
               <strong>Niveles («Común», «Buscada», «Escasa»…)</strong> se calculan comparando la
-              referencia UNC equivalente contra el valor facial de la moneda. Son una brújula editorial,
+              referencia <GlossaryRef id="unc" /> equivalente contra el valor facial de la moneda. Son una brújula editorial,
               no una tasación.
             </li>
             <li>
               <strong>El estado manda.</strong> Los valores tabulados corresponden a ejemplares sin
-              circular (UNC). Una moneda circulada, limpiada o golpeada vale sensiblemente menos que
-              la referencia de su año. Ver la <a href="/es/numismatica/conservacion/">guía de conservación</a>.
+              circular (<GlossaryRef id="unc" />). Una moneda circulada, limpiada o golpeada vale sensiblemente menos que
+              la referencia de su año. Ver la <a href="/es/numismatica/conservacion/">guía de conservación</a>
+              y el <a href="/es/numismatica/glosario/">glosario numismático</a> si alguna sigla no te suena.
             </li>
           </ul>
           <p class="warn">

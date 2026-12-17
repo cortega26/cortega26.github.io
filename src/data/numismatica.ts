@@ -2865,6 +2865,10 @@ export const coinErrors: ErrorEntry[] = [
 
 export interface ConservationGrade {
   name: string;
+  /** Abreviatura enlazada al glosario (si el grado la tiene). */
+  abbr?: string;
+  /** Ancla del término en /es/numismatica/glosario/. */
+  glossaryId?: string;
   short: string;
   description: string;
   effect: string;
@@ -2884,20 +2888,26 @@ export const conservationGrades: ConservationGrade[] = [
     effect: 'El estado típico de venta en grupos: cerca del valor nominal en denominaciones comunes; algo más solo si el año es de baja acuñación.',
   },
   {
-    name: 'Excelente (XF-EF)',
-    short: 'Casi sin circular',
+    name: 'Excelente',
+    abbr: 'XF / EF',
+    glossaryId: 'xf',
+    short: 'Grado intermedio',
     description: 'Poco desgaste, solo en puntos altos del relieve. Conserva buena parte del brillo original y las letras se leen con claridad.',
     effect: 'Aquí empiezan a notarse las diferencias de precio entre años: la misma moneda puede valer varias veces más que una circulada.',
   },
   {
-    name: 'Sin circular (UNC/BU)',
-    short: 'Flor de cuño',
+    name: 'Sin circular',
+    abbr: 'UNC / BU',
+    glossaryId: 'unc',
+    short: 'Grado de referencia',
     description: 'Sin desgaste de circulación, con brillo de acuñación. Puede tener golpes de bolsa mínimos, inevitables en monedas acuñadas por millones.',
-    effect: 'El grado de referencia de los catálogos: los valores referenciales de este sitio corresponden a este estado. Una UNC de año escaso es la pieza coleccionable estándar.',
+    effect: 'El grado de referencia de los catálogos: los valores referenciales de este sitio corresponden a este estado. Una moneda UNC de año escaso es la pieza coleccionable estándar.',
   },
   {
     name: 'Presentaciones y sets',
-    short: 'Proof / sets oficiales',
+    abbr: 'Proof',
+    glossaryId: 'proof',
+    short: 'Sets oficiales',
     description: 'Emisiones en estuches o sets anuales de la Casa de Moneda, pensadas para coleccionistas, con acabados cuidados.',
     effect: 'Se venden como conjunto y su valor depende de la presentación completa. Abrir un set para gastar las monedas destruye ese valor.',
   },
@@ -2942,6 +2952,7 @@ const staticRouteGroups: StaticRouteGroup[] = [
   { id: 'numismatica-conservacion', paths: { es: '/es/numismatica/conservacion/', xDefault: '/es/numismatica/conservacion/' } },
   { id: 'numismatica-identificar', paths: { es: '/es/numismatica/identificar/', xDefault: '/es/numismatica/identificar/' } },
   { id: 'numismatica-metodologia', paths: { es: '/es/numismatica/metodologia/', xDefault: '/es/numismatica/metodologia/' } },
+  { id: 'numismatica-glosario', paths: { es: '/es/numismatica/glosario/', xDefault: '/es/numismatica/glosario/' } },
   ...denominations.map((d) => ({
     id: `numismatica:${d.slug}`,
     paths: { es: `/es/numismatica/${d.slug}/`, xDefault: `/es/numismatica/${d.slug}/` },

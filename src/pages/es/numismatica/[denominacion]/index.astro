@@ -3,6 +3,7 @@ import BaseLayout from '../../../../layouts/BaseLayout.astro';
 import Navbar from '../../../../components/Navbar.astro';
 import Footer from '../../../../components/Footer.astro';
 import CoinPhoto from '../../../../components/CoinPhoto.astro';
+import GlossaryRef from '../../../../components/NumismaticaGlossaryRef.astro';
 import { alternatesFor } from '../../../../data/routes';
 import {
   coinYearEntries,
@@ -128,7 +129,7 @@ const itemListJsonLd = {
                 <div><dt>Diámetro</dt><dd>{t.diameterMm} mm</dd></div>
                 <div><dt>Composición</dt><dd>{t.composition}</dd></div>
                 <div><dt>Canto</dt><dd>{t.edge}</dd></div>
-                <div><dt>Referencia</dt><dd>KM {t.km}</dd></div>
+                <div><dt>Referencia</dt><dd><GlossaryRef id="km" /> {t.km}</dd></div>
               </dl>
               <p class="type-note">{t.note}</p>
               <p class="type-source">Ficha completa (variantes por año y valores) en <a href={t.sourceUrl} rel="noopener">World Coins Catalog</a>.</p>
@@ -165,7 +166,7 @@ const itemListJsonLd = {
         <div class="card-glass table-wrap reveal">
           <table>
             <thead>
-              <tr><th>Año</th><th>Acuñación según variante</th><th>Referencia UNC aprox.</th><th></th></tr>
+              <tr><th>Año</th><th>Acuñación según variante</th><th>Referencia <GlossaryRef id="unc" /> aprox.</th><th></th></tr>
             </thead>
             <tbody>
               {entries.map((e) => {
@@ -192,8 +193,9 @@ const itemListJsonLd = {
           </table>
         </div>
         <p class="table-note reveal">
-          Valores referenciales de catálogo internacional (UNC), convertidos a CLP con fines orientativos.
-          Metodología, límites y aviso de no-tasación en <a href="/es/numismatica/metodologia/">Metodología</a>.
+          Valores referenciales de catálogo internacional (<GlossaryRef id="unc" />), convertidos a CLP con fines orientativos.
+          Metodología, límites y aviso de no-tasación en <a href="/es/numismatica/metodologia/">Metodología</a>;
+          siglas y grados en el <a href="/es/numismatica/glosario/">glosario numismático</a>.
           ¿Sospechas un error? Contrástalo en <a href="/es/numismatica/errores/">errores frecuentes</a> antes de publicar o comprar.
         </p>
       </div>

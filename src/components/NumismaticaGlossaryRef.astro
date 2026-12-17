@@ -1,0 +1,36 @@
+---
+import { glossaryByAnchor } from '../data/numismaticaGlossary';
+
+interface Props {
+  id: string;
+  text?: string;
+}
+const { id, text } = Astro.props;
+const entry = glossaryByAnchor[id];
+const label = text ?? entry?.term ?? id;
+const title = entry ? `${entry.term} — ${entry.expansion}` : undefined;
+---
+{entry ? (
+  <a class="term-ref" href={`/es/numismatica/glosario/#${id}`} title={title} data-glossary-term={id}>
+    <abbr title={title}>{label}</abbr>
+  </a>
+) : (
+  <span>{label}</span>
+)}
+
+<style>
+  .term-ref {
+    color: inherit;
+    text-decoration: none;
+    border-bottom: 1px dotted rgb(212 174 84 / 75%);
+    transition: color var(--dur-fast), border-color var(--dur-fast);
+  }
+  .term-ref:hover {
+    color: var(--clr-accent-hover);
+    border-bottom-color: var(--clr-accent-hover);
+  }
+  .term-ref abbr {
+    text-decoration: none;
+    cursor: pointer;
+  }
+</style>

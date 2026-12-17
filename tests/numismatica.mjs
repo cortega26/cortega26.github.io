@@ -129,6 +129,7 @@ for (const path of [
   '/es/numismatica/conservacion/',
   '/es/numismatica/identificar/',
   '/es/numismatica/metodologia/',
+  '/es/numismatica/glosario/',
   ...denominations.map((d) => `/es/numismatica/${d.slug}/`),
 ]) {
   assert(`route group for ${path}`, groupPaths.has(path));
@@ -155,11 +156,27 @@ if (BUILT) {
   );
   assert('[built] hub mentions CHIIE and denominations', !!hub && hub.includes('CHIIE') && hub.includes('/es/numismatica/100-pesos/'));
 
+  const glossary = read('dist/es/numismatica/glosario/index.html') || '';
+  assert(
+    '[built] glosario defines grade and coin terms with anchor ids',
+    ['id="unc"', 'id="xf"', 'id="vf"', 'id="fdc"', 'id="anverso"', 'id="km"'].every((needle) => glossary.includes(needle)) &&
+      glossary.includes('DefinedTermSet'),
+  );
+  assert(
+    '[built] abbreviations link to glossary anchors from hub, conservation, ficha and denominacion',
+    hub.includes('/es/numismatica/glosario/#unc') &&
+      (read('dist/es/numismatica/conservacion/index.html') || '').includes('/es/numismatica/glosario/#unc') &&
+      (read('dist/es/numismatica/100-pesos/1991/index.html') || '').includes('/es/numismatica/glosario/#vf') &&
+      (read('dist/es/numismatica/100-pesos/1991/index.html') || '').includes('/es/numismatica/glosario/#unc') &&
+      (read('dist/es/numismatica/100-pesos/index.html') || '').includes('/es/numismatica/glosario/#unc'),
+  );
+
   for (const rel of [
     'dist/es/numismatica/errores/index.html',
     'dist/es/numismatica/conservacion/index.html',
     'dist/es/numismatica/identificar/index.html',
     'dist/es/numismatica/metodologia/index.html',
+    'dist/es/numismatica/glosario/index.html',
     'dist/es/numismatica/50-pesos/2008/index.html',
     'dist/es/numismatica/100-pesos/1991/index.html',
     'dist/es/numismatica/10-pesos/1976/index.html',

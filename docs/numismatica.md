@@ -41,7 +41,11 @@ Public section: `/es/numismatica/` (ES-only, like `/es/guias/`). Content source 
   featured list, FAQ, moderated corrections form (existing Formspree endpoint, subject-tagged).
 - `[denominacion]/index.astro`: types, mintage chart, per-year table.
 - `[denominacion]/[anio]/index.astro`: per-year fiche (variants table, value tier, checklist).
-- Static subpages: `errores/`, `conservacion/identificar/`, `metodologia/`.
+- Static subpages: `errores/`, `conservacion/identificar/`, `metodologia/`, `glosario/`.
+- `src/data/numismaticaGlossary.ts` is the glossary source of truth (grade terms, grade
+  equivalences table, coin terms). `NumismaticaGlossaryRef.astro` renders abbreviations as
+  linked `<abbr>` terms to `/es/numismatica/glosario/#<id>`; the glossary page anchors every
+  term and publishes `DefinedTermSet` JSON-LD.
 - Routes: `numismaticaRouteGroups` in the data file, spread into `src/data/routes.ts`
   (imported with explicit `.ts` extension so Node-based tests can load `routes.ts`).
 

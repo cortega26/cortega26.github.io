@@ -16,6 +16,9 @@
 ### Fixed
 - Rebuilt all 25 per-type coin photo pairs from clean Foronum originals via `scripts/sync-numismatica-photos.mjs` (`npm run photos:sync`): removed dark/blocky alpha halos and codec noise, inpainted the red inspection ellipse from the CHIIE photo (lettering preserved), and added `npm run photos:check` to `npm test`. Low-resolution 2025 $100 photo is no longer upscaled.
 
+### Added (glossary)
+- Numismatic glossary at `/es/numismatica/glosario/` with grade equivalences (UNC, AU, XF/EF, VF, F, VG, FDC, Proof) and coin terms (anverso, reverso, canto, ceca, módulo, acuñación, variante, error, desgaste, pátina, limpieza, KM, valor referencial), plus `GlossaryRef` links on abbreviations across the hub, conservation guide, methodology, denomination and year pages; `DefinedTermSet` JSON-LD, footer/nav entry, route registry and tests. Corrected conservation grade labels (XF/EF no longer labelled “casi sin circular”; Proof separated from UNC).
+
 ## 2026-12-07 — Remote Fit Report proposal and analytics policy repair
 
 ### Added

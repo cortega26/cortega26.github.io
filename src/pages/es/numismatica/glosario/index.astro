@@ -1,0 +1,487 @@
+---
+import BaseLayout from '../../../../layouts/BaseLayout.astro';
+import Navbar from '../../../../components/Navbar.astro';
+import Footer from '../../../../components/Footer.astro';
+import { alternatesFor } from '../../../../data/routes';
+import {
+  allGlossaryTerms,
+  coinTerms,
+  gradeEquivalences,
+  gradeTerms,
+} from '../../../../data/numismaticaGlossary';
+import '../../../../styles/global.css';
+
+const canonical = 'https://tooltician.com/es/numismatica/glosario/';
+const alternates = alternatesFor('numismatica-glosario');
+
+const navItems = [
+  { href: '#grados', label: 'Grados' },
+  { href: '#terminos', label: 'Términos' },
+  { href: '/es/numismatica/conservacion/', label: 'Conservación' },
+  { href: '/es/numismatica/errores/', label: 'Errores' },
+  { href: '/es/numismatica/', label: 'Catálogo' },
+];
+
+const definedTermSetJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'DefinedTermSet',
+  name: 'Glosario numismático de Chile',
+  url: canonical,
+  inLanguage: 'es',
+  isPartOf: { '@type': 'WebSite', name: 'Tooltician', url: 'https://tooltician.com/' },
+  hasDefinedTerm: allGlossaryTerms.map((term) => ({
+    '@type': 'DefinedTerm',
+    name: `${term.term} — ${term.expansion}`,
+    termCode: term.term,
+    description: term.definition,
+    url: `${canonical}#${term.id}`,
+  })),
+};
+
+const breadcrumbJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Tooltician', item: 'https://tooltician.com/es/' },
+    { '@type': 'ListItem', position: 2, name: 'Numismática de Chile', item: 'https://tooltician.com/es/numismatica/' },
+    { '@type': 'ListItem', position: 3, name: 'Glosario numismático', item: canonical },
+  ],
+};
+---
+<BaseLayout
+  title="Glosario numismático: qué significa UNC, XF, VF y otros términos | Tooltician"
+  description="Glosario de numismática chilena: qué significan UNC, XF, VF, FDC y otros términos de monedas, grados de conservación, ceca, errores y valores."
+  lang="es"
+  canonical={canonical}
+  alternates={alternates}
+>
+  <Fragment slot="head">
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(definedTermSetJsonLd)} />
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(breadcrumbJsonLd)} />
+  </Fragment>
+
+  <Navbar lang="es" items={navItems} ctaHref="/es/numismatica/" ctaLabel="Buscar mi moneda" />
+
+  <main id="main">
+    <section class="glossary-hero">
+      <div class="container">
+        <p class="crumb enter-now">
+          <a href="/es/numismatica/">Numismática de Chile</a> › Glosario
+        </p>
+        <span class="section-eyebrow enter-now">Numismática · Glosario</span>
+        <h1 class="section-title enter-now enter-now--delay-1">Glosario numismático: qué significa UNC, XF, VF y cada término del catálogo</h1>
+        <div class="divider enter-now enter-now--delay-1"></div>
+        <p class="section-subtitle enter-now enter-now--delay-2">
+          Si estás empezando en esto, no necesitas memorizar siglas. Aquí están los grados de
+          conservación, las partes de la moneda y las palabras que aparecen en las fichas. Las
+          abreviaturas de la sección enlazan a esta página.
+        </p>
+        <nav class="glossary-jump enter-now enter-now--delay-2" aria-label="Índice del glosario">
+          <span class="glossary-jump__label">Grados</span>
+          {gradeTerms.map((term) => (
+            <a class="term-chip" href={`#${term.id}`}>{term.term}</a>
+          ))}
+          <span class="glossary-jump__label">Moneda</span>
+          {coinTerms.map((term) => (
+            <a class="term-chip" href={`#${term.id}`}>{term.term}</a>
+          ))}
+        </nav>
+      </div>
+    </section>
+
+    <section class="section" id="grados">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="section-eyebrow reveal">01 / Grados de conservación</span>
+            <h2 class="section-heading reveal">De UNC a VG: cómo se mide el estado</h2>
+          </div>
+          <p class="section-lead reveal reveal-delay-1">La escala internacional combina letras y, en servicios como NGC o PCGS, números del 1 al 70. Las equivalencias con la nomenclatura española son orientativas.</p>
+        </div>
+
+        <div class="equiv-wrap reveal">
+          <table class="equiv-table">
+            <caption class="visually-hidden">Equivalencias orientativas entre grados internacionales y españoles</caption>
+            <thead>
+              <tr>
+                <th scope="col">Grado internacional</th>
+                <th scope="col">Equivalente español</th>
+                <th scope="col">Qué verás en la moneda</th>
+              </tr>
+            </thead>
+            <tbody>
+              {gradeEquivalences.map((row) => (
+                <tr>
+                  <td data-label="Grado internacional"><strong>{row.international}</strong></td>
+                  <td data-label="Equivalente español">{row.spanish}</td>
+                  <td data-label="Qué verás en la moneda">{row.meaning}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p class="equiv-note reveal">Las escuelas no calzan exactamente: una misma moneda puede recibir etiquetas vecinas según el catálogo o la casa de subastas. Para este catálogo, el grado de referencia es <strong>UNC</strong>.</p>
+
+        <div class="term-grid term-grid--grades">
+          {gradeTerms.map((term, i) => (
+            <article id={term.id} class={`glossary-card reveal reveal-delay-${(i % 2) + 1}`}>
+              <div class="glossary-card__head">
+                <h3><dfn>{term.term}</dfn></h3>
+                <span class="glossary-card__expansion">{term.expansion}</span>
+              </div>
+              <p>{term.definition}</p>
+              {term.note && <p class="glossary-card__note">{term.note}</p>}
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--alt" id="terminos">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="section-eyebrow reveal">02 / Palabras de la moneda</span>
+            <h2 class="section-heading reveal">Términos que aparecen en las fichas</h2>
+          </div>
+          <p class="section-lead reveal reveal-delay-1">Lo mínimo para leer una ficha, mirar una moneda en la mano y entender de qué se está hablando.</p>
+        </div>
+
+        <div class="term-grid">
+          {coinTerms.map((term, i) => (
+            <article id={term.id} class={`glossary-card reveal reveal-delay-${(i % 2) + 1}`}>
+              <div class="glossary-card__head">
+                <h3><dfn>{term.term}</dfn></h3>
+                <span class="glossary-card__expansion">{term.expansion}</span>
+              </div>
+              <p>{term.definition}</p>
+              {term.note && <p class="glossary-card__note">{term.note}</p>}
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="sigue">
+      <div class="container">
+        <div class="glossary-cta reveal">
+          <span class="section-eyebrow">03 / Sigue leyendo</span>
+          <h2 class="section-heading">¿Seguimos con la moneda en la mano?</h2>
+          <p>Con el vocabulario cubierto, el siguiente paso es identificar tu pieza o revisar su estado de conservación.</p>
+          <div class="glossary-cta__links">
+            <a class="btn btn-primary" href="/es/numismatica/#buscador">Buscar una moneda</a>
+            <a class="btn btn-ghost" href="/es/numismatica/conservacion/">Guía de conservación</a>
+            <a class="btn btn-ghost" href="/es/numismatica/metodologia/">Metodología y fuentes</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <Footer lang="es" />
+</BaseLayout>
+
+<style>
+  .glossary-hero {
+    padding-top: calc(var(--nav-height) + 3.5rem);
+    padding-bottom: 2rem;
+    border-bottom: 1px solid var(--clr-border);
+    background:
+      radial-gradient(ellipse 60% 70% at 82% 12%, rgb(212 174 84 / 9%), transparent 68%),
+      linear-gradient(180deg, var(--clr-bg) 0%, var(--clr-bg-elevated) 100%);
+  }
+  .crumb {
+    margin: 0 0 1.25rem;
+    font-size: 0.82rem;
+    color: var(--clr-text-faint);
+  }
+  .crumb a {
+    color: var(--clr-text-muted);
+    text-decoration: underline;
+    text-decoration-color: var(--clr-accent);
+    text-underline-offset: 0.18em;
+  }
+  .crumb a:hover {
+    color: var(--clr-accent);
+  }
+  .section-title {
+    max-width: 24ch;
+  }
+  .section-subtitle {
+    max-width: 64ch;
+  }
+  .glossary-jump {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 1.5rem;
+  }
+  .glossary-jump__label {
+    flex: 0 0 auto;
+    margin-right: 0.15rem;
+    font-family: var(--ff-label);
+    font-size: 0.62rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--clr-accent);
+  }
+  .term-chip {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+    padding: 0.35rem 0.7rem;
+    border: 1px solid var(--clr-border);
+    border-radius: var(--radius-sm);
+    background: rgb(241 245 249 / 3%);
+    font-family: var(--ff-label);
+    font-size: 0.7rem;
+    letter-spacing: 0.03em;
+    color: var(--clr-text-muted);
+    text-decoration: none;
+    transition: color var(--dur-fast), border-color var(--dur-fast), background var(--dur-fast);
+  }
+  .term-chip:hover {
+    color: var(--clr-accent);
+    border-color: var(--clr-border-glow);
+    background: rgb(212 174 84 / 7%);
+  }
+  .section-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(220px, 0.65fr);
+    align-items: end;
+    gap: 0.65rem 2.5rem;
+    margin-bottom: clamp(1.75rem, 3vw, 2.5rem);
+  }
+  .section-heading {
+    font-family: var(--ff-heading);
+    font-size: clamp(1.7rem, 3vw, 2.45rem);
+    font-weight: 700;
+    line-height: 1.06;
+    letter-spacing: -0.035em;
+    color: var(--clr-text);
+    text-wrap: balance;
+    margin: 0 0 0.55rem;
+  }
+  .section-lead {
+    max-width: 44ch;
+    margin: 0;
+    color: var(--clr-text-muted);
+    font-size: 0.95rem;
+    line-height: 1.62;
+  }
+  .equiv-wrap {
+    border: 1px solid var(--clr-border-strong);
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    background: rgb(9 14 26 / 55%);
+  }
+  .equiv-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+    line-height: 1.5;
+  }
+  .equiv-table th {
+    padding: 0.75rem 0.95rem;
+    text-align: left;
+    font-family: var(--ff-label);
+    font-size: 0.62rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--clr-accent);
+    border-bottom: 1px solid var(--clr-border-strong);
+    background: rgb(212 174 84 / 5%);
+  }
+  .equiv-table td {
+    padding: 0.8rem 0.95rem;
+    border-bottom: 1px solid var(--clr-border);
+    vertical-align: top;
+    color: var(--clr-text-muted);
+  }
+  .equiv-table tr:last-child td {
+    border-bottom: 0;
+  }
+  .equiv-table td:first-child strong {
+    font-family: var(--ff-heading);
+    font-size: 0.95rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: var(--clr-text);
+    white-space: nowrap;
+  }
+  .equiv-table td:nth-child(2) {
+    font-family: var(--ff-label);
+    font-size: 0.74rem;
+    letter-spacing: 0.03em;
+    color: var(--clr-accent);
+    white-space: nowrap;
+  }
+  .equiv-note {
+    margin: 0.85rem 0 0;
+    font-size: 0.82rem;
+    line-height: 1.55;
+    color: var(--clr-text-faint);
+    max-width: 78ch;
+  }
+  .equiv-note strong {
+    color: var(--clr-text-muted);
+  }
+  .term-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+    margin-top: 1.75rem;
+  }
+  .glossary-card {
+    scroll-margin-top: calc(var(--nav-height) + 1.5rem);
+    position: relative;
+    padding: 1.15rem 1.25rem;
+    border: 1px solid var(--clr-border);
+    border-radius: var(--radius-sm);
+    background: rgb(9 14 26 / 55%);
+    transition: border-color var(--dur-fast), background var(--dur-fast);
+  }
+  .section--alt .glossary-card {
+    background: rgb(9 14 26 / 35%);
+  }
+  .glossary-card:target {
+    border-color: var(--clr-accent);
+    background: rgb(212 174 84 / 8%);
+    box-shadow: 0 0 0 1px var(--clr-accent);
+  }
+  .glossary-card__head {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.65rem;
+    margin-bottom: 0.5rem;
+  }
+  .glossary-card h3 {
+    margin: 0;
+    font-family: var(--ff-heading);
+    font-size: 1.1rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.25;
+    color: var(--clr-text);
+  }
+  .glossary-card dfn {
+    font-style: normal;
+    color: var(--clr-accent);
+  }
+  .glossary-card__expansion {
+    font-family: var(--ff-label);
+    font-size: 0.64rem;
+    letter-spacing: 0.04em;
+    line-height: 1.45;
+    color: var(--clr-text-faint);
+  }
+  .glossary-card p {
+    margin: 0;
+    color: var(--clr-text-muted);
+    font-size: 0.9rem;
+    line-height: 1.62;
+  }
+  .glossary-card__note {
+    margin-top: 0.55rem !important;
+    padding-left: 0.75rem;
+    border-left: 2px solid var(--clr-border-glow);
+    color: var(--clr-text-faint) !important;
+    font-size: 0.82rem !important;
+    line-height: 1.55 !important;
+  }
+  .glossary-cta {
+    position: relative;
+    padding: clamp(1.35rem, 3vw, 2.5rem);
+    border: 1px solid var(--clr-border-strong);
+    border-radius: var(--radius-sm);
+    background: linear-gradient(180deg, rgb(17 25 43 / 82%), rgb(11 17 33 / 70%));
+  }
+  .glossary-cta::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--clr-accent), transparent 58%);
+  }
+  .glossary-cta p {
+    margin: 0 0 1.1rem;
+    max-width: 62ch;
+    color: var(--clr-text-muted);
+    font-size: 0.94rem;
+    line-height: 1.65;
+  }
+  .glossary-cta__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+  @media (max-width: 980px) {
+    .section-head {
+      grid-template-columns: 1fr;
+    }
+    .section-lead {
+      max-width: 58ch;
+    }
+  }
+  @media (max-width: 720px) {
+    .term-grid {
+      grid-template-columns: 1fr;
+    }
+    .equiv-wrap {
+      border: 0;
+      background: transparent;
+    }
+    .equiv-table,
+    .equiv-table tbody,
+    .equiv-table tr,
+    .equiv-table td {
+      display: block;
+      width: 100%;
+    }
+    .equiv-table thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+    }
+    .equiv-table tr {
+      margin-bottom: 0.6rem;
+      padding: 0.85rem 1rem;
+      border: 1px solid var(--clr-border);
+      border-radius: var(--radius-sm);
+      background: rgb(9 14 26 / 55%);
+    }
+    .equiv-table td {
+      padding: 0.25rem 0;
+      border: 0;
+    }
+    .equiv-table td::before {
+      content: attr(data-label);
+      display: block;
+      font-family: var(--ff-label);
+      font-size: 0.6rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--clr-text-faint);
+      margin-bottom: 0.1rem;
+    }
+    .glossary-cta__links .btn {
+      width: 100%;
+    }
+  }
+  @media (max-width: 480px) {
+    .glossary-hero {
+      padding-top: calc(var(--nav-height) + 2rem);
+    }
+    .section-title {
+      max-width: none;
+    }
+  }
+</style>

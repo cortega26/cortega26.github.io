@@ -4,6 +4,7 @@ import Navbar from '../../../components/Navbar.astro';
 import Footer from '../../../components/Footer.astro';
 import NumismaticaIdentifier from '../../../components/NumismaticaIdentifier.astro';
 import CoinPhoto from '../../../components/CoinPhoto.astro';
+import GlossaryRef from '../../../components/NumismaticaGlossaryRef.astro';
 import {
   alternatesFor,
 } from '../../../data/routes';
@@ -234,7 +235,7 @@ const breadcrumbJsonLd = {
                 </figure>
                 <div class="finder-intro__copy">
                   <p class="finder-intro__title">Dos datos, un veredicto</p>
-                  <p>La denominación y el año bastan para abrir la ficha exacta. Si no logras leerlos, usa el <a href="#identificar">identificador visual</a>.</p>
+                  <p>La denominación y el año bastan para abrir la ficha exacta. Si no logras leerlos, usa el <a href="#identificar">identificador visual</a>; si no reconoces una sigla, revisa el <a href="/es/numismatica/glosario/">glosario</a>.</p>
                 </div>
               </div>
 
@@ -280,7 +281,7 @@ const breadcrumbJsonLd = {
           </div>
         </dl>
         <p class="hero-source enter-now enter-now--delay-2">
-          Valores referenciales: {PRICE_SOURCE_LABEL}, {PRICE_REF_DATE}. <a href="/es/numismatica/metodologia/">Ver metodología y límites</a>.
+          Valores referenciales de catálogo (<GlossaryRef id="unc" />): {PRICE_SOURCE_LABEL}, {PRICE_REF_DATE}. <a href="/es/numismatica/metodologia/">Ver metodología y límites</a> · <a href="/es/numismatica/glosario/">Glosario numismático</a>.
         </p>
       </div>
     </section>

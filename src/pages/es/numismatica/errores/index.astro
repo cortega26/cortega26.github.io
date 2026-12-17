@@ -62,6 +62,7 @@ const jumpCases = mediaCases.filter((e) => jumpLabels[e.anchor]);
           documentados en monedas chilenas —modernas e históricas—, un catálogo de los tipos de error
           que existen y, sobre todo, cómo reconocer el daño normal de circulación para no confundirlo
           con uno. Los precios que circulan en prensa son referencias mediáticas, no tasaciones.
+          Cuando no contamos con una foto licenciada de un caso, enlazamos la fuente original.
         </p>
         <dl class="error-stats enter-now enter-now--delay-2" aria-label="Contenido de esta guía">
           <div><dt>Tipos de error</dt><dd>{real.length}</dd></div>
@@ -212,6 +213,14 @@ const jumpCases = mediaCases.filter((e) => jumpLabels[e.anchor]);
           el <a href="/es/numismatica/glosario/">glosario numismático</a> y la ficha de tu año en el <a href="/es/numismatica/">catálogo</a>.
           Si aun así crees que hay una variante nueva, puedes enviarla desde la sección de correcciones del catálogo: todo se revisa antes de publicarse.
         </p>
+        <div class="photo-callout reveal">
+          <div>
+            <span class="section-eyebrow">Fotos con permiso</span>
+            <h3>¿Tienes una foto propia de un error chileno?</h3>
+            <p>Si fotografiaste una pieza con error —mejor aún si tienes anverso y reverso— puedes enviarla con autorización para publicarla con tu crédito. Solo subimos imágenes propias o con permiso expreso del autor; las de prensa y redes sociales se enlazan como fuente, no se copian.</p>
+          </div>
+          <a class="btn btn-primary" href="/es/numismatica/#aportar">Enviar una fotografía</a>
+        </div>
       </div>
     </section>
   </main>
@@ -591,6 +600,41 @@ const jumpCases = mediaCases.filter((e) => jumpLabels[e.anchor]);
   }
   .page-note a:hover {
     color: var(--clr-accent);
+  }
+  .photo-callout {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1.25rem 2rem;
+    margin-top: 1.75rem;
+    padding: clamp(1.15rem, 2.5vw, 1.75rem);
+    border: 1px solid var(--clr-border-strong);
+    border-radius: var(--radius-sm);
+    background: linear-gradient(180deg, rgb(17 25 43 / 82%), rgb(11 17 33 / 70%));
+  }
+  .photo-callout > div {
+    flex: 1 1 420px;
+    min-width: 0;
+  }
+  .photo-callout h3 {
+    margin: 0 0 0.45rem;
+    font-family: var(--ff-heading);
+    font-size: 1.25rem;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    line-height: 1.2;
+    color: var(--clr-text);
+  }
+  .photo-callout p {
+    margin: 0;
+    max-width: 68ch;
+    color: var(--clr-text-muted);
+    font-size: 0.9rem;
+    line-height: 1.62;
+  }
+  .photo-callout .btn {
+    flex: none;
   }
   @media (max-width: 980px) {
     .section-head {

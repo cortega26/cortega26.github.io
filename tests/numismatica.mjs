@@ -187,6 +187,7 @@ if (BUILT) {
     !!hub && hub.includes('id="finder-result"') && hub.includes('id="finder-cards"') && hub.includes('data-tier=') && !hub.includes('year-chip') && (read('dist/assets/js/numismatica-share.js') || '').length > 100,
   );
   assert('[built] hub mentions CHIIE and denominations', !!hub && hub.includes('CHIIE') && hub.includes('/es/numismatica/100-pesos/'));
+  assert('[built] hub contribution form accepts error photos with authorization', !!hub && hub.includes('Fotografía de un error (con autorización)') && hub.includes('autorización para publicarla'));
 
   const glossary = read('dist/es/numismatica/glosario/index.html') || '';
   assert(
@@ -257,6 +258,8 @@ if (BUILT) {
       'Caso documentado en Chile',
       'Ejemplo ilustrativo · no es moneda chilena',
       '/es/numismatica/glosario/',
+      'Fotos con permiso',
+      '/es/numismatica/#aportar',
     ].every((needle) => erroresPage.includes(needle)),
   );
 

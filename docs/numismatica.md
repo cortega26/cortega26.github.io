@@ -48,7 +48,10 @@ Public section: `/es/numismatica/` (ES-only, like `/es/guias/`). Content source 
   examples marked `illustrative: true` and labelled “Ejemplo ilustrativo · no es moneda
   chilena”) and the general error-type catalog plus false errors. Each photo needs
   `credit`, `license` and `sourcePage`; `tests/numismatica.mjs` checks the files on disk.
-  Error-photo credits are listed in metodologia.
+  Error-photo credits are listed in metodologia. Press/social photos are never copied:
+  only self-licensed files or photos with explicit author permission are added; the errors
+  page links to the source for cases without a licensed photo and includes a photo-submission
+  callout to `#aportar`. Permission-request template and policy: `docs/numismatica-permisos-fotos.md`.
 - `src/data/numismaticaGlossary.ts` is the glossary source of truth (grade terms, grade
   equivalences table, coin terms). `NumismaticaGlossaryRef.astro` renders abbreviations as
   linked `<abbr>` terms to `/es/numismatica/glosario/#<id>`; the glossary page anchors every

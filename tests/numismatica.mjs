@@ -328,6 +328,16 @@ assert(
     siteLayoutJs.includes("dataset.revealReady = '1'"),
 );
 
+const fichaTemplate = read('src/pages/es/numismatica/[denominacion]/[anio]/index.astro') || '';
+assert(
+  'ficha values table switches to labelled stacked cards on mobile (<=768px)',
+  fichaTemplate.includes('@media (max-width: 768px)') &&
+    fichaTemplate.includes('.fiche-table thead') &&
+    fichaTemplate.includes('content: attr(data-label)') &&
+    fichaTemplate.includes('grid-template-columns: minmax(0, 1fr) auto') &&
+    fichaTemplate.includes('overflow-x: auto;'),
+);
+
 // ─── Built output ───────────────────────────────────────────────────────────
 
 if (BUILT) {
@@ -485,6 +495,18 @@ if (BUILT) {
       p100.includes(`Sin dato en la fuente (${missing100} ${missing100 === 1 ? 'año' : 'años'})`) &&
       p100.includes('No se estiman ni se grafican.'),
     `rows ${(p100.match(/class="chart-row"/g) || []).length} vs known ${knownBySlug['100-pesos']}`,
+  );
+
+  const ficheCards = read('dist/es/numismatica/10-pesos/1985/index.html') || '';
+  assert(
+    '[built] ficha values table has caption, scoped headers and data-label cells for mobile cards',
+    ficheCards.includes('<caption class="visually-hidden"') &&
+      ficheCards.includes('Valores referenciales por variante y grado de conservación para $10 de 1985.') &&
+      (ficheCards.match(/<th scope="col"/g) || []).length === 6 &&
+      /<th scope="row"/.test(ficheCards) &&
+      ['Acuñación', 'Ceca', 'Ref. UNC', 'Ref. XF', 'Ref. VF'].every((label) =>
+        ficheCards.includes(`data-label="${label}"`),
+      ),
   );
 
   const noMintageFiche = read('dist/es/numismatica/1-peso/2011/index.html') || '';

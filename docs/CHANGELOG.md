@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-17 — Numismática: tabla de valores de la ficha en tarjetas móviles
+
+### Changed
+- La tabla de valores por variante/grado de las fichas de año (`[denominacion]/[anio]/`) se convierte en **tarjetas apiladas con etiquetas** (`data-label` + `::before`) por debajo de 768 px: sin scroll horizontal oculto, sin columnas cortadas y sin que el botón «volver arriba» tape una zona con scroll. En escritorio conserva la tabla de 6 columnas.
+- La tabla gana semántica y accesibilidad: `<caption>` descriptivo, `<th scope="col">` en las seis columnas, `<th scope="row">` para la variante y estilos propios (`.fiche-table`).
+- Verificado a 320, 360, 390, 414, 768, 769, 900 y 1440 px sin overflow de documento ni de contenedor.
+
+### Tests
+- `tests/numismatica.mjs` (fuente + build) comprueba el cambio a tarjetas, el `caption`, los `scope` y los `data-label` de las celdas.
+
 ## 2026-12-17 — Numismática: segunda auditoría estricta de fotos por año
 
 ### Fixed

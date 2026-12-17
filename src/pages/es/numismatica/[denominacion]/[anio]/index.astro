@@ -188,12 +188,19 @@ const pageHeading = `${d.label} de ${year}: ${hasMintage ? 'acuñación y valor 
           </p>
         </div>
 
-        <div class="card-glass table-wrap reveal reveal-delay-1">
-          <table>
+        <div class="card-glass table-wrap fiche-values reveal reveal-delay-1">
+          <table class="fiche-table">
+            <caption class="visually-hidden">
+              Valores referenciales por variante y grado de conservación para {d.label} de {year}.
+            </caption>
             <thead>
               <tr>
-                <th>Variante / tipo</th><th>Acuñación</th><th>Ceca</th>
-                <th>Ref. <GlossaryRef id="unc" /></th><th>Ref. <GlossaryRef id="xf" /></th><th>Ref. <GlossaryRef id="vf" /></th>
+                <th scope="col">Variante / tipo</th>
+                <th scope="col">Acuñación</th>
+                <th scope="col">Ceca</th>
+                <th scope="col">Ref. <GlossaryRef id="unc" /></th>
+                <th scope="col">Ref. <GlossaryRef id="xf" /></th>
+                <th scope="col">Ref. <GlossaryRef id="vf" /></th>
               </tr>
             </thead>
             <tbody>
@@ -201,15 +208,15 @@ const pageHeading = `${d.label} de ${year}: ${hasMintage ? 'acuñación y valor 
                 const v = variants[i] ?? variants[0];
                 return (
                   <tr>
-                    <td>
+                    <th scope="row" class="fiche-variant">
                       <strong><GlossaryRef id="km" /> {v?.km}</strong> — {v?.era}
                       <span class="cell-sub">{scarcityLabel(y.mintage)}</span>
-                    </td>
-                    <td>{formatMintage(y.mintage)}</td>
-                    <td>{y.mint}</td>
-                    <td>{money(y.uncRefUSD)}</td>
-                    <td>{money(y.xfRefUSD)}</td>
-                    <td>{money(y.vfRefUSD)}</td>
+                    </th>
+                    <td data-label="Acuñación">{formatMintage(y.mintage)}</td>
+                    <td data-label="Ceca">{y.mint}</td>
+                    <td data-label="Ref. UNC" class="fiche-ref">{money(y.uncRefUSD)}</td>
+                    <td data-label="Ref. XF" class="fiche-ref">{money(y.xfRefUSD)}</td>
+                    <td data-label="Ref. VF" class="fiche-ref">{money(y.vfRefUSD)}</td>
                   </tr>
                 );
               })}
@@ -360,23 +367,44 @@ const pageHeading = `${d.label} de ${year}: ${hasMintage ? 'acuñación y valor 
     padding: 0.5rem 1.25rem;
     overflow-x: auto;
   }
-  table {
+  .fiche-table {
     width: 100%;
     border-collapse: collapse;
     font-size: 0.92rem;
   }
-  th, td {
+  .fiche-table th,
+  .fiche-table td {
     padding: 0.7rem 0.6rem;
     text-align: left;
     border-bottom: 1px solid var(--clr-border);
     vertical-align: top;
     color: var(--clr-text-muted);
   }
-  th {
+  .fiche-table thead th {
     color: var(--clr-text);
     font-size: 0.8rem;
     text-transform: uppercase;
     letter-spacing: 0.05em;
+  }
+  .fiche-table tbody th[scope="row"] {
+    font-size: 0.92rem;
+    font-weight: 400;
+    line-height: 1.5;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--clr-text-muted);
+  }
+  .fiche-table tbody th[scope="row"] strong {
+    color: var(--clr-text);
+    font-weight: 600;
+  }
+  .fiche-table tbody tr:last-child th,
+  .fiche-table tbody tr:last-child td {
+    border-bottom: 0;
+  }
+  .fiche-ref {
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
   }
   .cell-sub {
     display: block;
@@ -566,6 +594,84 @@ const pageHeading = `${d.label} de ${year}: ${hasMintage ? 'acuñación y valor 
     .types-grid,
     .photo-pair {
       grid-template-columns: 1fr;
+    }
+  }
+  @media (max-width: 768px) {
+    .fiche-values {
+      padding: 0;
+      overflow: visible;
+      background: transparent;
+      border: 0;
+    }
+    .fiche-table,
+    .fiche-table tbody,
+    .fiche-table tr,
+    .fiche-table th,
+    .fiche-table td {
+      display: block;
+      width: 100%;
+    }
+    .fiche-table thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+      border: 0;
+    }
+    .fiche-table tbody {
+      display: grid;
+      gap: 0.85rem;
+    }
+    .fiche-table tbody tr {
+      padding: 1rem 1.05rem;
+      border: 1px solid var(--clr-border);
+      border-radius: var(--radius-md);
+      background: rgba(255, 255, 255, 0.03);
+    }
+    .fiche-table tbody th[scope="row"] {
+      padding: 0 0 0.65rem;
+      margin-bottom: 0.6rem;
+      border-bottom: 1px solid var(--clr-border);
+      font-size: 0.95rem;
+      font-weight: 500;
+      line-height: 1.45;
+    }
+    .fiche-table tbody tr:last-child th[scope="row"] {
+      border-bottom: 1px solid var(--clr-border);
+    }
+    .fiche-table tbody td {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: baseline;
+      gap: 0.75rem;
+      padding: 0.34rem 0;
+      border: 0;
+      text-align: right;
+      color: var(--clr-text);
+      font-size: 0.9rem;
+      font-variant-numeric: tabular-nums;
+    }
+    .fiche-table tbody td::before {
+      content: attr(data-label);
+      text-align: left;
+      color: var(--clr-text-faint);
+      font-family: var(--ff-label);
+      font-size: 0.7rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    .fiche-table tbody td.fiche-ref {
+      white-space: normal;
+    }
+    .fiche-table tbody td:last-child {
+      padding-bottom: 0;
+    }
+    .table-wrap {
+      overflow: visible;
     }
   }
 </style>

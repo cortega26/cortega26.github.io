@@ -32,7 +32,12 @@ const jumpLabels: Record<string, string> = {
   'doble-cuno': 'Doble cuño',
   'cospel-recortado': 'Cospel recortado',
   'marca-ceca': 'Marca de ceca',
+  descentrado: 'Descentrado',
+  'huevo-frito': 'Huevo frito',
+  'cospel-equivocado': 'Cospel equivocado',
+  'cuno-roto': 'Cuño roto',
 };
+const jumpCases = mediaCases.filter((e) => jumpLabels[e.anchor]);
 ---
 <BaseLayout
   title="Errores en monedas chilenas: tipos, fotos y falsos errores (incl. $50 «CHIIE») | Tooltician"
@@ -66,8 +71,8 @@ const jumpLabels: Record<string, string> = {
         </dl>
         <nav class="error-jump enter-now enter-now--delay-2" aria-label="Ir a una sección">
           <span class="error-jump__label">Casos con foto</span>
-          {mediaCases.map((e) => (
-            <a class="term-chip" href={`#${e.anchor}`}>{jumpLabels[e.anchor] ?? e.title}</a>
+          {jumpCases.map((e) => (
+            <a class="term-chip" href={`#${e.anchor}`}>{jumpLabels[e.anchor]}</a>
           ))}
           <a class="term-chip" href="#tipos-errores">Todos los tipos</a>
           <a class="term-chip" href="#no-es-error">No es error</a>
@@ -124,15 +129,16 @@ const jumpLabels: Record<string, string> = {
                   </figure>
                 )}
                 {e.photos && e.photos.length > 0 && (
-                  <div class={`error-photo__grid${e.photos.length === 1 ? ' error-photo__grid--single' : ''}`}>
+                  <div class={`error-photo__grid${e.photos.length === 1 ? ' error-photo__grid--single' : ''}${e.photos.length === 2 ? ' error-photo__grid--double' : ''}`}>
                     {e.photos.map((photo) => (
                       <figure class="error-photo__item">
                         <picture>
                           <source type="image/avif" srcset={`${photo.src}.avif`} />
                           <source type="image/webp" srcset={`${photo.src}.webp`} />
-                          <img src={`${photo.src}.webp`} alt={photo.alt} width={640} height={480} loading="lazy" />
+                          <img src={`${photo.src}.webp`} alt={photo.alt} loading="lazy" />
                         </picture>
                         <figcaption>
+                          {photo.illustrative && <span class="error-photo__tag">Ejemplo ilustrativo · no es moneda chilena</span>}
                           {photo.caption}{' '}
                           <a href={photo.sourcePage} rel="noopener">{photo.credit} · {photo.license}</a>
                         </figcaption>
@@ -355,6 +361,9 @@ const jumpLabels: Record<string, string> = {
   .error-case--gallery .error-photo__grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
+  .error-case--gallery .error-photo__grid--double {
+    grid-template-columns: repeat(2, minmax(0, 320px));
+  }
   .error-case__text {
     min-width: 0;
   }
@@ -490,17 +499,44 @@ const jumpLabels: Record<string, string> = {
     border-radius: 8px;
     background: #121a2c;
   }
+  .error-photo__grid--single .error-photo__item {
+    align-items: center;
+  }
+  .error-photo__grid--single .error-photo__item picture {
+    width: fit-content;
+    margin-inline: auto;
+  }
+  .error-photo__grid--single .error-photo__item img {
+    max-height: 460px;
+    width: auto;
+    max-width: 100%;
+  }
   .error-photo__item img {
     display: block;
     width: 100%;
     height: auto;
-    aspect-ratio: 4 / 3;
-    object-fit: cover;
   }
   .error-photo__item figcaption {
     font-size: 0.78rem;
     line-height: 1.5;
     color: var(--clr-text-muted);
+  }
+  .error-photo__grid--single .error-photo__item figcaption {
+    width: 100%;
+  }
+  .error-photo__tag {
+    display: block;
+    width: fit-content;
+    margin-bottom: 0.3rem;
+    padding: 0.16rem 0.4rem;
+    border: 1px solid var(--clr-border-glow);
+    border-radius: 2px;
+    font-family: var(--ff-label);
+    font-size: 0.56rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--clr-accent);
+    background: rgb(212 174 84 / 6%);
   }
   .error-photo__item figcaption a {
     display: block;
@@ -582,7 +618,8 @@ const jumpLabels: Record<string, string> = {
       grid-template-columns: 1fr;
     }
     .error-photo__grid,
-    .error-case--gallery .error-photo__grid {
+    .error-case--gallery .error-photo__grid,
+    .error-case--gallery .error-photo__grid--double {
       grid-template-columns: 1fr;
     }
   }

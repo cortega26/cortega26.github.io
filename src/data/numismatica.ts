@@ -2787,6 +2787,8 @@ export interface ErrorPhoto {
   credit: string;
   license: string;
   sourcePage: string;
+  /** Foto de una moneda extranjera para ilustrar el tipo de error. */
+  illustrative?: boolean;
 }
 
 export interface ErrorSource {
@@ -2948,6 +2950,17 @@ export const coinErrors: ErrorEntry[] = [
     sources: [
       { label: 'ADN Radio (2026)', url: 'https://www.adnradio.cl/2026/06/03/se-puede-vender-en-mas-de-100-mil-asi-es-la-extrana-moneda-chilena-de-10-pesos-con-error-de-acunacion/' },
     ],
+    photos: [
+      {
+        src: '/images/numismatica/errores/descentrado-ejemplo-eeuu',
+        alt: 'Cuatro centavos de Estados Unidos acuñados fuera de centro con distintos grados de desplazamiento',
+        caption: 'Cuatro centavos de EE. UU. acuñados fuera de centro; el desplazamiento varía en cada pieza.',
+        credit: 'Doug coins, vía Wikimedia Commons',
+        license: 'CC BY-SA 4.0',
+        sourcePage: 'https://commons.wikimedia.org/wiki/File:4_clipped_off_center_error_cents.jpg',
+        illustrative: true,
+      },
+    ],
   },
   {
     anchor: 'descentrado-anillo',
@@ -2973,6 +2986,17 @@ export const coinErrors: ErrorEntry[] = [
       { label: 'Meganoticias (2023)', url: 'https://www.meganoticias.cl/nacional/419088-monedas-con-fallas-chile-500-100-50-10-pdp-10-07-2023.html' },
       { label: 'Al Sur del Mundo Subastas — lote 500 pesos 2008', url: 'https://auction.alsurdelmundosubastas.com/lots/view/5-23OZ26/chile-santiago-500-pesos-2008-error-cospel-deformado-huevo-frito' },
     ],
+    photos: [
+      {
+        src: '/images/numismatica/errores/huevo-frito-ejemplo-euro',
+        alt: 'Moneda bimetálica de 1 euro con el núcleo interior desplazado respecto del anillo',
+        caption: 'Moneda de 1 euro con el núcleo desplazado, el error conocido como «Spiegelei» («huevo frito»).',
+        credit: 'Florian Furtner, vía Wikimedia Commons',
+        license: 'CC BY-SA 4.0',
+        sourcePage: 'https://commons.wikimedia.org/wiki/File:Fehlpr%C3%A4gung_%22Spiegelei%22.jpg',
+        illustrative: true,
+      },
+    ],
   },
   {
     anchor: 'cospel-equivocado',
@@ -2984,6 +3008,17 @@ export const coinErrors: ErrorEntry[] = [
     collectible: 'Los errores sobre cospel equivocado son raros y muy buscados, sobre todo si la pieza es evidente a simple vista. Pésala y compárala con un ejemplar normal; las monedas alteradas o bañadas no son errores de ceca.',
     sources: [
       { label: 'Meganoticias (2023)', url: 'https://www.meganoticias.cl/nacional/419088-monedas-con-fallas-chile-500-100-50-10-pdp-10-07-2023.html' },
+    ],
+    photos: [
+      {
+        src: '/images/numismatica/errores/cospel-equivocado-ejemplo-india',
+        alt: 'Moneda india de 10 rupias acuñada sobre un cospel de una sola aleación en lugar de bimetálica',
+        caption: 'Moneda india de 10 rupias acuñada en una sola aleación (níquel-latón) en vez de bimetálica.',
+        credit: 'Billjones94, vía Wikimedia Commons',
+        license: 'CC BY-SA 4.0',
+        sourcePage: 'https://commons.wikimedia.org/wiki/File:Reverse_of_a_10_Rupee_coin_of_India_in_off_metal_strike_(a_mint-made_error)_in_full_nickel-brass,_while_the_center_should_be_made_of_nickel-silver_to_make_it_a_bimetallic_coin.jpg',
+        illustrative: true,
+      },
     ],
   },
   {
@@ -2997,6 +3032,17 @@ export const coinErrors: ErrorEntry[] = [
     sources: [
       { label: 'Meganoticias (2023)', url: 'https://www.meganoticias.cl/nacional/419088-monedas-con-fallas-chile-500-100-50-10-pdp-10-07-2023.html' },
     ],
+    photos: [
+      {
+        src: '/images/numismatica/errores/canto-ejemplo-broadstrike',
+        alt: 'Dos monedas estadounidenses acuñadas sin collar, con el canto expandido',
+        caption: 'Dos monedas de EE. UU. acuñadas sin collar (broadstrike), con el canto expandido.',
+        credit: 'economic realist, vía Wikimedia Commons',
+        license: 'CC BY-SA 3.0',
+        sourcePage: 'https://commons.wikimedia.org/wiki/File:Broad_strike.jpg',
+        illustrative: true,
+      },
+    ],
   },
 
   // ─── Tipos de error de acuñación (catálogo general) ───────────────────────
@@ -3007,6 +3053,17 @@ export const coinErrors: ErrorEntry[] = [
     denomination: 'Cualquier denominación; en Chile se ha divulgado el caso del «O’Higgins llorón» ($10 de 2000)',
     detail: 'El cuño se fisura y acuña una línea o protuberancia que «crece» con la impresión. En series grandes se ven grietas progresivas en fechas y letras. En el $10 de 2000 circula el apodo «O’Higgins llorón» para una fisura de cuño que cruza el rostro y parece una lágrima. Se distingue del daño posterior porque la marca tiene relieve metálico coherente con el resto del diseño.',
     collectible: 'Las grietas extensas y las roturas con fragmento desprendido (cud o BIE, blob of error) son buscadas. Las fisuras capilares en ejemplares gastados, no.',
+    photos: [
+      {
+        src: '/images/numismatica/errores/cuno-roto-ejemplo-rusia',
+        alt: 'Anverso y reverso de una moneda rusa de 1 rublo con grietas de cuño',
+        caption: '1 rublo ruso de 2016 con grietas de cuño visibles en ambas caras.',
+        credit: 'DmVlKam, vía Wikimedia Commons',
+        license: 'CC BY 4.0',
+        sourcePage: 'https://commons.wikimedia.org/wiki/File:1_Rouble_%E2%80%94_Die_Crack,_Russia,_2016.jpg',
+        illustrative: true,
+      },
+    ],
   },
   {
     anchor: 'doble-acunacion',
@@ -3015,6 +3072,17 @@ export const coinErrors: ErrorEntry[] = [
     denomination: 'Cualquier denominación',
     detail: 'La moneda recibe dos impactos del cuño, con la segunda impresión desplazada o rotada; el segundo golpe puede ser total o parcial. No confundir con el doble cuño real (DDO/DDR), que se produce por una matriz defectuosa y repite el mismo relieve en todas las piezas de ese cuño.',
     collectible: 'Interesa cuando la duplicación es nítida y afecta a la fecha o al personaje. El efecto «sombra» por rebote en máquinas modernas es mucho más común y menos valioso.',
+    photos: [
+      {
+        src: '/images/numismatica/errores/doble-acunacion-ejemplo-flipover',
+        alt: 'Moneda estadounidense de un centavo con doble golpe y volteo',
+        caption: 'Centavo de EE. UU. con doble acuñación y volteo (flipover).',
+        credit: 'economic realist, vía Wikimedia Commons',
+        license: 'CC BY-SA 3.0',
+        sourcePage: 'https://commons.wikimedia.org/wiki/File:Flipover.jpg',
+        illustrative: true,
+      },
+    ],
   },
   {
     anchor: 'reverso-rotado',
@@ -3031,6 +3099,17 @@ export const coinErrors: ErrorEntry[] = [
     denomination: 'Cualquier denominación',
     detail: 'Fisuras del disco en blanco, laminaciones (capas de metal que se separan) o un cospel partido antes o durante la acuñación. También puede faltar metal por un borde irregular distinto del recorte limpio del clipped planchet. Son errores raros porque el control de calidad moderno los filtra antes de salir de la casa de moneda.',
     collectible: 'Si aparece una pieza así, no la limpies: su superficie irregular es justamente la evidencia del error. El interés depende de lo visible de la fisura o laminación.',
+    photos: [
+      {
+        src: '/images/numismatica/errores/cospel-ejemplo-partido',
+        alt: 'Moneda estadounidense de un centavo de 1963 con el cospel partido',
+        caption: 'Centavo de EE. UU. de 1963 con el cospel partido antes de completar la acuñación.',
+        credit: 'Patriot62371, vía Wikimedia Commons',
+        license: 'CC BY-SA 4.0',
+        sourcePage: 'https://commons.wikimedia.org/wiki/File:1963_Lincoln_Cent_Struck_Before_Split_Error.jpg',
+        illustrative: true,
+      },
+    ],
   },
   {
     anchor: 'cuno-obstruido',
@@ -3063,6 +3142,17 @@ export const coinErrors: ErrorEntry[] = [
     denomination: 'Cualquier denominación',
     detail: 'Una moneda ya acuñada se queda pegada al cuño y golpea al siguiente cospel, imprimiéndole una imagen invertida y en negativo (incusa) de la cara que quedó adherida. Una de las caras muestra el relieve normal y la otra, un espejo hundido del anverso o reverso.',
     collectible: 'Es un error raro y muy llamativo; cuanto más completo y nítido el espejo, mayor interés. Las imitaciones hechas a mano suelen tener bordes blandos y marcas de herramienta.',
+    photos: [
+      {
+        src: '/images/numismatica/errores/brockage-ejemplo-eduardoiii',
+        alt: 'Moneda medieval inglesa de plata con anverso normal y reverso con impresión incusa por contragolpe',
+        caption: 'Moneda inglesa de Eduardo III: el reverso muestra la impresión incusa del contragolpe (brockage).',
+        credit: 'National Museums Liverpool / Vanessa Oakden, vía Wikimedia Commons',
+        license: 'CC BY-SA 2.0',
+        sourcePage: 'https://commons.wikimedia.org/wiki/File:Silver_brockage_coin_of_Edward_III,_(1327-1377)._(FindID_281336).jpg',
+        illustrative: true,
+      },
+    ],
   },
   {
     anchor: 'mula',
@@ -3071,6 +3161,26 @@ export const coinErrors: ErrorEntry[] = [
     denomination: 'Cualquier denominación',
     detail: 'Se combinan un anverso y un reverso que no corresponden al mismo tipo o denominación: por ejemplo, cuños de dos diseños distintos o de dos valores diferentes. No es una variante de diseño ni un error de leyenda, sino un apareamiento incorrecto de cuños.',
     collectible: 'Las mulas auténticas son extremadamente raras y pueden alcanzar valores altos; requieren peritaje porque también existen falsificaciones y alteraciones.',
+    photos: [
+      {
+        src: '/images/numismatica/errores/mula-ejemplo-obv',
+        alt: 'Anverso de un halfpenny británico de Eduardo VII con el busto mirando a la derecha',
+        caption: 'Halfpenny del Reino Unido: esta cara es un anverso con el busto de Eduardo VII.',
+        credit: 'Berlin-George, vía Wikimedia Commons',
+        license: 'Public domain',
+        sourcePage: 'https://commons.wikimedia.org/wiki/File:Great_Britain_dateless_double_Obverse_Mule_Halfpenny_Edward_VII_1902_to_1910,_Error_Coin._Obverse.jpg',
+        illustrative: true,
+      },
+      {
+        src: '/images/numismatica/errores/mula-ejemplo-rev',
+        alt: 'La otra cara del halfpenny con dos anversos: de nuevo el busto de Eduardo VII',
+        caption: 'La otra cara del mismo halfpenny también es un anverso: por eso es una mula.',
+        credit: 'Berlin-George, vía Wikimedia Commons',
+        license: 'Public domain',
+        sourcePage: 'https://commons.wikimedia.org/wiki/File:Great_Britain_dateless_double_Obverse_Mule_Halfpenny_Edward_VII_1902_to_1910,_Error_Coin._Reverse.jpg',
+        illustrative: true,
+      },
+    ],
   },
   {
     anchor: 'uniface',
@@ -3137,6 +3247,25 @@ export const coinErrors: ErrorEntry[] = [
     denomination: 'Cualquier denominación',
     detail: 'Una pieza fundida o una copia puede mostrar detalles blandos, poros, burbujas, peso incorrecto o un canto mal formado y hacer pensar en una acuñación defectuosa. No salió de la Casa de Moneda: es una falsificación o una imitación, no una variedad valiosa.',
     collectible: 'Antes de comprar una pieza “con error” poco común, compara peso, canto, sonido y relieve con un ejemplar auténtico. La rareza de un supuesto error no compensa el riesgo de pagar por una copia.',
+  },
+  {
+    anchor: 'die-cap',
+    kind: 'acuñación',
+    title: 'Tapa de cuño (die cap)',
+    denomination: 'Cualquier denominación',
+    detail: 'Una moneda ya acuñada se adhiere al cuño y actúa como un cuño improvisado: su propio relieve se deforma en forma de cápsula o tapa mientras sigue golpeando cospeles. Las piezas siguientes quedan con una impresión débil y deformada. Es el mismo mecanismo que produce el contragolpe (brockage), pero aquí la moneda adherida se conserva como una «tapa».',
+    collectible: 'Es un error poco frecuente y llamativo; las piezas con la tapa conservada o con varios ejemplares del mismo episodio son muy buscadas. No confundir con una moneda abollada o prensada después de acuñada.',
+    photos: [
+      {
+        src: '/images/numismatica/errores/die-cap-ejemplo',
+        alt: 'Moneda estadounidense deformada en forma de tapa de cuño (die cap)',
+        caption: 'Moneda de EE. UU. convertida en tapa de cuño (die cap) tras quedar adherida al cuño.',
+        credit: 'Economicrealist, vía Wikimedia Commons',
+        license: 'CC BY-SA 4.0',
+        sourcePage: 'https://commons.wikimedia.org/wiki/File:Die_cap.jpg',
+        illustrative: true,
+      },
+    ],
   },
 ];
 

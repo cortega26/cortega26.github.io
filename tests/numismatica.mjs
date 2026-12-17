@@ -37,6 +37,7 @@ const { denominations, coinYearEntries, coinErrors, photos, typePhotos, typePhot
 const realErrors = coinErrors.filter((e) => e.kind === 'acuñación');
 const falseErrors = coinErrors.filter((e) => e.kind === 'no-es-error');
 const errorPhotos = coinErrors.flatMap((e) => e.photos ?? []);
+const totalErrorPhotos = errorPhotos.length + coinErrors.filter((e) => e.coinPhoto).length;
 const groupPaths = new Set(numismaticaRouteGroups.map((g) => g.paths.es));
 
 // ─── Data model ─────────────────────────────────────────────────────────────
@@ -86,14 +87,15 @@ assert(
 );
 
 assert(
-  'error catalog covers at least 18 real error types and 6 false errors',
-  realErrors.length >= 18 && falseErrors.length >= 6,
+  'error catalog covers at least 20 real error types and 7 false errors',
+  realErrors.length >= 20 && falseErrors.length >= 7,
   `real ${realErrors.length}, false ${falseErrors.length}`,
 );
 
 assert(
-  'error photo galleries have >= 7 photos on disk (AVIF+WebP) with credit and license',
-  errorPhotos.length >= 7 &&
+  'error photo galleries have >= 19 photos on disk (AVIF+WebP) with credit and license',
+  totalErrorPhotos >= 19 &&
+    errorPhotos.filter((p) => p.illustrative === true).length >= 11 &&
     errorPhotos.every((p) => {
       const base = p.src.replace(/^\//, '');
       return (
@@ -102,12 +104,14 @@ assert(
         existsSync(join(ROOT, 'public', `${base}.avif`))
       );
     }),
-  `photos ${errorPhotos.length}`,
+  `photos ${totalErrorPhotos}`,
 );
 
 assert(
-  'all photo-backed error cases are documented Chilean cases',
-  coinErrors.filter((e) => e.coinPhoto || (e.photos && e.photos.length > 0)).every((e) => e.chileCase === true),
+  'non-Chilean photo-backed entries use only flagged illustrative photos',
+  coinErrors
+    .filter((e) => (e.coinPhoto || (e.photos && e.photos.length > 0)) && e.chileCase !== true)
+    .every((e) => (e.photos ?? []).every((p) => p.illustrative === true)),
 );
 
 assert(
@@ -238,12 +242,20 @@ if (BUILT) {
       '/images/numismatica/errores/doble-cuno-1958-ddr.webp',
       '/images/numismatica/errores/ceca-1892.webp',
       '/images/numismatica/errores/cospel-recortado-1934.avif',
+      '/images/numismatica/errores/huevo-frito-ejemplo-euro.avif',
+      '/images/numismatica/errores/descentrado-ejemplo-eeuu.webp',
+      '/images/numismatica/errores/mula-ejemplo-obv.webp',
+      '/images/numismatica/errores/die-cap-ejemplo.avif',
       'id="doble-cuno"',
       'id="marca-ceca"',
       'id="huevo-frito"',
+      'id="brockage"',
+      'id="mula"',
+      'id="die-cap"',
       'id="sobre-objeto"',
       'id="falsificacion"',
       'Caso documentado en Chile',
+      'Ejemplo ilustrativo · no es moneda chilena',
       '/es/numismatica/glosario/',
     ].every((needle) => erroresPage.includes(needle)),
   );

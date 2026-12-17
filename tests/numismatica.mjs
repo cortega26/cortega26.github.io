@@ -175,8 +175,8 @@ const yearPhotoFiles = existsSync(yearPhotoDir) ? readdirSync(yearPhotoDir) : []
 const yearPhotoBaseNames = new Set(yearPhotoKeys);
 
 assert(
-  'curated specific-year photos cover 120+ fichas and every mapped key has files on disk',
-  yearPhotoKeys.length >= 120 &&
+  'curated specific-year photos cover 80+ fichas and every mapped key has files on disk',
+  yearPhotoKeys.length >= 80 &&
     yearPhotoKeys.length <= entries.length &&
     yearPhotoKeys.every((k) => {
       const base = yearPhotos[k].replace(/\.webp$/, '').replace(/^\//, '');
@@ -234,6 +234,36 @@ assert(
   'audited-out year photos stay removed (wrong coin, placeholder, album, lot, slab)',
   rejectedYearPhotoKeys.every((k) => !(k in yearPhotos) && !(k in yearPhotoSources) && !(k in yearPhotoDimensions)),
   rejectedYearPhotoKeys.filter((k) => k in yearPhotos).join(', '),
+);
+
+// Segunda auditoría (2026-12-17, estricta): la moneda debe mostrar en la propia
+// imagen el año de la ficha. Fuera las que muestran otro año y las que no lo muestran.
+const yearMismatchPhotoKeys = [
+  '10-pesos-1989', // mostraba 1981
+  '10-pesos-1991', // mostraba 1993
+  '10-pesos-1999', // mostraba 1990
+  '100-pesos-2013', // mostraba 2014
+  '5-pesos-1989', // mostraba 1981
+  '500-pesos-2018', // mostraba 2008
+];
+const unverifiableYearPhotoKeys = [
+  '1-peso-1989',
+  '1-peso-2001',
+  '10-pesos-2004',
+  '100-pesos-2017',
+  '5-pesos-1997',
+  '50-pesos-2009',
+  '500-pesos-2000',
+];
+assert(
+  'year-mismatched photos stay removed (example: 10-pesos-1989 showed 1981)',
+  yearMismatchPhotoKeys.every((k) => !(k in yearPhotos) && !(k in yearPhotoSources) && !(k in yearPhotoDimensions)),
+  yearMismatchPhotoKeys.filter((k) => k in yearPhotos).join(', '),
+);
+assert(
+  'single-side photos without a legible year stay removed',
+  unverifiableYearPhotoKeys.every((k) => !(k in yearPhotos) && !(k in yearPhotoSources) && !(k in yearPhotoDimensions)),
+  unverifiableYearPhotoKeys.filter((k) => k in yearPhotos).join(', '),
 );
 
 // ─── Routing ────────────────────────────────────────────────────────────────

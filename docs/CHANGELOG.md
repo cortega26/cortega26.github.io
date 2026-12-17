@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-17 — Numismática: segunda auditoría estricta de fotos por año
+
+### Fixed
+- Revisadas una a una las **125 fotos por año** restantes leyendo el año grabado en la propia moneda; retiradas **42** que no lo cumplían y quedan **83 fotos verificadas** (125 fichas usan la foto de su tipo).
+- **Año equivocado (6):** `10-pesos-1989` mostraba 1981 (caso reportado), `10-pesos-1991` mostraba 1993, `10-pesos-1999` mostraba 1990, `100-pesos-2013` mostraba 2014, `5-pesos-1989` mostraba 1981 y `500-pesos-2018` mostraba 2008.
+- **Año no visible o ilegible (35):** fotos de anverso sin fecha o con año lavado (p. ej. todas las de `500-pesos` salvo 2002, 2008 y 2021; varias de `$1`, `$10`, `$50` y `$100`). Dos anversos mostraban «11-IX 1973» como motivo, no como año de acuñación (`5-pesos-1984`, `10-pesos-1984`).
+- **Marca de agua:** retirada `5-pesos-1992` (año correcto, pero con marca AllNumis visible).
+- Aplicado el criterio estricto: la moneda debe ser un único ejemplar y el año grabado en ella debe ser legible y coincidir con la ficha. Se actualizan metodología, `docs/numismatica.md`, archivos AVIF/WebP, mapas de datos (fotos, fuentes, dimensiones) y tests de regresión.
+- También revisadas las **25 fotos de tipo** (año del ejemplar vs `typePhotoYears`), las 4 fotos estáticas y las 20 fotos de errores: sin discrepancias de año/leyenda.
+
 ## 2026-12-17 — Numismática: resiliencia sin JavaScript
 
 ### Fixed
@@ -27,7 +37,7 @@
 
 ### Removed
 - Retiradas **72 de las 197 fotografías por año** tras revisión visual individual: monedas de año, denominación o país equivocados (p. ej. `$1` 2011 mostraba 1933; `$1` 2005 mostraba Uruguay; `$5` 1986 mostraba 1982; `$500` 2022 y `$10` 2022 mostraban álbumes), placeholders, lotes de varias monedas, billetes, cápsulas/etiquetas, pegatinas de bandera, marcas de agua y originales ilegibles. Las fichas afectadas vuelven a mostrar la fotografía de referencia de su tipo. Se eliminan también sus AVIF/WebP de `public/images/numismatica/anos/` y sus fuentes del mapa de datos.
-- Las **125 fotografías verificadas** restantes usan ahora sus dimensiones nativas reales (`yearPhotoDimensions`) y un ancho máximo de visualización para no ampliar originales pequeños ni provocar saltos de layout; la metodología explica el criterio de ejemplar único verificado.
+- Las **125 fotografías restantes de la primera pasada** usan ahora sus dimensiones nativas reales (`yearPhotoDimensions`) y un ancho máximo de visualización para no ampliar originales pequeños ni provocar saltos de layout; la metodología explica el criterio de ejemplar único verificado. (Superado por la segunda auditoría estricta del mismo día, que retiró 42 adicionales y dejó 83; ver entrada superior).
 
 ## 2026-12-16 — Numismática de Chile (`/es/numismatica/`)
 

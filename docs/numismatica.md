@@ -38,16 +38,22 @@ Public section: `/es/numismatica/` (ES-only, like `/es/guias/`). Content source 
   with re-encoded copies; `npm run photos:check` (also in `npm test`) audits alpha edges,
   components, dimensions and the CHIIE cleanup. The 2025 $100 original is only 381×198, so
   `typePhotoMaxDisplayWidth` caps its rendered width instead of upscaling it.
-  Year fichas use a curated specific-year photo when available: **125 of 208** entries after
-  the 2026-12-17 audit (`yearPhotos`, `yearPhotoSources`, `yearPhotoDimensions` in the data
-  file; files under `public/images/numismatica/anos/`, rendered via `YearPhoto.astro`). Only
-  single-coin photos whose denomination and year are verifiable are kept. Rejected in the
-  audit: wrong year/denomination/country, placeholders, albums or banknotes, multi-coin
-  lots, slabs with labels, added flag stickers, visible watermarks, and unreadable tiny
-  images. Fichas without a verified photo fall back to their type photo. Before adding a new
-  candidate, confirm it meets the same bar, add its real dimensions, and never re-add a
-  rejected file without new visual evidence. Credits for all photos are declared once, on
-  the methodology page — not per image.
+  Year fichas use a curated specific-year photo when available: **83 of 208** entries after
+  the strict two-pass audit of 2026-12-17 (`yearPhotos`, `yearPhotoSources`,
+  `yearPhotoDimensions` in the data file; files under `public/images/numismatica/anos/`,
+  rendered via `YearPhoto.astro`). The bar is visual: **the year struck on the coin itself
+  must be legible in the image and match the ficha year**. Rejected: mismatched years (e.g.
+  `10-pesos-1989` showed 1981, `10-pesos-1991` showed 1993, `10-pesos-1999` showed 1990,
+  `100-pesos-2013` showed 2014, `5-pesos-1989` showed 1981, `500-pesos-2018` showed 2008),
+  obverse-only or illegible-year photos (the year cannot be verified), wrong
+  denomination/country, placeholders, albums or banknotes, multi-coin lots, slabs with
+  labels, added flag stickers, visible watermarks, and tiny or washed-out images. Fichas
+  without a verified photo fall back to their type photo. Before adding a candidate, read
+  the date on the coin, require an exact match with the ficha, add its real dimensions, and
+  never re-add a rejected file without new visual evidence. Type photos (`typePhotos` /
+  `typePhotoYears`) and static/error photos were also checked in the same pass (25 type
+  photos, 4 static photos, 20 error photos; no year/label mismatch found). Credits for all
+  photos are declared once, on the methodology page — not per image.
 
 ## Structure
 

@@ -233,8 +233,8 @@ const pageHeading = chiie
             </>
           )}
           <p class="verdict-note">
-            {chiie ? 'Niveles calculados' : 'Nivel calculado'} sobre el valor referencial <GlossaryRef id="unc" /> de catálogo ({PRICE_SOURCE_LABEL}, consultado el {PRICE_CONSULTED_LABEL}; próxima revisión: {PRICE_NEXT_REVIEW_LABEL}) frente al valor facial de ${d.value}.
-            Los montos en CLP son aproximados y redondeados; la referencia original en USD se muestra junto a cada valor.
+            {chiie ? 'Niveles calculados' : 'Nivel calculado'} sobre la referencia <GlossaryRef id="unc" /> de catálogo ({PRICE_SOURCE_LABEL}, consultado el {PRICE_CONSULTED_LABEL}; próxima revisión: {PRICE_NEXT_REVIEW_LABEL}) frente al valor facial de ${d.value}.
+            Es una estimación de catálogo de un tercero (metodología no pública), no un promedio de ventas cerradas ni una oferta de compra; los montos en CLP son aproximados y redondeados y el USD original se muestra junto a cada valor.
             No es una tasación: el precio real en Chile depende del estado, la variante exacta y el comprador.
             Ver <a href="/es/numismatica/metodologia/">metodología y límites</a>.
           </p>
@@ -294,6 +294,7 @@ const pageHeading = chiie
             (ver <a href="/es/numismatica/conservacion/">guía de conservación</a> y
             <a href="/es/numismatica/glosario/">glosario numismático</a>). Equivalencias CLP aproximadas y redondeadas
             calculadas por este sitio desde la referencia en USD de la fuente ({PRICE_REF_DATE}); el monto original en USD se muestra bajo cada valor.
+            Son estimaciones del catálogo citado (metodología no pública), no precios de venta ni ofertas de compra.
           </p>
           {!hasMintage && (
             <p class="mintage-missing">

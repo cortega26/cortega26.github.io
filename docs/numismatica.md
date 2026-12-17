@@ -35,6 +35,14 @@ Public section: `/es/numismatica/` (ES-only, like `/es/guias/`). Content source 
   `PRICE_NEXT_REVIEW_LABEL` (Dec 2027). Refresh once a year or when a new commemorative
   appears, update all four constants/labels and the CHIIE values if needed, then run
   `npm run build && npm test`.
+- **What the USD values are (and are not):** they are World Coins Catalog's own estimates,
+  not averages of closed sales and not buy offers. WCC states its figures are estimates and
+  "a guide for comparison, not a selling price"; it does not publish its formula, primary
+  sources or sample size. Every price surface (methodology, hub, fichas, denomination tables,
+  errors, glossary) must keep the disclaimer that these are third-party catalog estimates
+  with non-public methodology, not sales averages or purchase offers. Do not describe them as
+  "market price", "real price" or "average sale". If a second source or verified sold comps
+  are added later, label them explicitly as a separate observation type with source/date/grade.
 - **Photos:** every type (plus the CHIIE variety) has an obverse+reverse reference photo in
   `public/images/numismatica/tipos/<wcSlug>.{avif,webp}` (AVIF with WebP fallback via
   `CoinPhoto.astro`), transparent cutouts shown on white plates; `typePhotos` maps

@@ -58,7 +58,9 @@ const mintageByDenomination = denominations.map((d) => {
             <li>
               <strong>Cantidad acuñada por año, ceca y valores referenciales por grado:</strong>
               {PRICE_SOURCE_LABEL}, consultado el {PRICE_CONSULTED_LABEL}. Cada tipo enlaza a su ficha
-              en la fuente desde la página de su denominación y de su año. Cuando la fuente no publica
+              en la fuente desde la página de su denominación y de su año. Los valores en USD son
+              estimaciones de ese catálogo (no promedios de ventas cerradas ni ofertas de compra); su
+              metodología de cálculo y sus fuentes primarias no son públicas. Cuando la fuente no publica
               una cifra, la ficha dice «Sin dato en la fuente» en vez de estimarla.
             </li>
             <li>
@@ -101,10 +103,14 @@ const mintageByDenomination = denominations.map((d) => {
         <div class="card-glass prose-card reveal">
           <ul>
             <li>
-              <strong>Referencia de catálogo internacional, no precio de venta en Chile.</strong>
-              Los valores provienen de un catálogo en dólares (<GlossaryRef id="unc" />/<GlossaryRef id="xf" />/<GlossaryRef id="vf" />) pensado para el mercado
-              internacional de coleccionismo. En Chile, una moneda común circulada se transa cerca de
-              su valor nominal, muy por debajo de la referencia <GlossaryRef id="unc" />.
+              <strong>Estimaciones de un catálogo tercero, no precios de mercado ni ofertas de compra.</strong>
+              Los valores en dólares provienen de {PRICE_SOURCE_LABEL}, un catálogo internacional que los
+              publica por año y grado (<GlossaryRef id="unc" />/<GlossaryRef id="xf" />/<GlossaryRef id="vf" />).
+              Ese catálogo declara que sus cifras son estimaciones y «una guía de comparación, no un precio
+              de venta»; no publica la fórmula, las fuentes primarias ni el tamaño de muestra con que las
+              calcula. Tampoco son un promedio de ventas cerradas ni una cotización de compra en Chile. En
+              Chile, una moneda común circulada se transa cerca de su valor nominal, muy por debajo de la
+              referencia <GlossaryRef id="unc" />.
             </li>
             <li>
               <strong>Fecha de referencia: {PRICE_REF_DATE} (consultado el {PRICE_CONSULTED_LABEL}; próxima revisión: {PRICE_NEXT_REVIEW_LABEL}).</strong>

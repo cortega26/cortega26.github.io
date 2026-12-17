@@ -178,7 +178,7 @@ export const coinTerms: GlossaryTerm[] = [
     term: 'Valor referencial',
     expansion: 'Referencia de catálogo, no tasación',
     definition:
-      'Precio orientativo que un catálogo internacional asigna a una moneda en un grado y fecha dados. No es una oferta de compra ni una tasación: el precio real depende del estado, la variante y el mercado local.',
+      'Estimación que un catálogo internacional publica para una moneda en un grado y fecha dados, generalmente con metodología no pública. No es un promedio de ventas cerradas, una oferta de compra ni una tasación: el precio real depende del estado, la variante y el mercado local.',
   },
 ];
 

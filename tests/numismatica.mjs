@@ -661,6 +661,30 @@ if (BUILT) {
       (read('dist/es/numismatica/100-pesos/index.html') || '').includes('≈ $15.000') &&
       !(read('dist/es/numismatica/100-pesos/index.html') || '').includes('$15.170'),
   );
+  const plainTextOf = (rel) =>
+    (read(rel) || '')
+      .replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, ' ')
+      .replace(/<[^>]+>/g, ' ')
+      .replace(/\s+/g, ' ');
+  const metodologiaText = plainTextOf('dist/es/numismatica/metodologia/index.html');
+  const ficheChiieText = plainTextOf('dist/es/numismatica/50-pesos/2008/index.html');
+  const fichePlainText = plainTextOf('dist/es/numismatica/10-pesos/1985/index.html');
+  const hubText = plainTextOf('dist/es/numismatica/index.html');
+  const erroresText = plainTextOf('dist/es/numismatica/errores/index.html');
+  const glossaryText = plainTextOf('dist/es/numismatica/glosario/index.html');
+  const denomText = plainTextOf('dist/es/numismatica/100-pesos/index.html');
+  assert(
+    '[built] every price surface states values are third-party catalog estimates with non-public methodology, not sales averages or buy offers',
+    metodologiaText.includes('metodología de cálculo y sus fuentes primarias no son públicas') &&
+      metodologiaText.includes('Tampoco son un promedio de ventas cerradas ni una cotización de compra en Chile') &&
+      metodologiaText.includes('una guía de comparación, no un precio de venta') &&
+      ficheChiieText.includes('Es una estimación de catálogo de un tercero (metodología no pública), no un promedio de ventas cerradas ni una oferta de compra') &&
+      fichePlainText.includes('Son estimaciones del catálogo citado (metodología no pública), no precios de venta ni ofertas de compra') &&
+      hubText.includes('no son precios de venta ni ofertas de compra') &&
+      erroresText.includes('Es una estimación de catálogo (metodología no pública), no un promedio de ventas ni una oferta de compra; no es una tasación') &&
+      denomText.includes('Son estimaciones del catálogo citado (metodología no pública), no promedios de ventas ni ofertas de compra') &&
+      glossaryText.includes('No es un promedio de ventas cerradas, una oferta de compra ni una tasación'),
+  );
   const fiche1991 = read('dist/es/numismatica/100-pesos/1991/index.html') || '';
   assert(
     '[built] year fiche has share summary button and low-mintage suggestions',

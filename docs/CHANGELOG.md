@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-17 — Numismática: advertencia explícita sobre la metodología de los valores
+
+### Changed
+- **Metodología (`#fuentes` y `#valores`):** ahora declara que los valores en USD de World Coins Catalog son **estimaciones de un catálogo tercero**, que su fórmula, fuentes primarias y tamaño de muestra **no son públicos**, que el propio catálogo los describe como «una guía de comparación, no un precio de venta» y que **no son un promedio de ventas cerradas ni una cotización de compra en Chile**.
+- **Fichas:** la nota del veredicto indica «estimación de catálogo de un tercero (metodología no pública), no un promedio de ventas cerradas ni una oferta de compra»; la nota de la tabla añade que son estimaciones del catálogo citado, no precios de venta ni ofertas de compra.
+- **Hub, denominaciones, errores y glosario:** el hub aclara que no son precios de venta ni ofertas de compra; la tabla de denominación lo repite; el bloque CHIIE de errores y la definición de «valor referencial» del glosario se alinean con la misma advertencia.
+
+### Tests
+- `tests/numismatica.mjs --built` comprueba, con el texto plano renderizado, que las siete superficies (metodología, ficha CHIIE, ficha simple, hub, errores, denominación y glosario) contienen la advertencia de estimación de tercero con metodología no pública y que no es promedio de ventas ni oferta de compra.
+
 ## 2026-12-17 — Numismática: precios con precisión honesta
 
 ### Changed

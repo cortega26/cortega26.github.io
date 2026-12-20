@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-20 — Herramienta GSC: chequeo de verificación de Search Console
+
+### Added
+- **`scripts/gsc-verify.mjs` (`npm run gsc:check`):** diagnóstico sin dependencias del estado de verificación de dominio —TXT `google-site-verification` en DNS público, archivo `google*.html` en vivo y `sitemap-index.xml`— con los pasos manuales siguientes. El modo `--apply` agrega el TXT vía API de Cloudflare de forma idempotente (sin efecto si ya existe) usando `CLOUDFLARE_API_TOKEN` / `CLOUDFLARE_ZONE_ID` / `GSC_DNS_TXT_VALUE`. Verificado en vivo el 2026-12-20: el TXT ya existe en DNS y el HTML responde 200, así que la acción pendiente es solo pulsar «Verificar» en Search Console si la propiedad no está activa (protocolo en `docs/tasks/content-pilot-review.md` §8).
+
 ## 2026-12-20 — Guías: enlazado bidireccional servicio↔guía y protocolo de medición
 
 ### Changed

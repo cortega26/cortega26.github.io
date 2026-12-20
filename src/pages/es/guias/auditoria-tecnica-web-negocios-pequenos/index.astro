@@ -180,6 +180,13 @@ const breadcrumbJsonLd = {
           actualización y señales de abandono técnico. Todo queda documentado: qué se hizo, qué queda
           pendiente y dónde mirar la próxima vez.
         </p>
+        <p class="body-copy">
+          Si quieres partir por una autoevaluación gratuita antes de encargar una revisión, la
+          <a href="/es/guias/checklist-diagnostico-web/">checklist de diagnóstico web</a> permite verificar
+          en minutos los puntos que más contacto pierden —formularios, WhatsApp, velocidad e indexación—;
+          la auditoría tiene sentido cuando esa primera pasada muestra varios fallos técnicos encadenados
+          o cuando necesitas evidencia ordenada para priorizar.
+        </p>
       </div>
     </section>
 
@@ -223,6 +230,12 @@ const breadcrumbJsonLd = {
           acuerdo previo. Segunda: si el diagnóstico no encuentra nada relevante, el reporte lo confirma
           con evidencia, y eso también tiene valor: saber que lo básico está bien antes de cambiar de
           hosting, lanzar una campaña o delegar el sitio evita gastos peores.
+        </p>
+        <p class="body-copy">
+          La velocidad merece una lectura separada dentro de ese orden: una web lenta rara vez necesita un
+          rediseño completo, y el flujo para encontrar el cuello de botella real —síntoma, causa probable
+          y corrección de mayor impacto— está en la
+          <a href="/es/guias/diagnosticar-web-lenta/">guía para diagnosticar una web lenta sin pagar un rediseño completo</a>.
         </p>
         <ArticleCta
           variant="bottom"
@@ -288,6 +301,11 @@ const breadcrumbJsonLd = {
 .body-copy {
   color: var(--clr-text-muted);
   line-height: 1.75;
+}
+.body-copy a {
+  color: var(--clr-accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 .faq-accordion {
   display: grid;

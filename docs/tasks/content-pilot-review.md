@@ -57,3 +57,46 @@ the stop decision here.
 | Date | Search Console verified? | Guide | Impressions | Avg. position | Decision |
 |---|---|---|---|---|---|
 | `YYYY-MM-DD` | `yes/no` | ... | ... | ... | `keep/drop/stop` |
+| 2026-12-20 | sin registro en el repo — verificar estado actual | piloto (3 guías) | — | — | `blocked` — revisión de 60 días vencida sin datos; el operador confirma si GSC ya está verificado antes de juzgar el batch 2 |
+
+## 8. Batch 2 (2026-12-20) — cinco guías, protocolo de medición
+
+Excepción registrada: por instrucción directa del operador se publicaron cinco
+guías a la vez en `/es/guias/` (rama `feat/guias-evergreen-b2b`), contra la regla
+de §6 (máx. dos por batch tras un piloto aprobado). La mitigación no es
+retroactiva: es medir este batch con la misma disciplina, sin publicar más
+contenido hasta cerrar su ventana.
+
+- [ ] **Precondición (solo operador, fuera del repo):** abrir Search Console y
+      confirmar si ya existe una propiedad verificada para `tooltician.com`.
+      Si no: propiedad de tipo Dominio → TXT en la zona DNS de Cloudflare →
+      verificar → enviar `https://tooltician.com/sitemap-index.xml` y confirmar
+      "sitemap aceptado". Tras el deploy, pedir indexación de las 5 URLs nuevas
+      y del hub vía URL Inspection.
+- [ ] **Registrar la fecha real de deploy** (merge a `master` = deploy vía
+      GitHub Actions) en la tabla §8; la ventana de revisión corre 60 días
+      desde ese hito, no desde la creación de la rama.
+- [ ] **Congelamiento:** sin cambios de title/H1 durante la ventana (salvo
+      bugs). El enlazado interno ya quedó en estado estacionario el día 1:
+      páginas de servicio ES enlazan sus guías desde `src/data/guides.ts` y las
+      guías hermanas se enlazan entre sí en el límite de intención.
+- [ ] **Métricas interim (GA4, ya instrumentado):** pageviews por guía y
+      clics `data-service-engage` por `serviceId` en `ArticleCta`. Son señal de
+      comportamiento, no sustituto de impresiones de Search Console.
+- [ ] **Regla anti-canibalización:** si una misma query genera impresiones en
+      dos guías hermanas (pares: checklist↔auditoría, web lenta↔auditoría,
+      conciliaciones↔automatizar reportes), se decide con los datos de queries:
+      la URL más fuerte conserva la query y la otra se reorienta a su intención
+      primaria (rows 11–15 en `keyword-research-es.md`). No fusionar ni
+      redirigir sin evidencia de 60 días.
+- [ ] **Cierre:** aplicar la matriz de §5 guía por guía (misma tabla de abajo);
+      si las 5 dan cero impresiones, se detiene la línea de contenido y queda
+      registrado aquí, igual que con el piloto.
+
+| Deploy date | Guide | Impressions | Avg. position | Top queries | GA4 views | CTA clicks | Decision |
+|---|---|---|---|---|---|---|---|
+| pendiente | `/es/guias/checklist-diagnostico-web/` | — | — | — | — | — | `pending` |
+| pendiente | `/es/guias/de-excel-a-python-conciliaciones/` | — | — | — | — | — | `pending` |
+| pendiente | `/es/guias/nocode-vs-python-integraciones/` | — | — | — | — | — | `pending` |
+| pendiente | `/es/guias/diagnosticar-web-lenta/` | — | — | — | — | — | `pending` |
+| pendiente | `/es/guias/errores-automatizacion-produccion/` | — | — | — | — | — | `pending` |

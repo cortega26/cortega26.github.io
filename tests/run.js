@@ -1371,6 +1371,59 @@ group('H-08 · Guides hub, internal links, and contextual CTAs', () => {
   }
 });
 
+group('H-08b · Service pages link back to related guides (bidirectional linking)', () => {
+  const servicePageSrc = read('src/components/ServicePage.astro') || '';
+  const htwEsSrc = read('src/pages/es/servicios/higiene-tecnica-web/index.astro') || '';
+  assert(
+    'ServicePage derives related guides from the shared guides index',
+    servicePageSrc.includes("from '../data/guides'") && servicePageSrc.includes('relatedGuides'),
+    'ServicePage must consume src/data/guides.ts'
+  );
+  assert('ServicePage related guides are ES-only', servicePageSrc.includes("lang === 'es'"), 'EN service pages must not surface ES guides');
+  assert(
+    'HTW ES page derives related guides from the shared guides index',
+    htwEsSrc.includes("from '../../../../data/guides'") && htwEsSrc.includes('relatedGuides'),
+    'Bespoke HTW ES page must consume src/data/guides.ts'
+  );
+  // Intent-differentiation links between overlapping guide pairs.
+  const auditoriaSrc = read('src/pages/es/guias/auditoria-tecnica-web-negocios-pequenos/index.astro') || '';
+  const automatizarSrc = read('src/pages/es/guias/automatizar-reportes-excel-python/index.astro') || '';
+  const conciliacionesSrc = read('src/pages/es/guias/de-excel-a-python-conciliaciones/index.astro') || '';
+  assert('auditoria guide links the diagnostic checklist', auditoriaSrc.includes('/es/guias/checklist-diagnostico-web/'));
+  assert('auditoria guide links the slow-web guide', auditoriaSrc.includes('/es/guias/diagnosticar-web-lenta/'));
+  assert('automatizar guide links the conciliaciones guide', automatizarSrc.includes('/es/guias/de-excel-a-python-conciliaciones/'));
+  assert('conciliaciones guide links back to the automatizar guide', conciliacionesSrc.includes('/es/guias/automatizar-reportes-excel-python/'));
+
+  if (!BUILT) return;
+  const expectedByPage = {
+    'dist/es/servicios/automatizacion-python/index.html': [
+      'automatizar-reportes-excel-python',
+      'de-excel-a-python-conciliaciones',
+      'nocode-vs-python-integraciones',
+      'errores-automatizacion-produccion',
+    ],
+    'dist/es/servicios/higiene-tecnica-web/index.html': [
+      'auditoria-tecnica-web-negocios-pequenos',
+      'checklist-diagnostico-web',
+      'diagnosticar-web-lenta',
+    ],
+  };
+  for (const [file, slugs] of Object.entries(expectedByPage)) {
+    const html = read(file) || '';
+    assert(`[built] ${file} renders the related-guides section`, html.includes('id="guias-relacionadas"'));
+    for (const slug of slugs) {
+      assert(`[built] ${file} links /es/guias/${slug}/`, html.includes(`href="/es/guias/${slug}/"`));
+    }
+  }
+  for (const file of [
+    'dist/en/services/python-automation/index.html',
+    'dist/en/services/web-technical-hygiene/index.html',
+  ]) {
+    const html = read(file) || '';
+    assert(`[built] ${file} does not surface ES guides`, !html.includes('/es/guias/'), 'EN pages must not link ES-only guides');
+  }
+});
+
 // Generic routes decision (Plans 024/033): /pricing, /docs, /login, and /demo
 // stay 404, unlinked, and out of the sitemap — they do not represent a real
 // capability. Recorded here so future audits do not "fix" the 404s by

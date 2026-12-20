@@ -5,6 +5,7 @@ import Footer from './Footer.astro';
 import IntakeForm, { type IntakeService } from './IntakeForm.astro';
 import type { ServiceContent } from '../data/services';
 import serviceRegistry from '../data/service-registry.json';
+import { guides } from '../data/guides';
 
 interface Props {
   lang: 'en' | 'es';
@@ -41,6 +42,12 @@ const ui =
   lang === 'en'
     ? { recommended: 'Recommended', serviceLabel: 'Services', proofEyebrow: 'Own technical proof' }
     : { recommended: 'Recomendado', serviceLabel: 'Servicios', proofEyebrow: 'Evidencia técnica propia' };
+
+// ES guides whose CTA points at this service, derived from the guides index
+// so service pages link back without per-page edits (guides are ES-only).
+const servicePath = new URL(canonical).pathname;
+const relatedGuides =
+  lang === 'es' ? guides.filter((guide) => guide.serviceHref === servicePath) : [];
 
 // Sprint 0: service category comes from the canonical registry.
 const serviceCategory =
@@ -325,6 +332,31 @@ const breadcrumbJsonLd = {
       </div>
     </section>
 
+    {relatedGuides.length > 0 && (
+      <section class="section" id="guias-relacionadas">
+        <div class="container section-stack">
+          <div class="section-header">
+            <span class="section-eyebrow reveal">Guías</span>
+            <h2 class="section-title reveal">Guías relacionadas</h2>
+            <div class="divider reveal"></div>
+            <p class="section-subtitle reveal">
+              Artículos prácticos publicados en las guías de Tooltician sobre este tema, para decidir
+              con criterio antes de encargar el trabajo.
+            </p>
+          </div>
+          <div class="related-guides__grid">
+            {relatedGuides.map((guide, index) => (
+              <article class={`card-glass related-guide-card reveal reveal-delay-${(index % 2) + 1}`}>
+                <h3 class="card-title related-guide-card__title"><a href={guide.href}>{guide.title}</a></h3>
+                <p class="body-copy">{guide.description}</p>
+                <a class="btn btn-ghost btn-sm related-guide-card__cta" href={guide.href}>Leer guía →</a>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+    )}
+
     <section class="section section--alt" id="faq">
       <div class="container section-stack">
         <div class="section-header">
@@ -606,6 +638,31 @@ const breadcrumbJsonLd = {
   left: 0;
   color: var(--clr-accent);
   font-weight: 700;
+}
+
+.related-guides__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sp-6);
+}
+
+.related-guide-card {
+  display: grid;
+  align-content: start;
+  gap: 0.75rem;
+}
+
+.related-guide-card__title a {
+  color: var(--clr-text);
+  text-decoration: none;
+}
+
+.related-guide-card__title a:hover {
+  color: var(--clr-accent);
+}
+
+.related-guide-card__cta {
+  justify-self: start;
 }
 
 .service-review-grid,
@@ -912,6 +969,7 @@ const breadcrumbJsonLd = {
   .review-groups,
   .service-review-grid,
   .service-review-grid--cases,
+  .related-guides__grid,
   .intent-grid,
   .diff-grid {
     grid-template-columns: 1fr;

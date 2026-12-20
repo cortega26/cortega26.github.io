@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-12-20 — Guías: enlazado bidireccional servicio↔guía y protocolo de medición
+
+### Changed
+- **Páginas de servicio ES enlazan sus guías:** `ServicePage.astro` deriva las guías relacionadas desde `src/data/guides.ts` (por `serviceHref` contra la ruta canónica del servicio) y agrega la sección «Guías relacionadas»; la página bespoke de Higiene Técnica Web ES hace lo mismo con su propia ruta. Las páginas EN no muestran guías (son ES-only). Agregar una guía a `guides.ts` la publica automáticamente en su servicio.
+- **Diferenciación de intención entre guías hermanas:** enlaces contextuales recíprocos con anclas descriptivas —auditoría ↔ checklist de diagnóstico y web lenta; automatizar reportes ↔ conciliaciones— para que cada URL tenga una intención primaria distinguible (rows 11–15 en `keyword-research-es.md`).
+
+### Tests
+- Guard H-08b en `tests/run.js`: fuente derivada desde `guides.ts` en ambos shells, ES enlaza sus guías y EN no enlaza guías ES; baseline del snapshot HTW regenerado (solo ES: +1 sección, +3 guías).
+
+### Docs
+- `content-pilot-review.md` §8: protocolo del batch 2 (precondición Search Console del operador, congelamiento de 60 días, métricas GA4 interim, regla anti-canibalización y tabla de cierre); revisión del piloto registrada como bloqueada por falta de verificación en el repo al 2026-12-20.
+
 ## 2026-12-20 — Guías evergreen B2B: cinco nuevas guías en /es/guias/
 
 ### Added

@@ -58,3 +58,27 @@ verdict names the nearest page and separates its intent).
 1. Row 1 — automatizar reportes de Excel con Python → /es/servicios/automatizacion-python/. Rationale: strongest intent × winnability × CTA fit — Excel pain is the modal SME entry point and the ES SERP has no consultant-led answer. Day-60 kill: < top-20 impressions/60d → drop CTA.
 2. Row 4 — auditoría técnica web para negocios pequeños → /es/servicios/higiene-tecnica-web/. Rationale: the bespoke HTW category has ~zero literal competition, and a plain-language bridge article is the cheapest way to test whether anyone searches for it. Day-60 kill: < top-20 impressions/60d → drop CTA.
 3. Row 2 — qué es una página web estática y cuándo conviene → /es/servicios/sitios-web/. Rationale: the explainer SERP has proven ES volume (hosting vendors rank for it) with the consultant angle still open, and the CTA page is the strongest proof surface. Day-60 kill: < top-20 impressions/60d → drop CTA.
+
+## Addendum 2026-12-20 — Batch 2 guides (rows 11–15)
+
+Five guides shipped in `/es/guias/` by operator instruction (branch
+`feat/guias-evergreen-b2b`), deviating knowingly from the two-per-batch rule in
+`content-pilot-review.md` §6. Queries below were assigned post-hoc (not part of
+the Sep-2026 sample); confidence stays capped at MED per the method above.
+Each guide keeps exactly one service CTA and the standard kill criterion
+(< top-20 impressions/60d → drop CTA). Review protocol: `content-pilot-review.md` §8.
+
+| # | Primary query (assigned) | Intent boundary vs. nearest sibling | Target | CTA |
+|---|---|---|---|---|
+| 11 | por qué mi web recibe visitas pero no genera contactos | Self-diagnosis checklist (free, 30 min) vs. row 4 auditoría (hire-a-review intent) | NEW `/es/guias/checklist-diagnostico-web/` | `/es/servicios/higiene-tecnica-web/` |
+| 12 | automatizar conciliación bancaria pequeña empresa | Monthly closing reconciliation (cartola vs. facturas → contabilidad) vs. row 1 recurring management reports | NEW `/es/guias/de-excel-a-python-conciliaciones/` | `/es/servicios/automatizacion-python/` |
+| 13 | Zapier vs. script a medida / Zapier caro | Tool-choice decision vs. row 15 guide (operating failures once built) | NEW `/es/guias/nocode-vs-python-integraciones/` | `/es/servicios/automatizacion-python/` |
+| 14 | por qué mi página web tarda en cargar | Speed deep-dive self-diagnosis vs. row 4 audit (speed is one item inside it) and row 11 (speed as one conversion blocker) | NEW `/es/guias/diagnosticar-web-lenta/` | `/es/servicios/higiene-tecnica-web/` |
+| 15 | por qué falla mi automatización en producción | Practitioner operations intent (adjacent buyer) vs. row 13 decision intent | NEW `/es/guias/errores-automatizacion-produccion/` | `/es/servicios/automatizacion-python/` |
+
+Cannibalization watch (rows 11/14 vs. row 4; row 12 vs. row 1): if Search
+Console shows the same query generating impressions on both siblings, the
+stronger URL keeps the query and the weaker one is re-angled to its primary
+intent (title/H1) — decision only with data, never preemptively. The guides
+already cross-link with descriptive anchors at the boundary, and every ES
+service page links back to its guides from `src/data/guides.ts`.

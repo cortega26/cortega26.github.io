@@ -4,12 +4,15 @@ import Navbar from '../../../../components/Navbar.astro';
 import Footer from '../../../../components/Footer.astro';
 import IntakeForm from '../../../../components/IntakeForm.astro';
 import { pricing, priceAmount } from '../../../../data/pricing';
+import { guides } from '../../../../data/guides';
 import { alternatesFor, routeGroup } from '../../../../data/routes';
 import '../../../../styles/global.css';
 
 const group = routeGroup('service:htw');
 const canonical = `https://tooltician.com${group.paths.es}`;
 const alternates = alternatesFor('service:htw');
+// ES guides whose CTA points at this service (see ServicePage for the shared version).
+const relatedGuides = guides.filter((guide) => guide.serviceHref === group.paths.es);
 
 const navItems = [
   { href: '#alcance', label: 'Alcance' },
@@ -425,6 +428,29 @@ const breadcrumbJsonLd = {
       </div>
     </section>
 
+    <section class="section" id="guias-relacionadas">
+      <div class="container">
+        <div class="htw-section-head">
+          <span class="section-eyebrow">Guías</span>
+          <h2 class="section-title">Guías relacionadas</h2>
+          <div class="divider"></div>
+          <p class="section-subtitle">
+            Artículos prácticos publicados en las guías de Tooltician sobre este tema, para decidir
+            con criterio antes de encargar el trabajo.
+          </p>
+        </div>
+        <div class="htw-related-guides">
+          {relatedGuides.map((guide) => (
+            <article class="card-glass htw-related-guide">
+              <h3 class="card-title htw-related-guide__title"><a href={guide.href}>{guide.title}</a></h3>
+              <p>{guide.description}</p>
+              <a class="btn btn-ghost btn-sm htw-related-guide__cta" href={guide.href}>Leer guía →</a>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+
     <section class="section" id="faq">
       <div class="container">
         <div class="htw-faq-layout">
@@ -608,6 +634,36 @@ const breadcrumbJsonLd = {
 
 .htw-section-head {
   margin-bottom: 2.25rem;
+}
+
+.htw-related-guides {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  gap: var(--sp-6);
+}
+
+.htw-related-guide {
+  display: grid;
+  align-content: start;
+  gap: 0.75rem;
+}
+
+.htw-related-guide p {
+  color: var(--clr-text-muted);
+  line-height: 1.7;
+}
+
+.htw-related-guide__title a {
+  color: var(--clr-text);
+  text-decoration: none;
+}
+
+.htw-related-guide__title a:hover {
+  color: var(--clr-accent);
+}
+
+.htw-related-guide__cta {
+  justify-self: start;
 }
 
 .scope-split {

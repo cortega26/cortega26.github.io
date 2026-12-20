@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-12-20 — CTR orgánico: titles/metas de guías piloto y benchmark Python
+
+### Changed
+- **Blog benchmark (EN/ES):** title a pregunta medible («which is faster?» / «¿cuál es más rápido?») y descripción con el gancho del hallazgo («Newer isn't always faster» / «El más nuevo no siempre gana») + volumen de la prueba (14 cargas, 1.512 ejecuciones). La página EN acumuló 4.439 impresiones y 91 clics en la ventana medida.
+- **Guía `pagina-web-estatica-cuando-conviene`:** title en pregunta («¿Qué es una página web estática y cuándo conviene?»), descripción con respuesta directa (rápida, segura, simple de mantener) y nueva apertura de definición + H2 «¿Qué es una página web estática?» para la query principal («que es una pagina web estatica», 65 imp.).
+- **Guía `automatizar-reportes-excel-python`:** title con «guía» y descripción orientada a la intención (pipeline con validación y alertas).
+- **`src/data/guides.ts`:** descripciones espejo del hub e índice actualizadas.
+
+### Verificación
+- `npm run check` sin errores, build 267 páginas, `npm test` completo en verde (279/279 fuente, 580/580 built); titles 59–64 caracteres, descriptions 129–138.
+
 ## 2026-12-20 — Batch 2: deploy, solicitud de indexación y ventana de medición
 
 ### Changed

@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-20 — Auditoría de indexación (solo lectura) y cuota GSC
+
+### Docs
+- **`content-pilot-review.md` §9:** reporte de cobertura 534 indexadas / 65 sin indexar y clasificación de los 8 motivos. Único hallazgo accionable: 2 artículos del blog en «Descubierta sin indexar» (`/blog/python-a-rust-ai-publicist/` y EN; 200, index/follow, en sitemap) → pedir indexación al restablecerse la cuota de GSC. 404/5xx/403 restantes son rutas de repos ajenos o bloqueos intencionales.
+- **Registro de cuota:** agotada la cuota diaria de solicitudes de indexación el 2026-12-20 (aceptada solo `/es/` tras las 5 guías + hub previas); no insistir hasta que se restablezca.
+
 ## 2026-12-20 — CTR orgánico: titles/metas de guías piloto y benchmark Python
 
 ### Changed

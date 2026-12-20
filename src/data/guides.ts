@@ -26,7 +26,7 @@ export const guides: GuideEntry[] = [
     href: '/es/guias/automatizar-reportes-excel-python/',
     title: 'Automatizar reportes de Excel con Python: qué conviene y qué no',
     description:
-      'Guía práctica para automatizar reportes de Excel con Python: qué flujos conviene automatizar, cómo es un pipeline reproducible y qué pedir en el alcance.',
+      'Qué flujos de Excel conviene automatizar con Python, cómo es un pipeline reproducible con validación y alertas, y qué pedir en el alcance.',
     serviceHref: '/es/servicios/automatizacion-python/',
     serviceLabel: 'Automatización Python',
   },
@@ -35,7 +35,7 @@ export const guides: GuideEntry[] = [
     href: '/es/guias/pagina-web-estatica-cuando-conviene/',
     title: 'Qué es una página web estática y cuándo conviene',
     description:
-      'Qué es una página web estática, qué ventajas ofrece frente a un CMS y en qué casos conviene elegirla para el sitio de un negocio pequeño.',
+      'Una web estática entrega archivos ya generados: rápida, segura y simple de mantener. Qué es, cuándo conviene frente a un CMS y cuándo no.',
     serviceHref: '/es/servicios/sitios-web/',
     serviceLabel: 'Sitios Estáticos y Frontends Acotados',
   },

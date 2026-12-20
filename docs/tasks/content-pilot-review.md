@@ -58,6 +58,7 @@ the stop decision here.
 |---|---|---|---|---|---|
 | `YYYY-MM-DD` | `yes/no` | ... | ... | ... | `keep/drop/stop` |
 | 2026-12-20 | sin registro en el repo — verificar estado actual | piloto (3 guías) | — | — | `blocked` — revisión de 60 días vencida sin datos; el operador confirma si GSC ya está verificado antes de juzgar el batch 2 |
+| 2026-12-20 | **yes** (confirmado en vivo en la sesión del operador) | propiedad `sc-domain:tooltician.com` | dashboard: 796 clics, 534 págs. indexadas | — | Precondición §1 cumplida: la propiedad existe y está verificada desde antes (los docs decían "not yet verified", desactualizado). Sitemap `sitemap-index.xml` ya enviado el 2026-08-20, estado Correcto, última lectura 2026-12-17. La revisión por guía del piloto sigue pendiente de correr (§4); el batch 2 entra a ventana solo tras deploy (§8). |
 
 ## 8. Batch 2 (2026-12-20) — cinco guías, protocolo de medición
 
@@ -67,7 +68,9 @@ de §6 (máx. dos por batch tras un piloto aprobado). La mitigación no es
 retroactiva: es medir este batch con la misma disciplina, sin publicar más
 contenido hasta cerrar su ventana.
 
-- [ ] **Precondición (solo operador, fuera del repo):** correr `npm run gsc:check`
+- [x] **Precondición (solo operador, fuera del repo):** cumplida el 2026-12-20 —
+      confirmado en la sesión GSC del operador: propiedad de dominio verificada y
+      `sitemap-index.xml` ya enviado (2026-08-20, Correcto). Correr `npm run gsc:check`
       (`scripts/gsc-verify.mjs`). Al 2026-12-20 el chequeo en vivo muestra que el
       TXT `google-site-verification` **ya existe en DNS** y el archivo
       `google*.html` responde 200: probablemente solo falta pulsar «Verificar» en

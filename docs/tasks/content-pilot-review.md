@@ -88,6 +88,12 @@ contenido hasta cerrar su ventana.
       URLs nuevas y el hub `/es/guias/` vía URL Inspection → «Se ha solicitado la
       indexación» (cola de rastreo prioritaria; las 5 guías aún «no está en
       Google», el hub ya indexado). No reenviar: repetir no cambia prioridad.
+- [x] **Reindexación posterior (2026-12-20):** aceptada para `/es/`; al intentar
+      las páginas de servicio ES, el hub y las guías/blog editados, GSC mostró la
+      ventana de **límite de solicitudes de indexación** → no insistir. Reintentar
+      solo cuando se restablezca la cuota y únicamente con URLs accionables
+      (ver §9: primero los 2 artículos del blog «Descubierta sin indexar», no las
+      URLs ya indexadas).
 - [x] **Fecha de deploy:** 2026-12-20 15:22 UTC — PR #236 (merge `d0e2a91`), deploy
       GitHub Pages OK; las 5 rutas y el sitemap `200` en producción, home ES con el
       strip y servicios enlazando sus guías. **Ventana de revisión: cierra
@@ -116,3 +122,25 @@ contenido hasta cerrar su ventana.
 | 2026-12-20 | `/es/guias/nocode-vs-python-integraciones/` | — | — | — | — | — | `pending` (window closes 2027-02-18) |
 | 2026-12-20 | `/es/guias/diagnosticar-web-lenta/` | — | — | — | — | — | `pending` (window closes 2027-02-18) |
 | 2026-12-20 | `/es/guias/errores-automatizacion-produccion/` | — | — | — | — | — | `pending` (window closes 2027-02-18) |
+
+## 9. Auditoría de indexación (2026-12-20, solo lectura)
+
+Reporte de cobertura de `sc-domain:tooltician.com` (`Indexación de páginas`,
+actualizado 13/12/26): **534 indexadas, 65 sin indexar**. Una landing, guía o
+artículo del sitio no queda fuera salvo los 2 artículos del blog señalados.
+
+| Motivo | Fuente | Páginas | Lectura / acción |
+|---|---|---:|---|
+| Rastreada: actualmente sin indexar | Google | 44 | Muestras: datos, planes y referencias de `chile-hub` y `assets/docs/scoping-template.md`. Archivos, no páginas. Nada que hacer |
+| Descubierta: actualmente sin indexar | Google | 6 | **Accionable:** `/blog/python-a-rust-ai-publicist/` y `/en/blog/python-a-rust-ai-publicist/` (200, `index, follow`, canonical y sitemap OK). + 4 referencias de `chile-hub`. Al restablecerse la cuota de GSC, pedir indexación de esos 2 artículos |
+| Página con redirección | Sitio web | 6 | `www` → sin `www`, `http` → `https`, `/index.html` → `/`. Esperado |
+| No se ha encontrado (404) | Sitio web | 4 | Rutas filtradas de repos (`/rutificador//blob/_contextdev_/...`, `/chile-hub/reference/...`), no son páginas ni enlaces de este repo |
+| 403 | Sitio web | 2 | `/nohemi-palencia[/]` (sitio del portafolio; bloqueo intencional del origen) |
+| Error de servidor (5xx) | Sitio web | 1 | `.ipynb` de referencia de `chile-hub`; no es página del sitio |
+| Excluida por etiqueta `noindex` | Sitio web | 1 | `soporte.tooltician.com/vecinos/...` (subdominio de soporte; intencional) |
+| Canónica alternativa | Sitio web | 1 | `/index.html` → `/` (esperado) |
+
+Nota de operación GSC: la cuota de solicitudes de indexación se agotó el
+2026-12-20 tras aceptar `/es/` (además de las 5 guías + hub aceptadas antes).
+No insistir con el diálogo de límite: reintentar al día siguiente y priorizar
+los 2 artículos «Descubierta» antes que URLs ya indexadas.

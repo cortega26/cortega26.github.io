@@ -59,6 +59,16 @@ the stop decision here.
 | `YYYY-MM-DD` | `yes/no` | ... | ... | ... | `keep/drop/stop` |
 | 2026-12-20 | sin registro en el repo — verificar estado actual | piloto (3 guías) | — | — | `blocked` — revisión de 60 días vencida sin datos; el operador confirma si GSC ya está verificado antes de juzgar el batch 2 |
 | 2026-12-20 | **yes** (confirmado en vivo en la sesión del operador) | propiedad `sc-domain:tooltician.com` | dashboard: 796 clics, 534 págs. indexadas | — | Precondición §1 cumplida: la propiedad existe y está verificada desde antes (los docs decían "not yet verified", desactualizado). Sitemap `sitemap-index.xml` ya enviado el 2026-08-20, estado Correcto, última lectura 2026-12-17. La revisión por guía del piloto sigue pendiente de correr (§4); el batch 2 entra a ventana solo tras deploy (§8). |
+| 2026-12-20 | yes | `/es/guias/automatizar-reportes-excel-python/` | 110 (ventana 2026-09-19 → 2026-12-18, «3 meses»; 0 clics) | 17,7 | `keep` — supera el criterio de impresiones (≥20); query principal de intención exacta («automatizar reportes excel python», 23 imp.). Sin baseline para evaluar tendencia de posición: re-medir en la próxima ventana. |
+| 2026-12-20 | yes | `/es/guias/auditoria-tecnica-web-negocios-pequenos/` | 1 (misma ventana; 0 clics, queries anonimizadas) | 16,0 | `fail` por el criterio (1 < 20; la ventana medida cubre y supera los 60 días del piloto). La matriz (§5) indica retirar el `ArticleCta` y dejar la guía como nota: **pendiente de confirmación del operador** antes de ejecutar, porque el contexto cambió (el batch 2 la usa como pilar del clúster: checklist y web lenta la enlazan, y la página HTW la enlaza desde `guides.ts`). Si se confirma, ajustar también el guard H-12. |
+| 2026-12-20 | yes | `/es/guias/pagina-web-estatica-cuando-conviene/` | 262 (misma ventana; 1 clic) | 33,3 | `keep` — supera el criterio de impresiones; demanda definicional real («que es una pagina web estatica», 65 imp.; pregunta natural larga, 31 imp.) pero posición profunda (pág. 3+) y CTR casi nulo: prioridad de mejora de title/CTR, no de contenido. |
+
+Lectura del piloto (2026-12-20): no aplica la fila «cero impresiones en las tres»
+de §5 — dos guías superaron el umbral y la línea de contenido se mantiene. La
+demanda medida contradice parcialmente el supuesto de la row 4 del keyword
+research: «auditoría técnica web» en lenguaje llano casi no se busca (1 imp. en
+~91 días), mientras que «automatizar reportes de Excel con Python» y «qué es una
+página web estática» sí tienen demanda, hoy capturada en posiciones 17–33.
 
 ## 8. Batch 2 (2026-12-20) — cinco guías, protocolo de medición
 

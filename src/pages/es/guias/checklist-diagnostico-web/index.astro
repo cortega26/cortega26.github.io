@@ -1,0 +1,175 @@
+---
+import GuideArticle from '../../../../components/GuideArticle.astro';
+
+const navItems = [
+  { href: '#problema', label: 'El problema' },
+  { href: '#checklist', label: 'Checklist' },
+  { href: '#priorizar', label: 'Cómo priorizar' },
+  { href: '#faq', label: 'FAQ' },
+];
+
+const faqs: [string, string][] = [
+  [
+    '¿En cuánto tiempo se puede completar la checklist?',
+    'Entre 15 y 30 minutos con un teléfono y un computador: abrir el sitio en móvil, probar cada botón, enviar un formulario real y revisar dos o tres herramientas gratuitas. No requiere conocimientos técnicos: si un punto no sabes verificarlo, eso ya es un resultado útil del diagnóstico.',
+  ],
+  [
+    'El formulario dice "mensaje enviado", pero nunca llega. ¿Qué reviso?',
+    'Revisa primero la bandeja de correo del destinatario (incluida la carpeta de spam) y que la dirección de recepción sea la que realmente se usa. Después, envía una prueba desde un correo distinto y anota la hora exacta. Si el formulario muestra éxito pero nada llega, el problema suele estar en la configuración de recepción, no en el visitante.',
+  ],
+  [
+    '¿Por qué visitas sin ningún contacto apunta a conversión y no a tráfico?',
+    'Porque las visitas prueban que alguien llegó; la ausencia total de contactos, en cambio, indica que al llegar no encontró una acción clara, visible y funcionando. Hay excepciones (audiencia equivocada, oferta poco clara), pero los diez puntos de esta checklist se descartan en minutos antes de invertir en más tráfico.',
+  ],
+  [
+    '¿Cada cuánto conviene repetir este diagnóstico?',
+    'Después de cualquier cambio relevante del sitio (rediseño, cambio de formulario o de proveedor de correo) y, como mínimo, una vez por trimestre. Los puntos 1 a 3 se pueden probar en dos minutos cada vez que toque responder un contacto real.',
+  ],
+];
+---
+<GuideArticle
+  titleTag="Diagnóstico web: visitas sin contactos | Tooltician"
+  description="Checklist de diagnóstico web en minutos: formularios, WhatsApp, velocidad e indexación. Detecta por qué tu sitio recibe visitas y no genera contactos."
+  heading="Checklist de diagnóstico web: por qué hay visitas y no llegan contactos"
+  lede="Un sitio puede recibir visitas todos los días y aun así no generar ni una llamada. Antes de pagar publicidad o rehacer el diseño, revisa estos diez puntos: la mayoría se verifica en minutos y varios explican por sí solos la diferencia entre tráfico y contactos."
+  path="/es/guias/checklist-diagnostico-web/"
+  routeId="guide:checklist-diagnostico-web"
+  breadcrumbName="Checklist de diagnóstico web"
+  navItems={navItems}
+  faqs={faqs}
+  cta={{
+    eyebrow: 'Servicio relacionado',
+    title: '¿Tu sitio recibe visitas pero no consultas?',
+    body: 'El servicio de Higiene Técnica Web revisa tu sitio completo —formularios, correo, HTTPS, velocidad e indexación básica— y entrega una lista priorizada de correcciones, con el siguiente paso recomendado para cada hallazgo. Sin alarmismo y sin vender un rediseño que no necesitas.',
+    topBody: 'El servicio de Higiene Técnica Web revisa formularios, correo, HTTPS, velocidad e indexación, y entrega la lista de correcciones priorizada.',
+    ctaLabel: 'Solicitar diagnóstico',
+    ctaHref: '/es/servicios/higiene-tecnica-web/#brief',
+    detailPrefix: 'Más detalle sobre qué incluye la revisión y cómo se trabaja en la',
+    serviceLabel: 'página de Higiene Técnica Web',
+    serviceHref: '/es/servicios/higiene-tecnica-web/',
+    serviceId: 'htw',
+  }}
+>
+  <section class="section" id="problema">
+    <div class="container article-block">
+      <h2 class="section-title">El tráfico no es el problema: es el embudo</h2>
+      <div class="divider"></div>
+      <p class="body-copy">
+        Las visitas miden llegada, no intención de compra. Quien entra a tu sitio decide en segundos si
+        está en el lugar correcto y qué puede hacer ahí. Si la acción de contacto no se ve, exige demasiados
+        pasos o simplemente no funciona, esa persona se va sin dejar rastro — y el contador de visitas
+        seguirá subiendo igual, ocultando el problema real.
+      </p>
+      <p class="body-copy">
+        El error más común es interpretar "pocas conversiones" como "falta tráfico" y comprar más visitas
+        para un embudo roto. Antes de eso conviene separar dos preguntas: ¿la gente adecuada está llegando?
+        y, cuando llega, ¿puede contactarte en menos de un minuto? Esta checklist responde la segunda.
+        Está ordenada por impacto en conversión: primero lo que bloquea el contacto directo, después la
+        confianza y, al final, la capa técnica que hace que el sitio sea encontrable y cargue bien.
+      </p>
+    </div>
+  </section>
+
+  <section class="section section--alt" id="checklist">
+    <div class="container article-block">
+      <h2 class="section-title">La checklist: diez verificaciones en minutos</h2>
+      <div class="divider"></div>
+      <p class="body-copy">
+        Recorre el sitio con un teléfono real, sin estar conectado al Wi-Fi de tu oficina. En cada punto
+        anota solo tres cosas: pasa, falla o no aplica. No intentes corregir todo en el paso; primero
+        junta la evidencia completa.
+      </p>
+      <ul class="guide-checklist">
+        <li>
+          <strong>1. El contacto se ve sin hacer scroll en móvil.</strong> Abre la página principal en el
+          teléfono: ¿se entiende cómo contactarte en los primeros segundos? Señal de problema: el único
+          camino es un menú genérico o un enlace "Contacto" que recién aparece al bajar.
+        </li>
+        <li>
+          <strong>2. El botón de WhatsApp abre la conversación correcta.</strong> Tócalo desde el móvil:
+          debe abrir WhatsApp con el número de tu negocio (con código de país) y, idealmente, un mensaje
+          precargado como "Hola, quiero cotizar…". Señal de problema: abre una conversación vacía, un
+          número equivocado o nada.
+        </li>
+        <li>
+          <strong>3. El formulario se prueba de punta a punta, hoy.</strong> Envía un mensaje real de prueba
+          y confirma que llega a la bandeja correcta, no solo que la pantalla diga "enviado". El formulario
+          debe pedir lo mínimo (nombre, teléfono o correo, mensaje) y, si hay un error, debe decirlo sin
+          borrar lo que la persona ya escribió.
+        </li>
+        <li>
+          <strong>4. La propuesta se entiende sobre el pliegue.</strong> En cinco segundos debería quedar
+          claro qué haces, para quién y en qué ciudad o zona operas. Señal de problema: titulares puramente
+          emocionales ("Soluciones integrales para tu negocio") que podrían ser de cualquier empresa.
+        </li>
+        <li>
+          <strong>5. La velocidad en móvil es tolerable.</strong> Si el sitio tarda en mostrar contenido en
+          datos móviles, parte de las visitas abandona antes de ver la oferta. Mídelo con PageSpeed Insights
+          en la versión móvil; el paso a paso está en la <a href="/es/guias/diagnosticar-web-lenta/">guía para diagnosticar una web lenta</a>.
+        </li>
+        <li>
+          <strong>6. Cada botón y enlace tiene destino real.</strong> Toca menú, botones de servicios,
+          tarjetas y enlaces del pie de página. Señal de problema: páginas de error, enlaces que llevan a
+          "#", o botones que abren documentos viejos. Un solo enlace roto en la ruta de compra basta para
+          perder la venta.
+        </li>
+        <li>
+          <strong>7. HTTPS y redirecciones están limpios.</strong> La dirección debe mostrar candado, cargar
+          todo en HTTPS (sin advertencias de contenido inseguro) y redirigir http a https en una sola
+          versión de la dirección. Señal de problema: el navegador marca el sitio como "no seguro" o la
+          misma página carga con dos direcciones distintas.
+        </li>
+        <li>
+          <strong>8. Hay datos directos de contacto y confianza.</strong> Teléfono real, correo, dirección
+          u horario según tu rubro, y alguna señal de quién está detrás (casos, reseñas, años de
+          trayectoria). Señal de problema: un formulario como único camino, sin ninguna vía directa; el
+          visitante que tiene una duda urgente no va a escribir un párrafo para resolverla.
+        </li>
+        <li>
+          <strong>9. El buscador encuentra lo esencial.</strong> Busca tu nombre comercial en Google: el
+          sitio debería aparecer, idealmente con tu página de contacto entre los resultados. Señal de
+          problema: no apareces, aparece una versión vieja, o tu página de contacto no está indexada
+          (pruébalo con <code>site:tudominio.cl</code>).
+        </li>
+        <li>
+          <strong>10. Puedes medir visitas y origen.</strong> Si no sabes cuántas visitas recibes ni desde
+          dónde llegan, toda decisión de marketing es una opinión. Google Search Console (gratuito) ya
+          muestra búsquedas, clics y páginas más visitadas; no necesitas una plataforma compleja para
+          empezar.
+        </li>
+      </ul>
+      <p class="body-copy">
+        Si quieres ir más a fondo en la capa técnica —encabezados, correo corporativo, certificados y SEO
+        básico—, la <a href="/es/guias/auditoria-tecnica-web-negocios-pequenos/">guía de auditoría técnica web para negocios pequeños</a>
+        detalla qué se revisa en una auditoría completa y cuándo conviene pedirla.
+      </p>
+    </div>
+  </section>
+
+  <section class="section" id="priorizar">
+    <div class="container article-block">
+      <h2 class="section-title">Cómo leer el resultado y qué corregir primero</h2>
+      <div class="divider"></div>
+      <p class="body-copy">
+        Los fallos no pesan igual. Si fallan los puntos 1 a 3, el problema es de conversión directa y se
+        corrige hoy, sin rediseño: un botón visible, un WhatsApp bien enlazado y un formulario probado
+        cuestan poco y cambian el resultado de inmediato. Si fallan el 5, el 6 o el 7, el visitante ni
+        siquiera llega a ver la oferta en condiciones —velocidad, enlaces rotos o un aviso de inseguridad
+        lo expulsan antes—. Los puntos 8 a 10 no bloquean, pero erosionan: sin confianza no hay clic y
+        sin medición no hay forma de saber si la corrección funcionó.
+      </p>
+      <div class="guide-callout">
+        <strong>Regla práctica:</strong> prueba el formulario y cada botón de contacto desde un teléfono real
+        antes de sacar cualquier otra conclusión. Un formulario que no entrega mensajes invalida todo lo
+        demás que creas medir sobre tu sitio.
+      </div>
+      <p class="body-copy">
+        Una vez corregidos los bloqueos directos, el orden razonable es de menor a mayor costo: enlaces y
+        redirecciones primero, velocidad después, y recién entonces cambios de contenido o diseño. Si la
+        checklist muestra varios fallos técnicos encadenados —por ejemplo, problemas de HTTPS más velocidad
+        baja más páginas no indexadas—, probablemente convenga un diagnóstico ordenado antes de actuar por
+        partes: la lista priorizada evita pagar dos veces por la misma corrección.
+      </p>
+    </div>
+  </section>
+</GuideArticle>

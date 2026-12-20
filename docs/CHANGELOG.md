@@ -1,5 +1,19 @@
 # Changelog
 
+## 2026-12-20 — Guías evergreen B2B: cinco nuevas guías en /es/guias/
+
+### Added
+- **Cinco guías ES en `/es/guias/`** (no en el blog, que es el journal bilingüe de experimentos): `checklist-diagnostico-web`, `de-excel-a-python-conciliaciones`, `nocode-vs-python-integraciones`, `diagnosticar-web-lenta` y `errores-automatizacion-produccion`. Cada una con tabla o checklist escaneable, FAQ con JSON-LD, enlaces internos entre guías y CTA contextual a su servicio (Higiene Técnica Web o Automatización Python). Rutas registradas en `src/data/routes.ts` e índice `src/data/guides.ts`.
+- **`src/components/GuideArticle.astro`:** shell compartido para las guías nuevas (hero, ArticleCta superior/inferior, FAQ, JSON-LD Article/FAQPage/BreadcrumbList y estilos de cuerpo: tablas, listas, checklist, callouts y código). Las tres guías originales conservan su shell por página.
+
+### Changed
+- **`ResourcesSection` (home):** el strip muestra las tres primeras guías del índice; el hub `/es/guias/` lista las ocho. Antes mapeaba todas (eran tres).
+- **`AGENTS.md`:** documenta la separación guías (evergreen ES) vs. blog (journal bilingüe) y el nuevo shell compartido.
+
+### Tests
+- `tests/run.js`: H-08 cubre las ocho guías (índice, hub, CTAs y sitemap), H-12 acepta el shell compartido y verifica que `GuideArticle` estampe `serviceId` en ambas variantes, el guard de `serviceId` valida las cinco guías nuevas contra `service-registry.json` y el guard `enter-now` incluye `GuideArticle.astro`.
+- Verificado: `npm run check`, `npm run build` (267 páginas), `npm test` completo, `check-csp-hashes.mjs` sin hashes nuevos requeridos y `test:links` con 0 issues internos.
+
 ## 2026-12-17 — Numismática: ficha de año con la respuesta primero (P2-2)
 
 ### Changed

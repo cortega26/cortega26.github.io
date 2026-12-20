@@ -1,0 +1,193 @@
+---
+import GuideArticle from '../../../../components/GuideArticle.astro';
+
+const codeSample = `import csv, json, sys
+from datetime import datetime, timezone
+
+EXPECTED = ["fecha", "monto", "referencia"]
+RUN_ID = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+
+def alert(run_id, problem):
+    print(json.dumps({"level": "ERROR", "run_id": run_id, "problem": problem}))
+
+def validate(path):
+    with open(path, newline="", encoding="utf-8") as fh:
+        reader = csv.DictReader(fh)
+        if reader.fieldnames != EXPECTED:
+            alert(RUN_ID, f"schema_cambio: {reader.fieldnames}")
+            sys.exit(1)
+        rows = list(reader)
+    bad = [r for r in rows if not r["referencia"] or not r["monto"]]
+    if bad:
+        alert(RUN_ID, f"filas_invalidas={len(bad)}")
+        sys.exit(1)
+    print(json.dumps({"level": "INFO", "run_id": RUN_ID, "rows": len(rows)}))
+    return rows  # recien aqui empieza el proceso, con datos validados`;
+
+const navItems = [
+  { href: '#fallos', label: 'Fallos típicos' },
+  { href: '#controles', label: 'Controles' },
+  { href: '#ejemplo', label: 'Ejemplo' },
+  { href: '#faq', label: 'FAQ' },
+];
+
+const faqs: [string, string][] = [
+  [
+    'Mi automatización ya lleva meses corriendo. ¿Necesito reescribirla para estabilizarla?',
+    'Casi nunca. Los controles se agregan por capas alrededor del proceso existente: primero validación de entrada y registro de ejecuciones, después idempotencia en la escritura y alertas. El núcleo que ya funciona no se toca hasta entender dónde falló; por eso la estabilización parte con un diagnóstico.',
+  ],
+  [
+    '¿De verdad necesito idempotencia, o basta con correr el proceso una vez?',
+    'La necesitas en cuanto exista cualquier efecto imposible de deshacer a mano: filas escritas en un destino, correos enviados, registros creados en otro sistema. Los reintentos existen en todo proceso programado tarde o temprano; la única diferencia es si el segundo intento duplica el trabajo o lo deja igual.',
+  ],
+  [
+    '¿Cómo evito que las alertas terminen ignoradas?',
+    'Alertando solo anomalías accionables: validación que falla, cero filas procesadas, salida fuera del rango esperado. Incluye en cada alerta el identificador de la corrida y el problema en una línea, por el canal que el equipo realmente mira. Un correo diario de "todo ok" entrena a ignorar el sistema completo.',
+  ],
+  [
+    '¿Qué cuesta estabilizar un pipeline existente?',
+    'Depende de los modos de falla encontrados, por eso se cotiza con alcance fijo después de un diagnóstico breve: qué controles faltan, en qué orden agregarlos y qué se deja igual. Si el proceso está bien construido, el diagnóstico lo dice y no se vende una reescritura innecesaria.',
+  ],
+];
+---
+<GuideArticle
+  titleTag="Fallos en automatizaciones en producción | Tooltician"
+  description="Fallos típicos de automatizaciones en producción —esquemas que cambian, timeouts y duplicados— y controles: validación, idempotencia, logging y alertas."
+  heading="Por qué fallan las automatizaciones en producción (y los controles que las evitan)"
+  lede="Casi ninguna automatización falla el día que se entrega. Falla semanas después, en silencio: una columna cambió de orden, una API respondió a medias, una corrida se repitió. Esta guía muestra los fallos reales de producción y los controles de validación que los convierten en errores visibles y recuperables."
+  path="/es/guias/errores-automatizacion-produccion/"
+  routeId="guide:errores-automatizacion-produccion"
+  breadcrumbName="Errores de automatización en producción"
+  navItems={navItems}
+  faqs={faqs}
+  cta={{
+    eyebrow: 'Servicio relacionado',
+    title: '¿Tu automatización falla sin avisar?',
+    body: 'El servicio de automatización en Python incluye estabilizar pipelines e integraciones existentes: validación de esquemas, diseño idempotente, registro estructurado, alertas accionables y runbook de operación. Alcance fijo por escrito, para que el proceso avise antes de que el error llegue a un cliente.',
+    topBody: 'El servicio de automatización en Python estabiliza pipelines existentes con validación, idempotencia, registro y alertas accionables.',
+    ctaLabel: 'Diagnosticar mi pipeline',
+    ctaHref: '/es/servicios/automatizacion-python/#contact',
+    detailPrefix: 'Más detalle sobre el proceso, los planes y las preguntas comunes en la',
+    serviceLabel: 'página del servicio de automatización en Python',
+    serviceHref: '/es/servicios/automatizacion-python/',
+    serviceId: 'automation',
+  }}
+>
+  <section class="section" id="fallos">
+    <div class="container article-block">
+      <h2 class="section-title">Cuatro fallos que aparecen semanas después</h2>
+      <div class="divider"></div>
+      <p class="body-copy">
+        En desarrollo todo funciona: el archivo es el de prueba, la API responde completa y la corrida es
+        la primera. En producción, el entorno cambia sin avisar. Estos son los fallos que más se repiten,
+        todos con la misma firma: el proceso termina "bien" pero el resultado está mal.
+      </p>
+      <ul class="guide-list">
+        <li>
+          <strong>1. Un cambio silencioso de esquema.</strong> El proveedor agrega una columna al CSV, el
+          banco reordena las de la cartola o alguien renombra una pestaña del Excel. Si el script lee por
+          posición ("la tercera columna es el monto") en vez de por nombre, corre sin errores y produce
+          números corridos: fechas donde van montos, totales que cuadran con otra cosa. El descuadre se
+          descubre en el cierre, no en la corrida.
+        </li>
+        <li>
+          <strong>2. Respuestas parciales y timeouts tratados como éxito.</strong> Una API paginada cambia
+          su orden, un servicio devuelve 429 (límite) con un cuerpo que el código interpreta como "sin
+          datos", o la conexión se corta a mitad de un archivo y el proceso continúa con la mitad truncada.
+          El resultado parece una corrida válida con menos filas.
+        </li>
+        <li>
+          <strong>3. Reprocesos que duplican.</strong> La corrida demora más de lo esperado, alguien la
+          relanza "por si acaso" (o un reintento automático lo hace), y el destino queda con cada registro
+          dos veces: saldos duplicados, correos enviados dos veces, reportes inflados. Sin una clave de
+          idempotencia, repetir es exactamente lo prohibido — pero repetir es lo que hace todo el mundo
+          cuando algo parece trabado.
+        </li>
+        <li>
+          <strong>4. Silencio total.</strong> La tarea programada dejó de correr hace una semana y nadie
+          lo sabe, porque el diseño solo avisaba cuando algo explotaba en pantalla de quien lo construyó.
+          El reporte que llega a dirección es de la semana pasada, pero nadie lo nota hasta que alguien
+          pregunta por un número que "ya debería estar actualizado". Es el fallo final de todos los
+          anteriores: convierte errores chicos en incidentes.
+        </li>
+      </ul>
+      <p class="body-copy">
+        Una <a href="/es/guias/de-excel-a-python-conciliaciones/">conciliación automatizada desde Excel</a> es
+        el ejemplo perfecto de exposición: depende de archivos que cambian de forma sin aviso y alimenta
+        directamente a contabilidad. Por eso el diseño correcto no pregunta si el entorno cambiará, sino
+        qué pasa cuando cambie.
+      </p>
+    </div>
+  </section>
+
+  <section class="section section--alt" id="controles">
+    <div class="container article-block">
+      <h2 class="section-title">Los controles que convierten fallos silenciosos en visibles</h2>
+      <div class="divider"></div>
+      <h3 class="guide-subhead">Validación de esquemas antes de procesar</h3>
+      <p class="body-copy">
+        La regla de oro: <strong>nunca proceses datos que no validaste</strong>. Antes de cualquier cálculo,
+        el proceso verifica que las fuentes tengan las columnas esperadas (por nombre, no por posición),
+        tipos correctos y valores obligatorios presentes. Agrega controles de totales cuando existan: número
+        de filas y suma de control contra lo declarado por la fuente. Si algo no cuadra, el proceso se
+        detiene ahí —antes de escribir una sola fila en el destino— y deja un registro del problema.
+        Fallar pronto y en voz alta es exactamente el comportamiento que se busca.
+      </p>
+      <h3 class="guide-subhead">Diseño idempotente: reejecutar no debe cambiar el resultado</h3>
+      <p class="body-copy">
+        Cada registro procesado lleva una clave natural (el identificador de origen, la referencia de la
+        cartola, fecha + documento), y la escritura al destino respeta esa clave: insertar dos veces el
+        mismo registro deja el mismo resultado que insertarlo una. Guarda también qué corridas ya
+        procesaron qué archivo. Con eso, el reintento deja de ser una operación riesgosa y pasa a ser lo
+        que debería ser: la forma aburrida y segura de recuperarse de cualquier duda.
+      </p>
+      <h3 class="guide-subhead">Logging estructurado</h3>
+      <p class="body-copy">
+        Cada corrida escribe un registro con nivel, marca de tiempo, identificador de corrida único y
+        conteos: filas leídas, aceptadas, rechazadas y escritas. Cuando algo sale mal a las 3 de la
+        mañana, ese registro responde en segundos preguntas que de otro modo toman una tarde: ¿qué corrida
+        fue?, ¿qué archivo leyó?, ¿dónde se detuvo? Los mensajes sueltos en consola ("paso 3 ok") no
+        permiten reconstruir nada días después.
+      </p>
+      <h3 class="guide-subhead">Alertas accionables (y un vigía del silencio)</h3>
+      <p class="body-copy">
+        Una alerta útil dice <strong>qué corrida</strong> falló, <strong>qué problema</strong> tuvo y
+        <strong>dónde mirar el detalle</strong>, por el canal que el equipo realmente revisa. Alerta solo
+        anomalías: validación fallida, cero filas cuando se esperaban cientos, salida fuera del rango
+        histórico. Y agrega el mecanismo que detecta el fallo invisible: si el proceso no reporta una
+        corrida exitosa en su horario esperado, alguien recibe aviso. Ese "vigía del silencio" es la
+        diferencia entre enterarse el mismo día y enterarse a fin de mes. El mismo patrón aplica a flujos
+        no-code, que fallan silenciosamente con más frecuencia de la que se admite — un buen motivo para
+        elegir la herramienta según el costo de un fallo, como detalla la
+        <a href="/es/guias/nocode-vs-python-integraciones/">comparación entre no-code y scripts a medida</a>.
+      </p>
+      <div class="guide-callout">
+        <strong>Orden recomendado para estabilizar:</strong> primero registro y alertas (para ver qué pasa),
+        después validación de entrada (para detener el daño), y al final idempotencia en la escritura
+        (para reejecutar sin miedo). Cada capa reduce daño aunque las demás aún no existan.
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="ejemplo">
+    <div class="container article-block">
+      <h2 class="section-title">Ejemplo: validar una cartola antes de procesarla</h2>
+      <div class="divider"></div>
+      <p class="body-copy">
+        Este fragmento en Python muestra la capa de validación de una conciliación típica. Lee el archivo
+        completo, verifica el esquema por nombre de columna y la presencia de campos obligatorios, y solo
+        entonces entrega las filas al proceso. Si algo cambió, registra un error estructurado con el
+        identificador de la corrida y se detiene sin escribir nada:
+      </p>
+      <pre class="guide-code" tabindex="0"><code>{codeSample}</code></pre>
+      <p class="body-copy">
+        Observa lo que <em>no</em> hace el ejemplo: no cruza, no calcula, no escribe. Esa separación es
+        deliberada. La validación es una puerta independiente: o los datos pasan enteros, o el proceso se
+        detiene con evidencia. Sobre esa base, la idempotencia se agrega en la escritura (clave natural por
+        referencia de cartola) y el registro de la corrida alimenta la alerta cuando el proceso no aparece.
+        Tres controles, cada uno aburrido por separado, que en conjunto hacen que un cambio silencioso de
+        esquema a las 2 de la mañana sea un aviso por la mañana — no un descuadre a fin de mes.
+      </p>
+    </div>
+  </section>
+</GuideArticle>

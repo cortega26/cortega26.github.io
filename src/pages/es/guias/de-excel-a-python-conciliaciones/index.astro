@@ -1,0 +1,178 @@
+---
+import GuideArticle from '../../../../components/GuideArticle.astro';
+
+const navItems = [
+  { href: '#senales', label: 'Señales' },
+  { href: '#costo', label: 'El costo real' },
+  { href: '#migracion', label: 'Cómo migrar' },
+  { href: '#faq', label: 'FAQ' },
+];
+
+const faqs: [string, string][] = [
+  [
+    '¿Hay que dejar de usar Excel para automatizar las conciliaciones?',
+    'No. Excel (o CSV) puede seguir siendo la entrada y la salida: el equipo descarga la cartola como siempre y recibe el mismo reporte en el mismo formato. Lo que se automatiza es el trabajo intermedio —cruce, validación y armado—, que es donde se van las horas y donde nacen los errores.',
+  ],
+  [
+    '¿Qué pasa si cambia el formato de la cartola o del archivo de origen?',
+    'El flujo valida el esquema antes de procesar: columnas esperadas, tipos de datos y totales de control. Si algo cambió, falla de forma visible con un registro del problema en vez de entregar una conciliación incompleta que parece correcta. Ajustar la fuente queda documentado en el runbook.',
+  ],
+  [
+    '¿Se necesita un servidor especial para correr la automatización?',
+    'En general no. Un flujo acotado corre en un equipo designado o en una tarea programada con herramientas estándar, con credenciales y configuración separadas del código. El traspaso documenta dónde corre, cómo reejecutarlo y qué vigilar si algo falla.',
+  ],
+  [
+    '¿Cómo se cotiza migrar un proceso así?',
+    'Con alcance fijo, no por hora. El punto de entrada es un diagnóstico que deja por escrito entradas, salidas, reglas de cruce, modos de falla y criterios de éxito, más una cotización a precio fijo para la construcción. Si el diagnóstico muestra que el volumen aún no justifica automatizar, el documento lo dice con argumentos.',
+  ],
+];
+---
+<GuideArticle
+  titleTag="De Excel a Python en conciliaciones | Tooltician"
+  description="Señales de que Excel llegó a su límite en conciliaciones y reportes, y cómo migrar a Python sin romper la operación: flujo, validación y traspaso."
+  heading="Cuándo dejar de usar Excel para conciliaciones y reportes (y cómo pasar a Python sin romper la operación)"
+  lede="Excel no deja de funcionar de un día para otro: se vuelve lento, frágil y dependiente de una sola persona. Esta guía muestra las señales objetivas de que una planilla llegó a su límite y un camino de migración gradual a Python que mantiene las entradas y salidas que tu equipo ya conoce."
+  path="/es/guias/de-excel-a-python-conciliaciones/"
+  routeId="guide:de-excel-a-python-conciliaciones"
+  breadcrumbName="De Excel a Python en conciliaciones"
+  navItems={navItems}
+  faqs={faqs}
+  cta={{
+    eyebrow: 'Servicio relacionado',
+    title: '¿La conciliación mensual depende de una sola persona?',
+    body: 'El servicio de automatización en Python convierte ese proceso manual en un flujo programado y reproducible —entrada, validación, cruce y reporte— con alertas y traspaso documentado. Alcance fijo, sin horas abiertas, y con el equipo trabajando sobre las mismas planillas de siempre.',
+    topBody: 'El servicio de automatización en Python convierte la conciliación manual en un flujo programado con validación, alertas y traspaso documentado.',
+    ctaLabel: 'Acotar mi automatización',
+    ctaHref: '/es/servicios/automatizacion-python/#contact',
+    detailPrefix: 'Más detalle sobre el proceso, los planes y las preguntas comunes en la',
+    serviceLabel: 'página del servicio de automatización en Python',
+    serviceHref: '/es/servicios/automatizacion-python/',
+    serviceId: 'automation',
+  }}
+>
+  <section class="section" id="senales">
+    <div class="container article-block">
+      <h2 class="section-title">Cinco señales de que la planilla llegó a su límite</h2>
+      <div class="divider"></div>
+      <p class="body-copy">
+        Excel es una excelente herramienta para explorar datos. El problema aparece cuando una exploración
+        se convierte, sin decidirlo, en el sistema de cierre de tu empresa. Estas señales indican que ese
+        punto ya pasó:
+      </p>
+      <ul class="guide-list">
+        <li>
+          <strong>El cruce es manual y toma horas.</strong> Cada mes alguien baja la cartola bancaria,
+          la compara línea por línea contra facturas o el sistema de ventas, y marca diferencias a ojo o
+          con fórmulas que nadie revisa desde hace años. El trabajo es repetitivo, pero su resultado
+          alimenta contabilidad: un error aquí no es un detalle.
+        </li>
+        <li>
+          <strong>El archivo se volvió lento e inauditable.</strong> Abrir la planilla tarda minutos, hay
+          versiones circulando ("final_v3_AGOSTO_ok2.xlsx") y las fórmulas encadenan celdas de tres
+          archivos distintos. Nadie puede responder con certeza de dónde salió un número.
+        </li>
+        <li>
+          <strong>Una sola persona sabe hacerlo.</strong> Las reglas de cruce viven en su memoria: qué
+          diferencia es tolerable, qué se ignora, a quién se pregunta. Si esa persona se va de vacaciones
+          en semana de cierre, el proceso se detiene o se improvisa.
+        </li>
+        <li>
+          <strong>Los errores se descubren tarde.</strong> Un copiar/pegar que corrió una fila, un filtro
+          aplicado a medias, una columna pegada en el orden equivocado: el descuadre aparece al cierre,
+          cuando corregirlo cuesta el doble y bajo presión.
+        </li>
+        <li>
+          <strong>El mismo armado se repite cada período.</strong> Descargar, limpiar, cruzar, cuadrar,
+          dar formato y enviar. Si el proceso se repite igual cada mes, no es un análisis: es una tarea
+          de producción que debería ejecutarse sola.
+        </li>
+      </ul>
+      <p class="body-copy">
+        La contraparte también importa: si la conciliación es pequeña, ocasional o las reglas aún están
+        cambiándose cada mes, Excel bien usado es suficiente y automatizar ahora sería construir sobre
+        arena. La señal decisiva no es el tamaño del archivo, sino la repetición con consecuencias.
+      </p>
+    </div>
+  </section>
+
+  <section class="section section--alt" id="costo">
+    <div class="container article-block">
+      <h2 class="section-title">El costo real en horas (un ejemplo medible)</h2>
+      <div class="divider"></div>
+      <p class="body-copy">
+        Antes de decidir, mide tu proceso actual durante dos cierres: anota cuánto toma cada paso y
+        cuántas diferencias aparecen después. Como referencia, una conciliación mensual típica de una
+        pyme con algunos miles de movimientos se reparte así —cifras ilustrativas para que armes tu
+        propia tabla, no promesas de ahorro:
+      </p>
+      <div class="guide-tablewrap">
+        <table class="guide-table">
+          <thead>
+            <tr><th>Paso</th><th>Hoy, manual</th><th>Con flujo en Python</th><th>Ahorro aprox.</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Descargar y preparar archivos</td><td>2 h</td><td>15 min (lectura programada)</td><td>~1,75 h</td></tr>
+            <tr><td>Cruce cartola vs. facturas/ventas</td><td>6 h</td><td>Minutos + revisión de excepciones</td><td>~5,5 h</td></tr>
+            <tr><td>Cuadrar diferencias y retrabajar</td><td>3 h</td><td>1 h (solo diferencias reales)</td><td>~2 h</td></tr>
+            <tr><td>Armar reporte y dar formato</td><td>2 h</td><td>Automático, mismo formato de siempre</td><td>~2 h</td></tr>
+            <tr><td>Control de calidad visual</td><td>1 h</td><td>Validación automática + revisión</td><td>~0,5 h</td></tr>
+            <tr><td><strong>Total mensual</strong></td><td><strong>~14 h</strong></td><td><strong>~2,5 h</strong></td><td><strong>~11,5 h/mes</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="body-copy">
+        Suma también el costo invisible: las horas de quien sabe hacer el proceso cuando el responsable
+        falta, y el costo de un descuadre detectado tarde. Si el total supera una jornada al mes, la
+        automatización suele justificarse por sí sola; si no, conviene esperar a que el volumen crezca.
+      </p>
+    </div>
+  </section>
+
+  <section class="section" id="migracion">
+    <div class="container article-block">
+      <h2 class="section-title">Cómo migrar sin romper la operación</h2>
+      <div class="divider"></div>
+      <p class="body-copy">
+        El flujo construido tiene cuatro estaciones, y ninguna obliga a cambiar las herramientas del
+        equipo. <strong>Entrada:</strong> las mismas cartolas y archivos que hoy se descargan, leídos de
+        forma programada. <strong>Validación:</strong> antes de procesar, el sistema revisa que las
+        fuentes tengan el esquema esperado —columnas, tipos y totales de control— y falla de forma visible
+        si algo cambió. <strong>Cruce:</strong> las reglas de conciliación escritas explícitamente en código
+        (qué calza contra qué, qué diferencias se toleran), en vez de fórmulas escondidas en celdas.
+        <strong>Reporte:</strong> la misma planilla de siempre, generada automáticamente, con el detalle
+        de diferencias para revisión humana. Los controles que mantienen confiable este flujo en el tiempo
+        están detallados en la <a href="/es/guias/errores-automatizacion-produccion/">guía sobre fallos de automatizaciones en producción</a>.
+      </p>
+      <h3 class="guide-subhead">La migración en cuatro pasos</h3>
+      <ul class="guide-list">
+        <li>
+          <strong>1. Congela el formato de entrada.</strong> Fija plantillas y nombres de archivo estables
+          para la cartola y los respaldos. Es el paso menos técnico y el que más determina el éxito.
+        </li>
+        <li>
+          <strong>2. Corre en paralelo uno o dos cierres.</strong> El flujo nuevo produce su propia
+          conciliación mientras el equipo sigue con la manual. Cada diferencia entre ambas es una regla
+          no documentada: se conversa, se decide y queda escrita. Este "período en sombra" es lo que
+          separa una migración segura de un salto de fe.
+        </li>
+        <li>
+          <strong>3. Corta con red.</strong> El reporte automático pasa a ser el oficial y la persona
+          revisa solo las excepciones que el sistema no pudo calzar. El trabajo manual no desaparece: se
+          transforma en revisión y decisión, que es donde aporta.
+        </li>
+        <li>
+          <strong>4. Deja traspaso operable.</strong> Código ordenado, registros de cada ejecución,
+          alertas cuando una fuente cambia y un runbook breve. El sistema debe poder operarlo otra persona
+          sin llamar a su autor.
+        </li>
+      </ul>
+      <p class="body-copy">
+        Un matiz honesto: no todo cruce necesita Python. Si la integración es simple —dos sistemas,
+        pocas operaciones, sin reglas complejas—, una herramienta no-code puede resolverla antes y más
+        barato. El criterio para elegir está en la <a href="/es/guias/nocode-vs-python-integraciones/">comparación entre Zapier/Make y scripts a medida</a>.
+        La migración a Python conviene cuando las reglas crecen, el volumen deja de ser trivial o el
+        proceso ya no puede depender de una sola pantalla.
+      </p>
+    </div>
+  </section>
+</GuideArticle>

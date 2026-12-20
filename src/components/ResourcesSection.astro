@@ -1,7 +1,8 @@
 ---
-// ES-only resources strip for the home page (Plan 032): surfaces the three
-// published guides and links the /es/guias/ hub. Guide metadata comes from
-// src/data/guides.ts so the hub and this strip cannot drift.
+// ES-only resources strip for the home page (Plan 032): surfaces the first
+// three published guides and links the /es/guias/ hub, which lists them all.
+// Guide metadata comes from src/data/guides.ts so the hub and this strip
+// cannot drift.
 import { guides } from '../data/guides';
 ---
 
@@ -18,7 +19,7 @@ import { guides } from '../data/guides';
     </div>
 
     <div class="resources-grid">
-      {guides.map((guide, index) => (
+      {guides.slice(0, 3).map((guide, index) => (
         <a class={`card-glass resource-card reveal reveal-delay-${(index % 2) + 1}`} href={guide.href}>
           <h3 class="card-title">{guide.title}</h3>
           <p class="resource-card__summary">{guide.description}</p>

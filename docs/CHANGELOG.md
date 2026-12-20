@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-20 — Footer: un solo enlace de Numismática
+
+### Changed
+- **Footer ES:** se retira el enlace separado «Glosario numismático» (`/es/numismatica/glosario/`); queda solo «Numismática» (`/es/numismatica/`), ya que el glosario es una página interna de esa sección y el hub lo enlaza en dos lugares. Guard en `tests/numismatica.mjs` verifica que el footer conserve un único enlace de la sección.
+
 ## 2026-12-20 — Home ES: el strip de guías por fin se renderiza
 
 ### Changed

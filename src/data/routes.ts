@@ -87,6 +87,41 @@ export const routeGroups: RouteGroup[] = [
       xDefault: '/es/guias/pagina-web-estatica-cuando-conviene/',
     },
   },
+  {
+    id: 'guide:checklist-diagnostico-web',
+    paths: {
+      es: '/es/guias/checklist-diagnostico-web/',
+      xDefault: '/es/guias/checklist-diagnostico-web/',
+    },
+  },
+  {
+    id: 'guide:de-excel-a-python-conciliaciones',
+    paths: {
+      es: '/es/guias/de-excel-a-python-conciliaciones/',
+      xDefault: '/es/guias/de-excel-a-python-conciliaciones/',
+    },
+  },
+  {
+    id: 'guide:nocode-vs-python-integraciones',
+    paths: {
+      es: '/es/guias/nocode-vs-python-integraciones/',
+      xDefault: '/es/guias/nocode-vs-python-integraciones/',
+    },
+  },
+  {
+    id: 'guide:diagnosticar-web-lenta',
+    paths: {
+      es: '/es/guias/diagnosticar-web-lenta/',
+      xDefault: '/es/guias/diagnosticar-web-lenta/',
+    },
+  },
+  {
+    id: 'guide:errores-automatizacion-produccion',
+    paths: {
+      es: '/es/guias/errores-automatizacion-produccion/',
+      xDefault: '/es/guias/errores-automatizacion-produccion/',
+    },
+  },
   { id: 'blog-hub', paths: { en: '/en/blog/', es: '/blog/', xDefault: '/blog/' } },
   {
     id: 'blog:python-313-314-315',

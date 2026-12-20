@@ -1,5 +1,41 @@
 # Changelog
 
+## 2026-12-20 — Home ES: el strip de guías por fin se renderiza
+
+### Changed
+- **`ResourcesSection` cableado en la home ES** (`src/pages/es/index.astro`, tras `ResultsBand`): el componente existía desde el Plan 032 pero ninguna página lo importaba — la home solo enlazaba el hub `/es/guias/` (ResultsBand + footer) y ninguna guía, ni siquiera las del piloto. El guard H-08 existente solo chequeaba el archivo fuente del componente, no su render. Ahora el strip muestra las **3 guías más recientes** de `guides.ts` (rotación automática al agregar; el hub lista todas) y el guard H-08b verifica render en fuente y en el HTML construido.
+
+## 2026-12-20 — Herramienta GSC: chequeo de verificación de Search Console
+
+### Added
+- **`scripts/gsc-verify.mjs` (`npm run gsc:check`):** diagnóstico sin dependencias del estado de verificación de dominio —TXT `google-site-verification` en DNS público, archivo `google*.html` en vivo y `sitemap-index.xml`— con los pasos manuales siguientes. El modo `--apply` agrega el TXT vía API de Cloudflare de forma idempotente (sin efecto si ya existe) usando `CLOUDFLARE_API_TOKEN` / `CLOUDFLARE_ZONE_ID` / `GSC_DNS_TXT_VALUE`. Verificado en vivo el 2026-12-20: el TXT ya existe en DNS y el HTML responde 200. Confirmado además en la sesión GSC del operador el mismo día: la propiedad `sc-domain:tooltician.com` ya está verificada (dashboard activo) y `sitemap-index.xml` ya estaba enviado desde el 2026-08-20 con estado Correcto — la nota "Search Console not yet verified" de este repo estaba desactualizada; corregida en `docs/tasks/content-pilot-review.md` §7–8. Ese mismo día se corrió la revisión del piloto vencida (ventana 2026-09-19 → 2026-12-18): automatizar reportes 110 imp. (posición 17,7, `keep`), página estática 262 imp. (posición 33,3, `keep`, prioridad title/CTR) y auditoría técnica 1 imp. (`fail` por el criterio; retiro del CTA pendiente de confirmación del operador por el nuevo rol de la guía en el clúster). Con esos datos y la medición por servicio (landings ES de 1–16 imp. en 91 días; tres servicios sin guía), se registraron las próximas piezas recomendadas como rows 16–20 en `docs/tasks/keyword-research-es.md` (precios de competencia → recolección recurrente; Excel vs. herramienta interna; facturación/cobranza → herramientas financieras; benchmark de blog parte 2; comparativa estática vs. WordPress condicional), con secuencia atada al cierre de la ventana del batch 2.
+
+## 2026-12-20 — Guías: enlazado bidireccional servicio↔guía y protocolo de medición
+
+### Changed
+- **Páginas de servicio ES enlazan sus guías:** `ServicePage.astro` deriva las guías relacionadas desde `src/data/guides.ts` (por `serviceHref` contra la ruta canónica del servicio) y agrega la sección «Guías relacionadas»; la página bespoke de Higiene Técnica Web ES hace lo mismo con su propia ruta. Las páginas EN no muestran guías (son ES-only). Agregar una guía a `guides.ts` la publica automáticamente en su servicio.
+- **Diferenciación de intención entre guías hermanas:** enlaces contextuales recíprocos con anclas descriptivas —auditoría ↔ checklist de diagnóstico y web lenta; automatizar reportes ↔ conciliaciones— para que cada URL tenga una intención primaria distinguible (rows 11–15 en `keyword-research-es.md`).
+
+### Tests
+- Guard H-08b en `tests/run.js`: fuente derivada desde `guides.ts` en ambos shells, ES enlaza sus guías y EN no enlaza guías ES; baseline del snapshot HTW regenerado (solo ES: +1 sección, +3 guías).
+
+### Docs
+- `content-pilot-review.md` §8: protocolo del batch 2 (precondición Search Console del operador, congelamiento de 60 días, métricas GA4 interim, regla anti-canibalización y tabla de cierre); revisión del piloto registrada como bloqueada por falta de verificación en el repo al 2026-12-20.
+
+## 2026-12-20 — Guías evergreen B2B: cinco nuevas guías en /es/guias/
+
+### Added
+- **Cinco guías ES en `/es/guias/`** (no en el blog, que es el journal bilingüe de experimentos): `checklist-diagnostico-web`, `de-excel-a-python-conciliaciones`, `nocode-vs-python-integraciones`, `diagnosticar-web-lenta` y `errores-automatizacion-produccion`. Cada una con tabla o checklist escaneable, FAQ con JSON-LD, enlaces internos entre guías y CTA contextual a su servicio (Higiene Técnica Web o Automatización Python). Rutas registradas en `src/data/routes.ts` e índice `src/data/guides.ts`.
+- **`src/components/GuideArticle.astro`:** shell compartido para las guías nuevas (hero, ArticleCta superior/inferior, FAQ, JSON-LD Article/FAQPage/BreadcrumbList y estilos de cuerpo: tablas, listas, checklist, callouts y código). Las tres guías originales conservan su shell por página.
+
+### Changed
+- **`ResourcesSection` (home):** el strip muestra las tres primeras guías del índice; el hub `/es/guias/` lista las ocho. Antes mapeaba todas (eran tres).
+- **`AGENTS.md`:** documenta la separación guías (evergreen ES) vs. blog (journal bilingüe) y el nuevo shell compartido.
+
+### Tests
+- `tests/run.js`: H-08 cubre las ocho guías (índice, hub, CTAs y sitemap), H-12 acepta el shell compartido y verifica que `GuideArticle` estampe `serviceId` en ambas variantes, el guard de `serviceId` valida las cinco guías nuevas contra `service-registry.json` y el guard `enter-now` incluye `GuideArticle.astro`.
+- Verificado: `npm run check`, `npm run build` (267 páginas), `npm test` completo, `check-csp-hashes.mjs` sin hashes nuevos requeridos y `test:links` con 0 issues internos.
+
 ## 2026-12-17 — Numismática: ficha de año con la respuesta primero (P2-2)
 
 ### Changed

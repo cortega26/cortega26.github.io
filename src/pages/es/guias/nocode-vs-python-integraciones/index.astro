@@ -1,0 +1,185 @@
+---
+import GuideArticle from '../../../../components/GuideArticle.astro';
+
+const navItems = [
+  { href: '#nocode', label: 'Cuándo no-code' },
+  { href: '#comparativa', label: 'Comparativa' },
+  { href: '#regla', label: 'Regla práctica' },
+  { href: '#faq', label: 'FAQ' },
+];
+
+const faqs: [string, string][] = [
+  [
+    '¿Zapier o Make son malas herramientas?',
+    'No. Son excelentes para lo que fueron diseñadas: conectar aplicaciones con flujos simples, rápido y sin código. El problema aparece cuando se les pide volumen alto, reglas complejas o garantías de que nada se pierda en el camino. La herramienta no es el error; usarla fuera de su rango sí.',
+  ],
+  [
+    '¿Puedo migrar de no-code a un script sin detener la operación?',
+    'Sí, y es lo recomendable. Se replica un flujo en el script, ambos corren en paralelo durante un período y se comparan los resultados; cuando el script demuestra que produce lo mismo, se apaga el flujo no-code. Migración por flujo, nunca de golpe todo el sistema.',
+  ],
+  [
+    '¿Qué pasa si uso no-code por años y luego necesito cambiar?',
+    'Puedes migrar mientras los datos y las credenciales estén bajo tu control: exporta los flujos, documenta qué hace cada uno y mantén las cuentas API a tu nombre. El costo de salida crece cuando el proveedor es además el dueño de los datos o de las credenciales de terceros.',
+  ],
+  [
+    '¿Quién mantiene un script a medida una vez construido?',
+    'Tu equipo, con el traspaso correcto: código en un repositorio tuyo, credenciales separadas, registros de cada ejecución y un runbook breve con los puntos de falla conocidos. Un script sin traspaso es otra dependencia de una sola persona, solo que con otro nombre.',
+  ],
+];
+---
+<GuideArticle
+  titleTag="Zapier/Make vs. script a medida | Tooltician"
+  description="Compara no-code y scripts a medida por volumen, costo recurrente, errores, privacidad y mantenimiento. Una regla práctica para decidir sin rehacer todo."
+  heading="Integraciones entre sistemas: cuándo usar Zapier/Make y cuándo conviene un script a medida"
+  lede="Zapier y Make resuelven integraciones simples muy bien. El problema llega cuando el volumen crece, las reglas se complican o un fallo silencioso cuesta dinero. Esta guía compara ambas opciones con criterios medibles y entrega una regla práctica para decidir —y para migrar sin rehacer todo de una vez."
+  path="/es/guias/nocode-vs-python-integraciones/"
+  routeId="guide:nocode-vs-python-integraciones"
+  breadcrumbName="No-code vs. Python en integraciones"
+  navItems={navItems}
+  faqs={faqs}
+  cta={{
+    eyebrow: 'Servicio relacionado',
+    title: '¿Tu automatización se rompe cada cierto tiempo?',
+    body: 'El servicio de automatización en Python incluye estabilizar y migrar flujos frágiles: diagnóstico de arquitectura, reglas explícitas, validación, reintentos seguros y traspaso documentado. Alcance fijo por escrito, sin depender de que nadie esté mirando la pantalla.',
+    topBody: 'El servicio de automatización en Python estabiliza y migra flujos frágiles, con reglas explícitas, validación y traspaso documentado.',
+    ctaLabel: 'Revisar mi automatización',
+    ctaHref: '/es/servicios/automatizacion-python/#contact',
+    detailPrefix: 'Más detalle sobre el proceso, los planes y las preguntas comunes en la',
+    serviceLabel: 'página del servicio de automatización en Python',
+    serviceHref: '/es/servicios/automatizacion-python/',
+    serviceId: 'automation',
+  }}
+>
+  <section class="section" id="nocode">
+    <div class="container article-block">
+      <h2 class="section-title">Cuándo no-code es la respuesta correcta</h2>
+      <div class="divider"></div>
+      <p class="body-copy">
+        Las plataformas no-code brillan en el rango para el que fueron creadas. Úsalas sin culpa cuando
+        se cumple la mayoría de estas condiciones:
+      </p>
+      <ul class="guide-list">
+        <li>
+          <strong>El flujo es un disparador simple.</strong> "Cuando llega un formulario, aviso por correo
+          y guardo la fila en una planilla" es exactamente su zona de confort: un evento, una o dos
+          acciones, sin ramas complejas.
+        </li>
+        <li>
+          <strong>El volumen es bajo.</strong> Decenas o pocos cientos de operaciones al mes mantienen el
+          costo de la plataforma en el mínimo. A ese volumen, construir software sería sobredimensionar.
+        </li>
+        <li>
+          <strong>Un error ocasional es visible y reparable.</strong> Si algo falla, alguien lo nota en
+          horas y reejecutar el paso es trivial: un aviso que no llegó se reenvía; no hay dinero ni datos
+          comprometidos en el medio.
+        </li>
+        <li>
+          <strong>Los datos pueden pasar por un tercero.</strong> Son datos comerciales ordinarios, sin
+          información sensible de clientes, credenciales críticas ni obligaciones de residencia de datos.
+        </li>
+        <li>
+          <strong>Necesitas validar rápido.</strong> Antes de invertir en construcción, un flujo no-code
+          permite comprobar si el proceso vale la pena. Como prototipo es imbatible; el error es dejar el
+          prototipo como sistema permanente sin revisar los puntos siguientes.
+        </li>
+      </ul>
+      <p class="body-copy">
+        El quiebre típico no es técnico sino económico y operativo: el flujo "temporal" cumple un año, el
+        volumen se multiplicó por diez y el costo mensual de la plataforma compite con un sueldo parcial
+        —mientras tanto, nadie sabe qué pasa cuando falla a las 3 de la mañana.
+      </p>
+      <p class="body-copy">
+        Hay además una señal de alarma que conviene revisar hoy mismo: los flujos que nadie recuerda haber
+        creado. Zaps heredados que corren hace años con la cuenta personal de alguien que ya no está en la
+        empresa, credenciales de sistemas críticos guardadas en el perfil de una persona, automatizaciones
+        que nadie se atreve a apagar "por si acaso". Ese inventario invisible es deuda operativa pura:
+        no puedes mantener lo que no sabes que existe. Antes de decidir plataforma o script, lista cada
+        flujo activo con su dueño, su costo mensual y qué pasaría si se detuviera una semana; esa lista,
+        sola, suele revelar dónde el no-code dejó de ser la respuesta.
+      </p>
+    </div>
+  </section>
+
+  <section class="section section--alt" id="comparativa">
+    <div class="container article-block">
+      <h2 class="section-title">Comparativa por criterio</h2>
+      <div class="divider"></div>
+      <div class="guide-tablewrap">
+        <table class="guide-table">
+          <thead>
+            <tr><th>Criterio</th><th>No-code (Zapier/Make)</th><th>Script a medida (Python/API)</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Costo recurrente</td>
+              <td>Barato a bajo volumen; crece por operación y puede encarecerse sin aviso al cambiar de plan.</td>
+              <td>Costo fijo de infraestructura (muchas veces cero); no escala por operación.</td>
+            </tr>
+            <tr>
+              <td>Errores y reintentos</td>
+              <td>Reintentos genéricos de la plataforma; saber qué se perdió depende de revisar manualmente.</td>
+              <td>Reintentos diseñados por regla de negocio, con registro de cada intento y estado conocido.</td>
+            </tr>
+            <tr>
+              <td>Privacidad y control</td>
+              <td>Los datos transitan y se almacenan en servidores de un tercero.</td>
+              <td>Los datos quedan en tu infraestructura o en los sistemas involucrados.</td>
+            </tr>
+            <tr>
+              <td>Lógica y depuración</td>
+              <td>Ramificaciones limitadas; depurar un flujo largo es buscar en una pantalla de cajas.</td>
+              <td>Reglas en código revisable, con pruebas, control de versiones y registros (logs) precisos.</td>
+            </tr>
+            <tr>
+              <td>Portabilidad</td>
+              <td>El flujo vive en el formato del proveedor; salir cuesta más cada mes.</td>
+              <td>Tu código, tu repositorio; cambiar de proveedor no reescribe el proceso.</td>
+            </tr>
+            <tr>
+              <td>Velocidad de partida</td>
+              <td>Horas. Imbatible para prototipos y flujos simples.</td>
+              <td>Días a semanas, con diagnóstico previo; se justifica cuando el flujo ya es permanente.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="body-copy">
+        La fila que más se subestima es la de errores. En una plataforma no-code, el patrón más común no
+        es el fallo ruidoso sino el <strong>fallo silencioso</strong>: una operación que no se ejecutó y
+        nadie echó de menos hasta que un cliente preguntó. Los controles que distinguen un proceso
+        confiable —validación, idempotencia, registro y alertas— están en la
+        <a href="/es/guias/errores-automatizacion-produccion/">guía sobre fallos de automatizaciones en producción</a>.
+      </p>
+    </div>
+  </section>
+
+  <section class="section" id="regla">
+    <div class="container article-block">
+      <h2 class="section-title">La regla práctica de decisión</h2>
+      <div class="divider"></div>
+      <div class="guide-callout">
+        <strong>Usa no-code si</strong> el flujo es simple, el volumen es bajo, un error se nota pronto y
+        se puede repetir a mano. <strong>Pasa a un script a medida si</strong> el volumen hace caro el plan,
+        las reglas necesitan validación y reintentos propios, los datos no deberían pasar por un tercero,
+        o un fallo silencioso ya te costó dinero o clientes.
+      </div>
+      <p class="body-copy">
+        Una forma concreta de aplicar la regla: suma el costo mensual de la plataforma más las horas que
+        tu equipo gasta corrigiendo fallos al mes. Cuando esa suma se acerca al costo de mantener un
+        script simple —que en flujos acotados suele ser infraestructura mínima más revisión periódica—,
+        la migración se paga sola. El ejemplo clásico es una conciliación mensual entre sistemas: reglas
+        claras pero repetitivas, donde un error silencioso llega a contabilidad; ese proceso está
+        desarrollado paso a paso en la <a href="/es/guias/de-excel-a-python-conciliaciones/">guía de migración de Excel a Python para conciliaciones</a>.
+      </p>
+      <h3 class="guide-subhead">El camino híbrido (y el más frecuente)</h3>
+      <p class="body-copy">
+        No siempre hay que elegir un bando completo. Un diseño habitual y sano: la plataforma no-code
+        detecta el evento (un correo, un formulario, un archivo nuevo) y dispara tu script, que hace el
+        trabajo delicado —validar, cruzar, reintentar— y devuelve el resultado. Así conservas la velocidad
+        de conexión y recuperas el control sobre la lógica. Y cuando corresponda migrar del todo, se hace
+        por flujo: se replica uno, corre en paralelo contra el original un período prudente, se comparan
+        resultados y recién entonces se apaga el flujo viejo. Nada de big bang un fin de semana.
+      </p>
+    </div>
+  </section>
+</GuideArticle>

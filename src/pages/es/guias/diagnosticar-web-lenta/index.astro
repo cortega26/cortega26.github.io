@@ -1,0 +1,178 @@
+---
+import GuideArticle from '../../../../components/GuideArticle.astro';
+
+const navItems = [
+  { href: '#medir', label: 'Medir bien' },
+  { href: '#sintoma', label: 'Síntoma → causa' },
+  { href: '#orden', label: 'Orden de ataque' },
+  { href: '#faq', label: 'FAQ' },
+];
+
+const faqs: [string, string][] = [
+  [
+    '¿Un puntaje bajo en PageSpeed significa que mi web está mal construida?',
+    'No necesariamente. El puntaje resume varias métricas en condiciones emuladas; lo accionable son los datos concretos: qué elemento demora el contenido principal, cuánto pesa la página y qué recurso bloquea el primer render. Dos sitios con el mismo puntaje pueden tener problemas completamente distintos.',
+  ],
+  [
+    '¿Basta con pasar el sitio a Cloudflare para que deje de ser lento?',
+    'Un CDN como Cloudflare ayuda mucho con archivos estáticos y visitantes lejanos al servidor, y puede reducir parte del TTFB con caché bien configurada. Pero no corrige imágenes de varios megabytes ni scripts innecesarios: si la página es pesada, el CDN la distribuye rápido… pero sigue siendo pesada.',
+  ],
+  [
+    '¿Necesito un rediseño para acelerar un sitio lento?',
+    'En la mayoría de los casos, no. La lentitud suele venir de acumulaciones —imágenes sin optimizar, widgets de terceros instalados en años distintos, scripts duplicados— que se corrigen sin tocar el diseño. El rediseño conviene cuando la estructura misma impide optimizar, algo que el diagnóstico revela antes de gastar en el rediseño.',
+  ],
+  [
+    '¿Cada cuánto debería volver a medir?',
+    'Al menos después de cada cambio relevante (nuevo plugin, widget, rediseño de una sección) y una vez por trimestre. La velocidad de un sitio web tiende a degradarse por acumulación silenciosa, igual que una bodega: nadie la desordena de golpe, simplemente se desordena.',
+  ],
+];
+---
+<GuideArticle
+  titleTag="Cómo diagnosticar una web lenta | Tooltician"
+  description="Flujo paso a paso para diagnosticar una web lenta con herramientas gratuitas: síntoma, causa probable y corrección de mayor impacto, sin rediseño completo."
+  heading="Cómo diagnosticar una web lenta sin pagar un rediseño completo"
+  lede="Una web lenta rara vez necesita un rediseño: casi siempre es una acumulación de imágenes pesadas, scripts de terceros y caché mal configurada. Este flujo paso a paso identifica el cuello de botella real con herramientas gratuitas, para corregir primero lo que más impacta."
+  path="/es/guias/diagnosticar-web-lenta/"
+  routeId="guide:diagnosticar-web-lenta"
+  breadcrumbName="Cómo diagnosticar una web lenta"
+  navItems={navItems}
+  faqs={faqs}
+  cta={{
+    eyebrow: 'Servicio relacionado',
+    title: '¿Tu web tarda y no sabes dónde se pierde el tiempo?',
+    body: 'El servicio de Higiene Técnica Web incluye diagnóstico de rendimiento: medición en móvil y escritorio, identificación del cuello de botella principal y una lista de correcciones ordenadas por impacto, para que tu plata vaya primero a lo que el visitante realmente nota.',
+    topBody: 'El servicio de Higiene Técnica Web incluye diagnóstico de rendimiento con medición real y correcciones ordenadas por impacto.',
+    ctaLabel: 'Solicitar diagnóstico',
+    ctaHref: '/es/servicios/higiene-tecnica-web/#brief',
+    detailPrefix: 'Más detalle sobre qué incluye la revisión y cómo se trabaja en la',
+    serviceLabel: 'página de Higiene Técnica Web',
+    serviceHref: '/es/servicios/higiene-tecnica-web/',
+    serviceId: 'htw',
+  }}
+>
+  <section class="section" id="medir">
+    <div class="container article-block">
+      <h2 class="section-title">Paso 1: medir bien, antes de tocar nada</h2>
+      <div class="divider"></div>
+      <p class="body-copy">
+        "Se siente lenta" no es un diagnóstico. Antes de corregir cualquier cosa, toma una medición de
+        referencia con dos herramientas gratuitas:
+      </p>
+      <ul class="guide-list">
+        <li>
+          <strong>PageSpeed Insights (pagespeed.web.dev).</strong> Ingresa tu URL y quédate con la versión
+          <strong>móvil</strong>: es la que más se parece a tus visitantes reales. Repite la medición dos o
+          tres veces y anota el tiempo hasta que el contenido principal aparece (LCP) y el peso total de la
+          página. La herramienta ya sugiere los problemas más evidentes; anótalos, no los corrijas todavía.
+        </li>
+        <li>
+          <strong>Pestaña Network de las DevTools del navegador</strong> (F12 en Chrome/Edge). Recarga la
+          página y ordena por tiempo de carga y por tamaño: verás qué archivos llegan tarde y cuáles pesan
+          de más. El gráfico en cascada (waterfall) muestra si todo espera a un solo recurso lento —un
+          síntoma clásico— o si son cientos de peticiones pequeñas sumando.
+        </li>
+      </ul>
+      <p class="body-copy">
+        Mide siempre en condiciones comparables: misma red, mismo dispositivo, misma página. Y distingue
+        los dos tipos de lentitud, porque se corrigen distinto: <strong>el servidor demora en responder</strong>
+        (TTFB alto: la primera pantalla tarda en llegar) o <strong>el navegador demora en renderizar</strong>
+        (la página llega pero se ve en blanco mientras cargan scripts e imágenes). La tabla siguiente parte
+        del síntoma que ves.
+      </p>
+    </div>
+  </section>
+
+  <section class="section section--alt" id="sintoma">
+    <div class="container article-block">
+      <h2 class="section-title">Síntoma → causa probable → corrección de mayor impacto</h2>
+      <div class="divider"></div>
+      <div class="guide-tablewrap">
+        <table class="guide-table">
+          <thead>
+            <tr><th>Síntoma</th><th>Causa probable</th><th>Corrección de mayor impacto</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Pantalla en blanco varios segundos</td>
+              <td>Scripts y estilos bloqueando el primer render; exceso de JS de terceros.</td>
+              <td>Diferir scripts no críticos y eliminar los que no aportan; medir de nuevo.</td>
+            </tr>
+            <tr>
+              <td>TTFB alto en todas las páginas</td>
+              <td>Hosting exigido, sin caché del lado del servidor, o errores que se repiten en cada carga.</td>
+              <td>Activar caché de página/CDN; si persiste, revisar el hosting antes de tocar el diseño.</td>
+            </tr>
+            <tr>
+              <td>La imagen principal demora en aparecer</td>
+              <td>Foto de varios megabytes sin redimensionar ni comprimir.</td>
+              <td>Redimensionar al tamaño de exhibición y comprimir (idealmente WebP/AVIF); suele recortar la mayor parte del peso.</td>
+            </tr>
+            <tr>
+              <td>Rápida al inicio, pero se congela al bajar</td>
+              <td>Chat en vivo, píxeles de marketing, widgets y videos que cargan tarde o pelean entre sí.</td>
+              <td>Auditar terceros uno por uno: cargar diferido o tras interacción, y eliminar duplicados.</td>
+            </tr>
+            <tr>
+              <td>Lenta solo lejos del servidor</td>
+              <td>Todo el sitio servido desde un único origen, sin red de distribución.</td>
+              <td>Publicar los estáticos por un CDN (p. ej. Cloudflare) con reglas de caché correctas.</td>
+            </tr>
+            <tr>
+              <td>Rápida en escritorio, lenta en móvil</td>
+              <td>Imágenes y scripts pensados para pantallas grandes que el móvil también descarga.</td>
+              <td>Servir versiones por tamaño de pantalla y guiarse por la medición móvil de PageSpeed.</td>
+            </tr>
+            <tr>
+              <td>El contenido "salta" mientras carga</td>
+              <td>Imágenes y bloques sin dimensiones reservadas; fuentes que llegan tarde.</td>
+              <td>Declarar ancho/alto de imágenes y reservar espacio; estabiliza la experiencia aunque el total cambie poco.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="body-copy">
+        Dos recursos gratuitos que aparecen siempre en esta tabla: <strong>PageSpeed Insights</strong> para
+        la foto general y prioridades, y la <strong>pestaña Network</strong> para encontrar al culpable
+        concreto. Si además del tiempo de carga te preocupa que las visitas no se conviertan en contacto,
+        cruza este diagnóstico con la
+        <a href="/es/guias/checklist-diagnostico-web/">checklist de diagnóstico web</a>: un sitio rápido al
+        que nadie sabe cómo escribirle sigue sin generar negocio.
+      </p>
+    </div>
+  </section>
+
+  <section class="section" id="orden">
+    <div class="container article-block">
+      <h2 class="section-title">El orden de ataque: mayor impacto primero</h2>
+      <div class="divider"></div>
+      <p class="body-copy">
+        Con la medición en la mano, el orden de corrección para la mayoría de los sitios es este:
+        <strong>primero las imágenes</strong> (suelen ser la mayor parte del peso y la corrección es
+        mecánica), <strong>después los scripts de terceros</strong> (cada widget debe justificar su
+        costo), <strong>después la caché y el CDN</strong> (incluidas las reglas de Cloudflare, que mal
+        configuradas pueden empeorar el TTFB en vez de mejorarlo), y <strong>al final el servidor</strong>,
+        si el TTFB sigue alto con todo lo anterior resuelto.
+      </p>
+      <p class="body-copy">
+        Un último criterio para no perder el norte: el objetivo no es un puntaje perfecto en PageSpeed,
+        sino que una persona con un teléfono de gama media y datos móviles vea el contenido útil en pocos
+        segundos y pueda interactuar sin esperas. Perseguir el 100 absoluto suele costar más que el
+        beneficio que entrega; en cambio, bajar el contenido principal de, por ejemplo, ocho a tres
+        segundos cambia la percepción de inmediato y se refleja en que la gente se queda a leer. Mide como
+        mide tu visitante típico —móvil primero, escritorio después— y corrige en ese orden.
+      </p>
+      <p class="body-copy">
+        Haz un cambio a la vez y vuelve a medir: si corriges cinco cosas juntas, no sabrás cuál funcionó
+        ni cuál empeoró algo. Y registra la medición de referencia: te servirá para demostrar mejora y
+        para detectar la degradación silenciosa cuando alguien instale "una cosita más". Para la revisión
+        integral —HTTPS, encabezados, correo e indexación además de velocidad— el detalle está en la
+        <a href="/es/guias/auditoria-tecnica-web-negocios-pequenos/">guía de auditoría técnica web para negocios pequeños</a>.
+      </p>
+      <div class="guide-callout">
+        <strong>Regla práctica:</strong> si en PageSpeed el contenido principal en móvil aparece en más de
+        unos pocos segundos, empieza por las imágenes y los scripts de terceros. En la práctica, esas dos
+        correcciones explican la mayor parte de las mejoras visibles, sin rediseño.
+      </div>
+    </div>
+  </section>
+</GuideArticle>

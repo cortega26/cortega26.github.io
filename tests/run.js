@@ -1182,9 +1182,27 @@ group('H-12 · Guides expose a contextual CTA at the start and end', () => {
     'auditoria-tecnica-web-negocios-pequenos',
     'automatizar-reportes-excel-python',
     'pagina-web-estatica-cuando-conviene',
+    'checklist-diagnostico-web',
+    'de-excel-a-python-conciliaciones',
+    'nocode-vs-python-integraciones',
+    'diagnosticar-web-lenta',
+    'errores-automatizacion-produccion',
+  ];
+  // Guides published from 2026-12 render through the shared GuideArticle
+  // shell, which owns both ArticleCta variants.
+  const sharedShellSlugs = [
+    'checklist-diagnostico-web',
+    'de-excel-a-python-conciliaciones',
+    'nocode-vs-python-integraciones',
+    'diagnosticar-web-lenta',
+    'errores-automatizacion-produccion',
   ];
   for (const slug of guideSlugs) {
     const src = read(`src/pages/es/guias/${slug}/index.astro`) || '';
+    if (sharedShellSlugs.includes(slug)) {
+      assert(`H-12 ${slug} uses the shared GuideArticle shell`, src.includes('<GuideArticle'), 'Missing GuideArticle usage');
+      continue;
+    }
     assert(`H-12 ${slug} imports ArticleCta`, src.includes('import ArticleCta'), 'Missing ArticleCta import');
     assert(
       `H-12 ${slug} renders both variants`,
@@ -1192,6 +1210,12 @@ group('H-12 · Guides expose a contextual CTA at the start and end', () => {
       'Expected a top and a bottom ArticleCta'
     );
   }
+  const shellSrc = read('src/components/GuideArticle.astro') || '';
+  assert(
+    'H-12 GuideArticle renders both ArticleCta variants with the guide serviceId',
+    shellSrc.includes('variant="top"') && shellSrc.includes('variant="bottom"') && shellSrc.includes('serviceId={cta.serviceId}'),
+    'GuideArticle must pass serviceId through to both CTAs'
+  );
   if (!BUILT) return;
   const built = guideSlugs.map((slug) => read(`dist/es/guias/${slug}/index.html`));
   const missing = guideSlugs.filter((_, i) => !built[i]);
@@ -1306,12 +1330,20 @@ group('H-08 · Guides hub, internal links, and contextual CTAs', () => {
   const resourcesSrc = read('src/components/ResourcesSection.astro') || '';
   const guidesSrc = read('src/data/guides.ts') || '';
   const esHomeSrc = pageES();
+  const allGuideSlugs = [
+    'auditoria-tecnica-web-negocios-pequenos',
+    'automatizar-reportes-excel-python',
+    'pagina-web-estatica-cuando-conviene',
+    'checklist-diagnostico-web',
+    'de-excel-a-python-conciliaciones',
+    'nocode-vs-python-integraciones',
+    'diagnosticar-web-lenta',
+    'errores-automatizacion-produccion',
+  ];
   assert(
-    'H-08 guide index lists the three guides',
-    guidesSrc.includes('/es/guias/auditoria-tecnica-web-negocios-pequenos/') &&
-      guidesSrc.includes('/es/guias/automatizar-reportes-excel-python/') &&
-      guidesSrc.includes('/es/guias/pagina-web-estatica-cuando-conviene/'),
-    'src/data/guides.ts is missing one of the three guide entries'
+    'H-08 guide index lists every guide',
+    allGuideSlugs.every((slug) => guidesSrc.includes(`/es/guias/${slug}/`)),
+    'src/data/guides.ts is missing one of the guide entries'
   );
   assert('H-08 hub consumes the shared guide index', hubSrc.includes("from '../../../data/guides'"));
   assert('H-08 home resources strip links the hub', resourcesSrc.includes('/es/guias/'));
@@ -1327,15 +1359,83 @@ group('H-08 · Guides hub, internal links, and contextual CTAs', () => {
     .map((match) => { try { return JSON.parse(match[1]); } catch { return null; } })
     .filter(Boolean);
   assert('H-08 hub JSON-LD has CollectionPage', blocks.some((block) => block['@type'] === 'CollectionPage'));
-  assert('H-08 hub links the three guides', ['auditoria-tecnica-web-negocios-pequenos', 'automatizar-reportes-excel-python', 'pagina-web-estatica-cuando-conviene'].every((slug) => hub.includes(`/es/guias/${slug}/`)));
+  assert('H-08 hub links every guide', allGuideSlugs.every((slug) => hub.includes(`/es/guias/${slug}/`)));
   assert('H-08 ES home links the hub', esHome.includes('/es/guias/'));
   const sitemap = read('dist/sitemap-0.xml') || '';
   assert('H-08 sitemap includes the hub', sitemap.includes('https://tooltician.com/es/guias/'));
-  for (const slug of ['auditoria-tecnica-web-negocios-pequenos', 'automatizar-reportes-excel-python', 'pagina-web-estatica-cuando-conviene']) {
+  for (const slug of allGuideSlugs) {
     const guide = read(`dist/es/guias/${slug}/index.html`) || '';
     assert(`H-08 ${slug} links back to the hub`, guide.includes('/es/guias/'));
     const ctaCount = (guide.match(/article-cta/g) || []).length;
     assert(`H-08 ${slug} has top and bottom CTAs`, ctaCount >= 2, `Found ${ctaCount}`);
+  }
+});
+
+group('H-08b · Service pages link back to related guides (bidirectional linking)', () => {
+  const servicePageSrc = read('src/components/ServicePage.astro') || '';
+  const htwEsSrc = read('src/pages/es/servicios/higiene-tecnica-web/index.astro') || '';
+  assert(
+    'ServicePage derives related guides from the shared guides index',
+    servicePageSrc.includes("from '../data/guides'") && servicePageSrc.includes('relatedGuides'),
+    'ServicePage must consume src/data/guides.ts'
+  );
+  assert('ServicePage related guides are ES-only', servicePageSrc.includes("lang === 'es'"), 'EN service pages must not surface ES guides');
+  assert(
+    'HTW ES page derives related guides from the shared guides index',
+    htwEsSrc.includes("from '../../../../data/guides'") && htwEsSrc.includes('relatedGuides'),
+    'Bespoke HTW ES page must consume src/data/guides.ts'
+  );
+  // Regression (2026-12-20): ResourcesSection existed but no page rendered it,
+  // so the ES home linked only the hub and no guide at all.
+  assert(
+    'ES home renders ResourcesSection',
+    pageES().includes('<ResourcesSection'),
+    'src/pages/es/index.astro must render the resources strip'
+  );
+  // Intent-differentiation links between overlapping guide pairs.
+  const auditoriaSrc = read('src/pages/es/guias/auditoria-tecnica-web-negocios-pequenos/index.astro') || '';
+  const automatizarSrc = read('src/pages/es/guias/automatizar-reportes-excel-python/index.astro') || '';
+  const conciliacionesSrc = read('src/pages/es/guias/de-excel-a-python-conciliaciones/index.astro') || '';
+  assert('auditoria guide links the diagnostic checklist', auditoriaSrc.includes('/es/guias/checklist-diagnostico-web/'));
+  assert('auditoria guide links the slow-web guide', auditoriaSrc.includes('/es/guias/diagnosticar-web-lenta/'));
+  assert('automatizar guide links the conciliaciones guide', automatizarSrc.includes('/es/guias/de-excel-a-python-conciliaciones/'));
+  assert('conciliaciones guide links back to the automatizar guide', conciliacionesSrc.includes('/es/guias/automatizar-reportes-excel-python/'));
+
+  if (!BUILT) return;
+  const expectedByPage = {
+    'dist/es/servicios/automatizacion-python/index.html': [
+      'automatizar-reportes-excel-python',
+      'de-excel-a-python-conciliaciones',
+      'nocode-vs-python-integraciones',
+      'errores-automatizacion-produccion',
+    ],
+    'dist/es/servicios/higiene-tecnica-web/index.html': [
+      'auditoria-tecnica-web-negocios-pequenos',
+      'checklist-diagnostico-web',
+      'diagnosticar-web-lenta',
+    ],
+  };
+  for (const [file, slugs] of Object.entries(expectedByPage)) {
+    const html = read(file) || '';
+    assert(`[built] ${file} renders the related-guides section`, html.includes('id="guias-relacionadas"'));
+    for (const slug of slugs) {
+      assert(`[built] ${file} links /es/guias/${slug}/`, html.includes(`href="/es/guias/${slug}/"`));
+    }
+  }
+  for (const file of [
+    'dist/en/services/python-automation/index.html',
+    'dist/en/services/web-technical-hygiene/index.html',
+  ]) {
+    const html = read(file) || '';
+    assert(`[built] ${file} does not surface ES guides`, !html.includes('/es/guias/'), 'EN pages must not link ES-only guides');
+  }
+  const esHomeBuilt = read('dist/es/index.html') || '';
+  for (const slug of [
+    'errores-automatizacion-produccion',
+    'diagnosticar-web-lenta',
+    'nocode-vs-python-integraciones',
+  ]) {
+    assert(`[built] ES home surfaces the newest guide ${slug}`, esHomeBuilt.includes(`href="/es/guias/${slug}/"`));
   }
 });
 
@@ -1503,6 +1603,31 @@ group('S0b · Home service cards and guide CTAs carry canonical service context'
     const src = read(rel) || '';
     assert(`${rel} passes serviceId twice`, (src.match(/serviceId=/g) || []).length === 2, 'ArticleCta props');
   }
+
+  // Shared-shell guides declare their service once (cta.serviceId) and the
+  // GuideArticle component stamps it on both ArticleCta variants.
+  const registryIdsForGuides = registry.services.map((s) => s.service_id);
+  const guideArticle = read('src/components/GuideArticle.astro') || '';
+  assert(
+    'GuideArticle passes serviceId to both CTAs',
+    (guideArticle.match(/serviceId=\{cta\.serviceId\}/g) || []).length === 2,
+    'GuideArticle props'
+  );
+  for (const rel of [
+    'src/pages/es/guias/checklist-diagnostico-web/index.astro',
+    'src/pages/es/guias/de-excel-a-python-conciliaciones/index.astro',
+    'src/pages/es/guias/nocode-vs-python-integraciones/index.astro',
+    'src/pages/es/guias/diagnosticar-web-lenta/index.astro',
+    'src/pages/es/guias/errores-automatizacion-produccion/index.astro',
+  ]) {
+    const src = read(rel) || '';
+    const declared = [...src.matchAll(/serviceId: '([^']+)'/g)].map((m) => m[1]);
+    assert(
+      `${rel} declares a registered serviceId once`,
+      declared.length === 1 && registryIdsForGuides.includes(declared[0]),
+      `declared: ${declared.join(',')}`
+    );
+  }
 });
 
 group('CRO-3 · Home proof is outcome-first and non-duplicative', () => {
@@ -1651,6 +1776,7 @@ group('046 · Above-the-fold content renders without JS (enter-now)', () => {
   for (const rel of [
     'src/components/HeroSection.astro',
     'src/components/ServicePage.astro',
+    'src/components/GuideArticle.astro',
     'src/components/PortfolioSection.astro',
     'src/pages/en/services/web-technical-hygiene/index.astro',
     'src/pages/es/servicios/higiene-tecnica-web/index.astro',

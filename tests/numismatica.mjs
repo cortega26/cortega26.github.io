@@ -525,6 +525,13 @@ assert(
   'footer links the section (ES)',
   (read('src/components/Footer.astro') || '').includes('/es/numismatica/'),
 );
+assert(
+  'footer keeps one Numismática link (glossary is reachable inside the section)',
+  (() => {
+    const footerSrc = read('src/components/Footer.astro') || '';
+    return footerSrc.includes('/es/numismatica/') && !footerSrc.includes('/es/numismatica/glosario/');
+  })(),
+);
 
 // ─── Progressive enhancement (no-JS) ───────────────────────────────────────
 

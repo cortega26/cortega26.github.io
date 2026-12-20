@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-20 — Batch 2: deploy, solicitud de indexación y ventana de medición
+
+### Changed
+- **Producción:** PR #236 mergeado (`d0e2a91`, deploy GitHub Pages OK a las 15:22 UTC); las 5 guías nuevas y el sitemap responden 200, la home ES muestra el strip de guías y las páginas de servicio enlazan sus guías.
+- **Indexación:** solicitada en Search Console (sesión del operador) para las 5 URLs nuevas y el hub `/es/guias/` («Se ha solicitado la indexación»; las 5 guías quedan en cola prioritaria, el hub ya estaba indexado).
+- **Protocolo (`content-pilot-review.md` §8):** fecha de deploy 2026-12-20 registrada, ventana de revisión del batch cierra 2027-02-18; precondición GSC marcada cumplida.
+
 ## 2026-12-20 — Footer: un solo enlace de Numismática
 
 ### Changed

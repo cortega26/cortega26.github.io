@@ -79,20 +79,19 @@ retroactiva: es medir este batch con la misma disciplina, sin publicar más
 contenido hasta cerrar su ventana.
 
 - [x] **Precondición (solo operador, fuera del repo):** cumplida el 2026-12-20 —
-      confirmado en la sesión GSC del operador: propiedad de dominio verificada y
-      `sitemap-index.xml` ya enviado (2026-08-20, Correcto). Correr `npm run gsc:check`
-      (`scripts/gsc-verify.mjs`). Al 2026-12-20 el chequeo en vivo muestra que el
-      TXT `google-site-verification` **ya existe en DNS** y el archivo
-      `google*.html` responde 200: probablemente solo falta pulsar «Verificar» en
-      Search Console (o re-crear la propiedad reutilizando el mismo TXT), no
-      agregar DNS. El script con `--apply` agrega el TXT vía API de Cloudflare
-      solo si faltara (requiere `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ZONE_ID` y
-      `GSC_DNS_TXT_VALUE`; es idempotente). Luego: enviar
-      `https://tooltician.com/sitemap-index.xml`, confirmar "sitemap aceptado" y,
-      tras el deploy, pedir indexación de las 5 URLs nuevas y del hub.
-- [ ] **Registrar la fecha real de deploy** (merge a `master` = deploy vía
-      GitHub Actions) en la tabla §8; la ventana de revisión corre 60 días
-      desde ese hito, no desde la creación de la rama.
+      confirmado en la sesión GSC del operador: propiedad `sc-domain:tooltician.com`
+      verificada (dashboard activo) y `sitemap-index.xml` ya enviado (2026-08-20,
+      Correcto). `npm run gsc:check` (`scripts/gsc-verify.mjs`) confirma que el TXT
+      `google-site-verification` ya existe en DNS y el `google*.html` responde 200;
+      `--apply` solo crearía el TXT si faltara (idempotente).
+- [x] **Indexación solicitada (2026-12-20, sesión GSC del operador):** para las 5
+      URLs nuevas y el hub `/es/guias/` vía URL Inspection → «Se ha solicitado la
+      indexación» (cola de rastreo prioritaria; las 5 guías aún «no está en
+      Google», el hub ya indexado). No reenviar: repetir no cambia prioridad.
+- [x] **Fecha de deploy:** 2026-12-20 15:22 UTC — PR #236 (merge `d0e2a91`), deploy
+      GitHub Pages OK; las 5 rutas y el sitemap `200` en producción, home ES con el
+      strip y servicios enlazando sus guías. **Ventana de revisión: cierra
+      2027-02-18** (60 días desde el deploy).
 - [ ] **Congelamiento:** sin cambios de title/H1 durante la ventana (salvo
       bugs). El enlazado interno ya quedó en estado estacionario el día 1:
       páginas de servicio ES enlazan sus guías desde `src/data/guides.ts` y las
@@ -112,8 +111,8 @@ contenido hasta cerrar su ventana.
 
 | Deploy date | Guide | Impressions | Avg. position | Top queries | GA4 views | CTA clicks | Decision |
 |---|---|---|---|---|---|---|---|
-| pendiente | `/es/guias/checklist-diagnostico-web/` | — | — | — | — | — | `pending` |
-| pendiente | `/es/guias/de-excel-a-python-conciliaciones/` | — | — | — | — | — | `pending` |
-| pendiente | `/es/guias/nocode-vs-python-integraciones/` | — | — | — | — | — | `pending` |
-| pendiente | `/es/guias/diagnosticar-web-lenta/` | — | — | — | — | — | `pending` |
-| pendiente | `/es/guias/errores-automatizacion-produccion/` | — | — | — | — | — | `pending` |
+| 2026-12-20 | `/es/guias/checklist-diagnostico-web/` | — | — | — | — | — | `pending` (window closes 2027-02-18) |
+| 2026-12-20 | `/es/guias/de-excel-a-python-conciliaciones/` | — | — | — | — | — | `pending` (window closes 2027-02-18) |
+| 2026-12-20 | `/es/guias/nocode-vs-python-integraciones/` | — | — | — | — | — | `pending` (window closes 2027-02-18) |
+| 2026-12-20 | `/es/guias/diagnosticar-web-lenta/` | — | — | — | — | — | `pending` (window closes 2027-02-18) |
+| 2026-12-20 | `/es/guias/errores-automatizacion-produccion/` | — | — | — | — | — | `pending` (window closes 2027-02-18) |

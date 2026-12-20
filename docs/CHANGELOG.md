@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-20 — Home ES: el strip de guías por fin se renderiza
+
+### Changed
+- **`ResourcesSection` cableado en la home ES** (`src/pages/es/index.astro`, tras `ResultsBand`): el componente existía desde el Plan 032 pero ninguna página lo importaba — la home solo enlazaba el hub `/es/guias/` (ResultsBand + footer) y ninguna guía, ni siquiera las del piloto. El guard H-08 existente solo chequeaba el archivo fuente del componente, no su render. Ahora el strip muestra las **3 guías más recientes** de `guides.ts` (rotación automática al agregar; el hub lista todas) y el guard H-08b verifica render en fuente y en el HTML construido.
+
 ## 2026-12-20 — Herramienta GSC: chequeo de verificación de Search Console
 
 ### Added

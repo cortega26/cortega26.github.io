@@ -1385,6 +1385,13 @@ group('H-08b · Service pages link back to related guides (bidirectional linking
     htwEsSrc.includes("from '../../../../data/guides'") && htwEsSrc.includes('relatedGuides'),
     'Bespoke HTW ES page must consume src/data/guides.ts'
   );
+  // Regression (2026-12-20): ResourcesSection existed but no page rendered it,
+  // so the ES home linked only the hub and no guide at all.
+  assert(
+    'ES home renders ResourcesSection',
+    pageES().includes('<ResourcesSection'),
+    'src/pages/es/index.astro must render the resources strip'
+  );
   // Intent-differentiation links between overlapping guide pairs.
   const auditoriaSrc = read('src/pages/es/guias/auditoria-tecnica-web-negocios-pequenos/index.astro') || '';
   const automatizarSrc = read('src/pages/es/guias/automatizar-reportes-excel-python/index.astro') || '';
@@ -1421,6 +1428,14 @@ group('H-08b · Service pages link back to related guides (bidirectional linking
   ]) {
     const html = read(file) || '';
     assert(`[built] ${file} does not surface ES guides`, !html.includes('/es/guias/'), 'EN pages must not link ES-only guides');
+  }
+  const esHomeBuilt = read('dist/es/index.html') || '';
+  for (const slug of [
+    'errores-automatizacion-produccion',
+    'diagnosticar-web-lenta',
+    'nocode-vs-python-integraciones',
+  ]) {
+    assert(`[built] ES home surfaces the newest guide ${slug}`, esHomeBuilt.includes(`href="/es/guias/${slug}/"`));
   }
 });
 

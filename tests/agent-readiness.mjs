@@ -22,6 +22,7 @@ import {
 import { buildTwins, htmlToMarkdown } from '../scripts/build-markdown-twins.mjs';
 import { engagementStages } from '../src/data/pricing.ts';
 import { routeGroups } from '../src/data/routes.ts';
+import edgeWorker, { acceptsMarkdown, withVaryAccept } from '../cloudflare/agent-edge/worker.js';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const BUILT = process.argv.includes('--built');
@@ -527,6 +528,189 @@ function verifyToolSet(tools, label, { flat = false } = {}) {
     legacy.registered.length === 1 &&
       Array.isArray(legacy.registered[0].payload?.tools) &&
       legacy.registered[0].payload.tools.length === 5,
+  );
+}
+
+// ── Cloudflare edge Worker bridge (offline runtime) ─────────────────────────
+
+console.log('\n── Edge worker bridge (offline runtime)');
+const workerSource = read('cloudflare/agent-edge/worker.js');
+const wranglerConfig = read('cloudflare/agent-edge/wrangler.toml');
+assert('edge worker: preserves exceptions with passThroughOnException', workerSource.includes('ctx.passThroughOnException()'));
+assert(
+  'edge worker: pinned Wrangler config, workers.dev disabled, no account id/secret',
+  /^name = "tooltician-agent-edge"$/m.test(wranglerConfig) &&
+    /^main = "worker\.js"$/m.test(wranglerConfig) &&
+    /^compatibility_date = "2026-12-22"$/m.test(wranglerConfig) &&
+    /^workers_dev = false$/m.test(wranglerConfig) &&
+    !/account_id|token|secret/i.test(wranglerConfig),
+);
+assert(
+  'edge worker: uses manual redirects, host guard and no global_fetch flag',
+  workerSource.includes('redirect: "manual"') &&
+    workerSource.includes('SITE_HOST = "tooltician.com"') &&
+    !workerSource.includes('global_fetch_strictly_public'),
+);
+
+assert('acceptsMarkdown handles q-values and case', acceptsMarkdown('text/markdown') &&
+  acceptsMarkdown('TEXT/MARKDOWN; q=0.4') &&
+  !acceptsMarkdown('text/markdown;q=0') &&
+  !acceptsMarkdown('text/html, text/markdown;q=0') &&
+  !acceptsMarkdown('text/html') &&
+  !acceptsMarkdown(''));
+{
+  const headers = new Headers({ vary: 'Accept-Encoding' });
+  withVaryAccept(headers);
+  assert('withVaryAccept preserves Accept-Encoding and adds Accept once', headers.get('vary') === 'Accept, Accept-Encoding');
+  const existing = new Headers({ vary: 'Accept, Accept-Encoding' });
+  withVaryAccept(existing);
+  assert('withVaryAccept does not duplicate existing tokens', existing.get('vary') === 'Accept, Accept-Encoding');
+}
+
+const originalFetch = globalThis.fetch;
+function originResponse(url) {
+  if (url.endsWith('/missing/index.md')) {
+    return new Response('missing', { status: 404, headers: { 'content-type': 'text/html; charset=utf-8' } });
+  }
+  if (url.endsWith('/redirect/')) {
+    return new Response(null, { status: 301, headers: { location: 'https://tooltician.com/en/' } });
+  }
+  if (url.endsWith('/index.md') || /\.md(?:\?|$)/.test(url)) {
+    return new Response('---\ntitle: Demo\n---\n\n# Demo\n', {
+      status: 200,
+      headers: { 'content-type': 'text/markdown; charset=utf-8', vary: 'Accept-Encoding' },
+    });
+  }
+  if (url.includes('/.well-known/ai-catalog.json')) {
+    return new Response('{"specVersion":"0.9"}', {
+      status: 200,
+      headers: {
+        'content-type': 'application/json; charset=utf-8',
+        'access-control-allow-origin': '*',
+        'content-security-policy': "default-src 'self'",
+      },
+    });
+  }
+  return new Response('<!DOCTYPE html><html>ok</html>', {
+    status: 200,
+    headers: {
+      'content-type': 'text/html; charset=utf-8',
+      vary: 'Accept-Encoding',
+      'content-security-policy': "default-src 'self'",
+      'permissions-policy': 'camera=()',
+    },
+  });
+}
+async function runEdge(request, { context = true } = {}) {
+  const calls = [];
+  let passThroughCalled = false;
+  globalThis.fetch = async (input, init) => {
+    const url = typeof input === 'string' ? input : input.url;
+    calls.push({ url, init });
+    return originResponse(url);
+  };
+  try {
+    const ctx = context ? { passThroughOnException() { passThroughCalled = true; } } : undefined;
+    const response = await edgeWorker.fetch(request, {}, ctx);
+    const body = await response.text();
+    return { response, body, calls, passThroughCalled };
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+}
+
+{
+  const html = await runEdge(new Request('https://tooltician.com/', { headers: { accept: 'text/html' } }));
+  assert(
+    'edge worker: root HTML keeps body/CSP and adds Link + Vary Accept',
+    html.response.status === 200 &&
+      html.body.includes('<html>') &&
+      html.response.headers.get('content-security-policy') === "default-src 'self'" &&
+      html.response.headers.get('link') === '</.well-known/ai-catalog.json>; rel="ai-catalog", </llms.txt>; rel="describedby"' &&
+      html.response.headers.get('vary') === 'Accept, Accept-Encoding' &&
+      html.passThroughCalled &&
+      html.calls.length === 1 &&
+      html.calls[0].url === 'https://tooltician.com/' &&
+      html.calls[0].init?.redirect === 'manual',
+    JSON.stringify({ headers: Object.fromEntries(html.response.headers), calls: html.calls }),
+  );
+
+  const markdown = await runEdge(new Request('https://tooltician.com/', { headers: { accept: 'text/markdown' } }));
+  assert(
+    'edge worker: root Markdown fetches /index.md with markdown headers',
+    markdown.calls.length === 1 &&
+      markdown.calls[0].url === 'https://tooltician.com/index.md' &&
+      markdown.response.headers.get('content-type') === 'text/markdown; charset=utf-8' &&
+      markdown.response.headers.get('vary') === 'Accept, Accept-Encoding' &&
+      markdown.body.startsWith('---\n'),
+    JSON.stringify({ calls: markdown.calls, ct: markdown.response.headers.get('content-type') }),
+  );
+
+  const enMarkdown = await runEdge(new Request('https://tooltician.com/en/?utm=x', { headers: { accept: 'text/markdown' } }));
+  assert(
+    'edge worker: /en/ Markdown preserves query and maps to /en/index.md',
+    enMarkdown.calls[0].url === 'https://tooltician.com/en/index.md?utm=x' &&
+      enMarkdown.response.headers.get('content-type') === 'text/markdown; charset=utf-8',
+    JSON.stringify(enMarkdown.calls),
+  );
+
+  const qZero = await runEdge(new Request('https://tooltician.com/', { headers: { accept: 'text/markdown;q=0' } }));
+  assert(
+    'edge worker: text/markdown;q=0 keeps HTML negotiation',
+    qZero.calls[0].url === 'https://tooltician.com/' &&
+      qZero.response.headers.get('content-type') === 'text/html; charset=utf-8' &&
+      qZero.response.headers.get('link') !== null,
+  );
+
+  const fallback = await runEdge(new Request('https://tooltician.com/missing/', { headers: { accept: 'text/markdown' } }));
+  assert(
+    'edge worker: missing Markdown twin falls back to HTML',
+    fallback.calls.map((call) => call.url).join('|') === 'https://tooltician.com/missing/index.md|https://tooltician.com/missing/' &&
+      fallback.response.headers.get('content-type') === 'text/html; charset=utf-8' &&
+      fallback.body.includes('<html>'),
+    JSON.stringify(fallback.calls),
+  );
+
+  const catalog = await runEdge(new Request('https://tooltician.com/.well-known/ai-catalog.json'));
+  assert(
+    'edge worker: ai-catalog gets ARD media type + CORS and keeps CSP',
+    catalog.response.headers.get('content-type') === 'application/ai-catalog+json; charset=utf-8' &&
+      catalog.response.headers.get('access-control-allow-origin') === '*' &&
+      catalog.response.headers.get('content-security-policy') === "default-src 'self'" &&
+      catalog.body.includes('specVersion'),
+  );
+
+  const post = await runEdge(new Request('https://tooltician.com/', { method: 'POST', headers: { accept: 'text/markdown' } }));
+  assert(
+    'edge worker: non-GET/HEAD requests pass through untouched',
+    post.calls[0].url === 'https://tooltician.com/' &&
+      post.response.headers.get('link') === null &&
+      post.response.headers.get('vary') === 'Accept-Encoding',
+  );
+
+  const asset = await runEdge(new Request('https://tooltician.com/assets/app.js', { headers: { accept: 'text/markdown' } }));
+  assert(
+    'edge worker: non-page paths pass through untouched',
+    asset.calls[0].url === 'https://tooltician.com/assets/app.js' &&
+      asset.response.headers.get('content-type') === 'text/html; charset=utf-8' &&
+      asset.response.headers.get('vary') === 'Accept-Encoding',
+  );
+
+  const redirect = await runEdge(new Request('https://tooltician.com/redirect/'));
+  assert(
+    'edge worker: redirects are preserved untouched',
+    redirect.response.status === 301 &&
+      redirect.response.headers.get('location') === 'https://tooltician.com/en/' &&
+      redirect.response.headers.get('vary') === null &&
+      redirect.response.headers.get('link') === null,
+  );
+
+  const otherHost = await runEdge(new Request('https://www.tooltician.com/', { headers: { accept: 'text/markdown' } }));
+  assert(
+    'edge worker: non-canonical hosts pass through untouched',
+    otherHost.calls[0].url === 'https://www.tooltician.com/' &&
+      otherHost.response.headers.get('link') === null &&
+      otherHost.response.headers.get('vary') === 'Accept-Encoding',
   );
 }
 

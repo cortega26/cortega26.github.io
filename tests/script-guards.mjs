@@ -213,6 +213,9 @@ assert('agent DNS: missing/NXDOMAIN/TXT-only records not counted', !dnsAidHasInd
 
 const agentEdgeScript = readFileSync(join(process.cwd(), 'scripts/cloudflare-agent-readiness.sh'), 'utf8');
 const dnsAidScript = readFileSync(join(process.cwd(), 'scripts/cloudflare-dns-aid.sh'), 'utf8');
+const edgeWorkerScript = readFileSync(join(process.cwd(), 'scripts/cloudflare-agent-edge.sh'), 'utf8');
+const edgeWorkerSource = readFileSync(join(process.cwd(), 'cloudflare/agent-edge/worker.js'), 'utf8');
+const edgeWrangler = readFileSync(join(process.cwd(), 'cloudflare/agent-edge/wrangler.toml'), 'utf8');
 assert('agent script: supports dry-run, apply and rollback', agentEdgeScript.includes('--dry-run') && agentEdgeScript.includes('--remove') && agentEdgeScript.includes('case "${1:-}"'));
 assert('agent script: rewrites Accept text/markdown trailing-slash paths to index.md',
   agentEdgeScript.includes('lower(http.request.headers[\\"accept\\"][0]) contains \\"text/markdown\\"') &&
@@ -256,6 +259,7 @@ assert('agent docs: document both operator scripts, edge flags and truthful limi
     const doc = readFileSync(join(process.cwd(), 'docs/agent-readiness.md'), 'utf8');
     return doc.includes('cloudflare-agent-readiness.sh') &&
       doc.includes('cloudflare-dns-aid.sh') &&
+      doc.includes('cloudflare-agent-edge.sh') &&
       doc.includes('--require-agent-edge') &&
       doc.includes('--require-dns-aid') &&
       doc.includes('include-hidden-files: true') &&
@@ -263,6 +267,37 @@ assert('agent docs: document both operator scripts, edge flags and truthful limi
       doc.includes('apiCatalog');
   })(),
 );
+
+// ── Temporary Workers Routes bridge ─────────────────────────────────────────
+
+assert('edge bridge: script supports dry-run, deploy and rollback', edgeWorkerScript.includes('--dry-run') && edgeWorkerScript.includes('--remove'));
+assert('edge bridge: routes cover catalog, homepage and all route prefixes',
+  edgeWorkerScript.includes('"tooltician.com/.well-known/ai-catalog.json"') &&
+    edgeWorkerScript.includes('"tooltician.com/"') &&
+    edgeWorkerScript.includes('"tooltician.com/en/*"') &&
+    edgeWorkerScript.includes('"tooltician.com/es/*"') &&
+    edgeWorkerScript.includes('"tooltician.com/blog/*"') &&
+    edgeWorkerScript.includes('request_limit_fail_open: true'),
+);
+assert('edge bridge: pinned Wrangler deploy, fail-open, no hardcoded account id',
+  edgeWorkerScript.includes('npx --yes wrangler@4.142.0 deploy') &&
+    edgeWorkerScript.includes('CLOUDFLARE_ACCOUNT_ID') &&
+    /^name = "tooltician-agent-edge"$/m.test(edgeWrangler) &&
+    /^main = "worker\.js"$/m.test(edgeWrangler) &&
+    /^compatibility_date = "2026-12-22"$/m.test(edgeWrangler) &&
+    /^workers_dev = false$/m.test(edgeWrangler) &&
+    !/account_id\s*=/.test(edgeWrangler),
+);
+assert('edge bridge: worker preserves CSP path, exceptions, manual redirects and header contract',
+  edgeWorkerSource.includes('ctx.passThroughOnException()') &&
+    edgeWorkerSource.includes('redirect: "manual"') &&
+    edgeWorkerSource.includes('withVaryAccept') &&
+    edgeWorkerSource.includes('LINK_HEADER') &&
+    edgeWorkerSource.includes('application/ai-catalog+json; charset=utf-8') &&
+    edgeWorkerSource.includes('Accept, Accept-Encoding') &&
+    edgeWorkerSource.includes('content-security-policy') === false,
+);
+assert('edge bridge: scripts never print tokens', !edgeWorkerScript.includes('set -x') && !/echo[^\n]*\$\{?CF_API_TOKEN/.test(edgeWorkerScript));
 
 console.log(`\nResults: ${passed}/${passed + failed} passed`);
 if (failed) { console.log('\nFailed:'); failures.forEach((f) => console.log('  • ' + f)); process.exit(1); }

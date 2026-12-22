@@ -15,6 +15,8 @@ on:
           - dns-probe
           - dns-apply
           - dns-remove
+  pull_request:
+    types: [opened, synchronize, reopened, labeled]
 
 permissions:
   contents: read
@@ -26,7 +28,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@900f2210b1d28bbbd0bd22d17926b9e224e8f231
       - name: Probe token, zone, ruleset and DNS permissions (read-only)
-        if: inputs.mode == 'probe' || inputs.mode == 'dns-probe'
+        if: github.event_name == 'pull_request' || inputs.mode == 'probe' || inputs.mode == 'dns-probe'
         shell: bash
         env:
           TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -48,25 +50,25 @@ jobs:
             curl -sS -G --data-urlencode 'type=TXT' --data-urlencode 'name=_catalog._agents.tooltician.com' -H "$auth" "https://api.cloudflare.com/client/v4/zones/$zone_id/dns_records" | jq '{success, count: (.result | length? // null), errors}'
           fi
       - name: Apply edge rules
-        if: inputs.mode == 'apply'
+        if: inputs.mode == 'apply' || (github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'cloudflare-apply-edge'))
         shell: bash
         env:
           CF_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: bash scripts/cloudflare-agent-readiness.sh
       - name: Remove edge rules
-        if: inputs.mode == 'remove'
+        if: inputs.mode == 'remove' || (github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'cloudflare-remove-edge'))
         shell: bash
         env:
           CF_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: bash scripts/cloudflare-agent-readiness.sh --remove
       - name: Apply DNS-AID + ARD DNS
-        if: inputs.mode == 'dns-apply'
+        if: inputs.mode == 'dns-apply' || (github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'cloudflare-apply-dns'))
         shell: bash
         env:
           CF_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: bash scripts/cloudflare-dns-aid.sh
       - name: Remove DNS-AID + ARD DNS
-        if: inputs.mode == 'dns-remove'
+        if: inputs.mode == 'dns-remove' || (github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'cloudflare-remove-dns'))
         shell: bash
         env:
           CF_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}

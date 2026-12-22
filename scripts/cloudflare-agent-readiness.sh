@@ -122,11 +122,13 @@ need_ok() {
   }
 }
 
-echo "1) Verificando token…"
-R=$(api "$CF/user/tokens/verify"); need_ok "$R"
-[[ "$(jq -r .result.status <<<"$R")" == "active" ]] || { echo "Token no activo"; exit 1; }
-
-echo "2) Buscando la zona $DOMAIN…"
+echo "1) Verificando token y zona $DOMAIN…"
+R=$(api "$CF/user/tokens/verify")
+if jq -e '.success == true and .result.status == "active"' >/dev/null <<<"$R"; then
+  echo "   token activo (user token)"
+else
+  echo "   /user/tokens/verify no aplica (token de cuenta); verificando por acceso a la zona…"
+fi
 R=$(api "$CF/zones?name=$DOMAIN"); need_ok "$R"
 ZONE_ID=$(jq -r '.result[0].id // empty' <<<"$R")
 [[ -n "$ZONE_ID" ]] || { echo "Zona no encontrada (¿el token tiene Zone:Read?)"; exit 1; }

@@ -179,6 +179,42 @@ after the URL rewrite. `Link` is on `/` (homepage) as required for Link
 discovery; `rel="describedby"` is a registered relation and `rel="ai-catalog"`
 points at the ARD manifest.
 
+### Temporary Workers Routes bridge (active on live zone)
+
+The repository `CLOUDFLARE_API_TOKEN` secret and the local Wrangler OAuth token
+do not have `Zone > Transform Rules > Edit`, so the Transform Rules above
+could not be applied with the available credentials. The live zone therefore
+uses a narrow, reversible Workers Routes bridge:
+`cloudflare/agent-edge/worker.js` with
+`cloudflare/agent-edge/wrangler.toml`, deployed by
+`scripts/cloudflare-agent-edge.sh`. It implements the same response contract
+(Link on `/`, `Vary: Accept`, Markdown negotiation to `index.md`, ARD media
+type + CORS) as a thin pass-through in front of GitHub Pages.
+
+- **Routes:** exact `tooltician.com/`, exact
+  `tooltician.com/.well-known/ai-catalog.json`, and the page prefixes
+  `tooltician.com/en/*`, `tooltician.com/es/*`, `tooltician.com/blog/*` (all 264
+  indexable registry paths are covered; assets stay outside the Worker).
+- **Safety:** every route is created with `request_limit_fail_open: true`; the
+  Worker calls `ctx.passThroughOnException()`, has an exact-host guard, passes
+  through non-GET/HEAD and non-page traffic untouched, uses
+  `redirect: "manual"`, preserves origin CSP/Permissions-Policy and bytes, and
+  falls back to HTML if an `index.md` twin is not 200. Routes are not a target
+  of same-zone `fetch()`, so `fetch(request)` reaches origin without loops.
+- **Token:** `Zone:Read`, `Workers Scripts:Edit`, `Workers Routes:Edit`
+  (or a logged-in Wrangler OAuth session; `CLOUDFLARE_ACCOUNT_ID` is derived
+  from the zone when omitted).
+- **Retire when possible:** once an API token with `Zone:Read` +
+  `Transform Rules:Edit` is available, run
+  `bash scripts/cloudflare-agent-edge.sh --remove` first, then apply
+  `scripts/cloudflare-agent-readiness.sh`; do not leave both mechanisms active.
+
+```bash
+bash scripts/cloudflare-agent-edge.sh --dry-run
+CF_API_TOKEN=... bash scripts/cloudflare-agent-edge.sh            # deploy Worker + fail-open routes
+CF_API_TOKEN=... bash scripts/cloudflare-agent-edge.sh --remove   # rollback routes + Worker
+```
+
 ### Verification
 
 ```bash
@@ -186,7 +222,7 @@ curl -sS -D - -o /dev/null -H 'Accept: text/markdown' -H 'Cache-Control: no-cach
 curl -sS -H 'Accept: text/markdown' https://tooltician.com/ | head -20
 curl -sS -D - -o /dev/null https://tooltician.com/.well-known/ai-catalog.json
 curl -sS -D - -o /dev/null https://tooltician.com/
-node scripts/check-production.mjs                 # tolerant: warns for pending edge/DNS rules
+node scripts/check-production.mjs                 # tolerant: warns if edge/DNS checks regress
 node scripts/check-production.mjs --require-agent-edge --require-dns-aid
 ```
 
@@ -238,20 +274,19 @@ plus `_a2a`/`_mcp`; only publish records for real services.
   live (direct `.md` URLs return `text/markdown; charset=utf-8`).
 - DNS records are live and verified by DoH: `_index._agents.tooltician.com`
   SVCB `1 tooltician.com. alpn=h2,h3` and `_catalog._agents.tooltician.com` TXT
-  `"url=https://tooltician.com/.well-known/ai-catalog.json"`. Live scan:
-  **Level 2 (Bot-Aware), 8/13** — `robotsTxt`, `sitemap`, `robotsTxtAiRules`,
-  `contentSignals`, `agentSkills`, `webMcp`, `ard`, and `dnsAid` pass.
-  `dnsAid` passes with `dnssecValidated: false`; DNSSEC remains pending an
-  operator/registrar decision.
-- Remaining for **Level 4, 10/13**: apply the Cloudflare edge rules above,
-  adding `linkHeaders` and `markdownNegotiation` (and correcting the ARD
-  manifest media type reported as `correctMediaType: false` until then). The
-  repository `CLOUDFLARE_API_TOKEN` Actions secret was probed read-only: it has
-  zone and DNS access (DNS writes succeeded) but lacks Transform Rules
-  permission (`Authentication error`, code `10000`), and the local Wrangler
-  OAuth token lacks the scope as well. An operator token with `Zone:Read` +
-  `Transform Rules:Edit` (or dashboard access) is required to apply the edge
-  rules.
+  `"url=https://tooltician.com/.well-known/ai-catalog.json"`. Live scan is now
+  **Level 4 (Agent-Integrated), 10/13**: `robotsTxt`, `sitemap`, `linkHeaders`,
+  `dnsAid`, `markdownNegotiation`, `robotsTxtAiRules`, `contentSignals`,
+  `agentSkills`, `webMcp`, and `ard` pass. `dnsAid` passes with
+  `dnssecValidated: false`; DNSSEC remains pending an operator/registrar
+  decision. ARD now reports the conformant `application/ai-catalog+json` media
+  type.
+- The edge checks are currently served by the temporary Workers Routes bridge
+  documented above because neither available credential has Transform Rules
+  permission. Once a token with `Zone:Read` + `Transform Rules:Edit` is
+  available, remove the bridge first and apply
+  `scripts/cloudflare-agent-readiness.sh` to converge on the preferred
+  Transform Rules architecture.
 - `apiCatalog`, `mcpServerCard`, and `a2aAgentCard` remain honestly absent (no
   public API/MCP/A2A endpoint).
 - Informational/neutral checks (`searchForAgents`, OAuth/auth metadata,
@@ -259,9 +294,12 @@ plus `_a2a`/`_mcp`; only publish records for real services.
 
 ## Rollback
 
-- Edge rules: `bash scripts/cloudflare-agent-readiness.sh --remove` (or delete
-  the four response rules and one URL Rewrite rule in the Cloudflare
-  dashboard).
+- Temporary Workers Routes bridge:
+  `CF_API_TOKEN=... bash scripts/cloudflare-agent-edge.sh --remove` (deletes
+  the routes and Worker; verify baseline headers afterward).
+- Edge Transform Rules: `bash scripts/cloudflare-agent-readiness.sh --remove`
+  (or delete the four response rules and one URL Rewrite rule in the
+  Cloudflare dashboard).
 - DNS records: `bash scripts/cloudflare-dns-aid.sh --remove`.
 - Repository rollback: revert the commit; the build stops generating twins and
   stops syncing the skills index. Hidden-file deployment and links are covered

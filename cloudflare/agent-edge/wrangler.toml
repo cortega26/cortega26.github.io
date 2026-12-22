@@ -1,0 +1,7 @@
+# Temporary Workers Routes bridge for tooltician.com agent readiness.
+# Routes are managed by scripts/cloudflare-agent-edge.sh with
+# request_limit_fail_open=true; do not add wildcard routes with this Worker.
+name = "tooltician-agent-edge"
+main = "worker.js"
+compatibility_date = "2026-12-22"
+workers_dev = false

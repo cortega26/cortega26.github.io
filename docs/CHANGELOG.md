@@ -10,9 +10,11 @@
 - **Tests y CI:** `tests/agent-readiness.mjs` (fuente + `--built`: robots, skills/digests, ARD, WebMCP en VM, twins, links, workflow), helpers y aserciones en `tests/script-guards.mjs` y `scripts/check-production.mjs` (assets estáticos duros; borde/DNS tolerantes con `--require-agent-edge` / `--require-dns-aid`).
 - **Pages:** `.github/workflows/deploy.yml` activa `include-hidden-files: true` para publicar `.well-known/*` y `.nojekyll`, y ejecuta los tests de agent readiness; `docs/cloudflare-security-headers.md` enlaza la nueva guía.
 
-### Verificación
+### Verificación y estado en vivo
 - `npm run build` (289 twins Markdown), `npm test` completo en verde con `TMPDIR=/dev/shm/pw-tmp` (el `/tmp` del host estaba sin inodos libres), `node scripts/check-csp-hashes.mjs` OK (267 scripts inline), `node scripts/check-links-seo.js` sin issues internos.
-- Pendiente de operador con aprobación: aplicar reglas de borde Cloudflare y (opcional) registros DNS-AID con los scripts; `node scripts/check-production.mjs` falla hoy en vivo como se esperaba pre-deploy y avisa de los checks de borde/DNS.
+- **Desplegado en producción** (PR #241 mergeado; deploy de GitHub Pages OK): `/.well-known/security.txt`, `agent-skills/index.json` + 3 `SKILL.md`, `ai-catalog.json`, `webmcp.js` y twins `.md` responden 200; scan de isitagentready.com: **Nivel 2 (Bot-Aware), 8/13** (`robotsTxt`, `sitemap`, `robotsTxtAiRules`, `contentSignals`, `agentSkills`, `webMcp`, `ard`, `dnsAid`).
+- **DNS-AID/ARD publicados y verificados por DoH:** `_index._agents` SVCB `1 tooltician.com. alpn="h2,h3"` y `_catalog._agents` TXT `url=https://tooltician.com/.well-known/ai-catalog.json`. Cloudflare rechaza el SvcParamKey draft `well-known` (error 9012), por eso el SVCB va con `alpn` y el catálogo se descubre por TXT/Agentmap/HTML/well-known. Los scripts de operador ahora verifican tokens de cuenta vía acceso a la zona.
+- **Pendiente de operador:** aplicar las reglas de borde Cloudflare (`scripts/cloudflare-agent-readiness.sh`) para `linkHeaders` + `markdownNegotiation` (y `correctMediaType` ARD) y subir a **Nivel 4, 10/13**. El secret `CLOUDFLARE_API_TOKEN` del repo tiene Zone/DNS pero no permiso Transform Rules (`Authentication error`, código 10000); se necesita un token con `Zone:Read` + `Transform Rules:Edit` (o el dashboard). `node scripts/check-production.mjs` ya pasa los checks estáticos duros y solo avisa de los checks de borde pendientes; DNSSEC queda como decisión de operador/registrador.
 
 ## 2026-12-20 — Auditoría de indexación (solo lectura) y cuota GSC
 

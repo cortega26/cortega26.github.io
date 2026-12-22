@@ -129,7 +129,9 @@ these rules, is idempotent (POST new rule, DELETE previous rule with the same
 description), and never prints the token:
 
 - **Token permissions:** `Zone > Zone > Read` and
-  `Zone > Transform Rules > Edit`, restricted to `tooltician.com`.
+  `Zone > Transform Rules > Edit`, restricted to `tooltician.com`. The script
+  accepts user or account-owned tokens (it falls back to zone lookup when
+  `/user/tokens/verify` does not apply to account tokens).
 - **Dry run / rollback:** `--dry-run` prints the JSON payloads without calling
   the API; `--remove` deletes only rules whose description starts with
   `Agent readiness:`. Existing CSP rules are not modified.
@@ -202,12 +204,13 @@ operator acts; pass `--require-agent-edge` (or `REQUIRE_AGENT_EDGE=1`) and
 `Zone > Zone > Read` and `Zone > DNS > Edit`, never printed):
 
 - `_index._agents.tooltician.com` SVCB ServiceMode:
-  priority `1`, target `tooltician.com`, value
-  `alpn="h2,h3" well-known=ai-catalog.json`. This is the DNS-AID organizational
-  index entrypoint defined in
+  priority `1`, target `tooltician.com.`, value `alpn="h2,h3"`. This is the
+  DNS-AID organizational index entrypoint defined in
   `draft-mozleywilliams-dawn-dnsaid`; the target must be a hostname (no
-  underscores), and `well-known` resolves to
-  `https://tooltician.com/.well-known/ai-catalog.json`.
+  underscores). Cloudflare's DNS API rejects the draft's optional `well-known`
+  SvcParamKey (error `9012`, "Value for SVCB record is invalid"), so the
+  catalog path is advertised by the TXT record below (plus robots `Agentmap`,
+  HTML `<link rel="ai-catalog">`, and the well-known JSON itself).
 - `_catalog._agents.tooltician.com` TXT:
   `url=https://tooltician.com/.well-known/ai-catalog.json` (optional ARD DNS
   discovery mechanism).
@@ -224,17 +227,33 @@ recommends DNSSEC; the script does not change DNSSEC (that stays an explicit
 operator decision). The scanner queries `_index._agents` SVCB/HTTPS and TXT
 plus `_a2a`/`_mcp`; only publish records for real services.
 
-## Score expectations (truthful)
+## Live status and score expectations (2026-12-22)
 
-- Baseline live scan (2026-12-22): Level 1, 3/13 scored checks
-  (`robotsTxt`, `sitemap`, `robotsTxtAiRules`).
-- After this repository deploys **and** the operator applies the edge rules:
-  `contentSignals`, `agentSkills`, `ard`, `linkHeaders`,
-  `markdownNegotiation`, and `webMcp` add 6 → **9/13 (Level 4)**. Level 4 is
-  reached through `agentSkills` without an MCP or A2A card.
-- Optional DNS-AID records can add `dnsAid` → **10/13** if the scanner accepts
-  the published SVCB/TXT record shape. `apiCatalog`, `mcpServerCard`, and
-  `a2aAgentCard` remain honestly absent (no public API/MCP/A2A endpoint).
+- Live baseline before this work: Level 1 (Basic Web Presence), 3/13 scored
+  checks (`robotsTxt`, `sitemap`, `robotsTxtAiRules`).
+- Static repository changes are deployed (PR #241 merged; GitHub Pages deploy
+  succeeded): `/.well-known/security.txt` and all `.well-known/*` now return
+  200, `robots.txt` has Content-Signal + Agentmap, the Agent Skills index and
+  ARD catalog validate, WebMCP registers 5 tools, and the Markdown twins are
+  live (direct `.md` URLs return `text/markdown; charset=utf-8`).
+- DNS records are live and verified by DoH: `_index._agents.tooltician.com`
+  SVCB `1 tooltician.com. alpn=h2,h3` and `_catalog._agents.tooltician.com` TXT
+  `"url=https://tooltician.com/.well-known/ai-catalog.json"`. Live scan:
+  **Level 2 (Bot-Aware), 8/13** — `robotsTxt`, `sitemap`, `robotsTxtAiRules`,
+  `contentSignals`, `agentSkills`, `webMcp`, `ard`, and `dnsAid` pass.
+  `dnsAid` passes with `dnssecValidated: false`; DNSSEC remains pending an
+  operator/registrar decision.
+- Remaining for **Level 4, 10/13**: apply the Cloudflare edge rules above,
+  adding `linkHeaders` and `markdownNegotiation` (and correcting the ARD
+  manifest media type reported as `correctMediaType: false` until then). The
+  repository `CLOUDFLARE_API_TOKEN` Actions secret was probed read-only: it has
+  zone and DNS access (DNS writes succeeded) but lacks Transform Rules
+  permission (`Authentication error`, code `10000`), and the local Wrangler
+  OAuth token lacks the scope as well. An operator token with `Zone:Read` +
+  `Transform Rules:Edit` (or dashboard access) is required to apply the edge
+  rules.
+- `apiCatalog`, `mcpServerCard`, and `a2aAgentCard` remain honestly absent (no
+  public API/MCP/A2A endpoint).
 - Informational/neutral checks (`searchForAgents`, OAuth/auth metadata,
   Web Bot Auth, commerce) are not scored or are not applicable.
 

@@ -1,8 +1,11 @@
 #!/usr/bin/env bash
 # DNS-AID + ARD DNS discovery opcional para tooltician.com.
 # Publica:
-#   _index._agents.tooltician.com  SVCB 1 tooltician.com. alpn="h2,h3" well-known=ai-catalog.json
+#   _index._agents.tooltician.com  SVCB 1 tooltician.com. alpn="h2,h3"
 #   _catalog._agents.tooltician.com TXT "url=https://tooltician.com/.well-known/ai-catalog.json"
+# La API de Cloudflare rechaza el SvcParamKey no estándar well-known (error
+# 9012); el catálogo se descubre por el TXT _catalog._agents, robots Agentmap,
+# el <link rel="ai-catalog"> y /.well-known/ai-catalog.json.
 # No publica registros _a2a/_mcp/_search porque el sitio no tiene agentes A2A,
 # servidor MCP ni endpoint de búsqueda: serían señales falsas.
 #
@@ -39,8 +42,8 @@ svcb_body() {
     comment: "Agent readiness: DNS-AID organizational index",
     data: {
       priority: 1,
-      target: "tooltician.com",
-      value: "alpn=\"h2,h3\" well-known=ai-catalog.json"
+      target: "tooltician.com.",
+      value: "alpn=\"h2,h3\""
     }
   }'
 }
@@ -83,11 +86,13 @@ need_ok() {
   }
 }
 
-echo "1) Verificando token…"
-R=$(api "$CF/user/tokens/verify"); need_ok "$R"
-[[ "$(jq -r .result.status <<<"$R")" == "active" ]] || { echo "Token no activo"; exit 1; }
-
-echo "2) Buscando la zona $DOMAIN…"
+echo "1) Verificando token y zona $DOMAIN…"
+R=$(api "$CF/user/tokens/verify")
+if jq -e '.success == true and .result.status == "active"' >/dev/null <<<"$R"; then
+  echo "   token activo (user token)"
+else
+  echo "   /user/tokens/verify no aplica (token de cuenta); verificando por acceso a la zona…"
+fi
 R=$(api "$CF/zones?name=$DOMAIN"); need_ok "$R"
 ZONE_ID=$(jq -r '.result[0].id // empty' <<<"$R")
 [[ -n "$ZONE_ID" ]] || { echo "Zona no encontrada (¿el token tiene Zone:Read?)"; exit 1; }

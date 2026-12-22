@@ -241,7 +241,9 @@ assert('dns-aid script: publishes only real DNS-AID index and ARD catalog record
   dnsAidScript.includes('_index._agents.$DOMAIN') &&
     dnsAidScript.includes('_catalog._agents.$DOMAIN') &&
     dnsAidScript.includes('type: "SVCB"') &&
-    dnsAidScript.includes('alpn=\\"h2,h3\\" well-known=ai-catalog.json') &&
+    dnsAidScript.includes('target: "tooltician.com."') &&
+    dnsAidScript.includes('alpn=\\"h2,h3\\"') &&
+    !dnsAidScript.includes('well-known=ai-catalog.json') &&
     dnsAidScript.includes('url=https://tooltician.com/.well-known/ai-catalog.json') &&
     dnsAidScript.includes('--dry-run') &&
     dnsAidScript.includes('--remove') &&

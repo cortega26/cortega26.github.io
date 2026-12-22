@@ -202,7 +202,7 @@ operator acts; pass `--require-agent-edge` (or `REQUIRE_AGENT_EDGE=1`) and
 `Zone > Zone > Read` and `Zone > DNS > Edit`, never printed):
 
 - `_index._agents.tooltician.com` SVCB ServiceMode:
-  priority `1`, target `tooltician.com`, value
+  priority `1`, target `tooltician.com.`, value
   `alpn="h2,h3" well-known=ai-catalog.json`. This is the DNS-AID organizational
   index entrypoint defined in
   `draft-mozleywilliams-dawn-dnsaid`; the target must be a hostname (no

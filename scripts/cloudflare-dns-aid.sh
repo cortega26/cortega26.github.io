@@ -39,7 +39,7 @@ svcb_body() {
     comment: "Agent readiness: DNS-AID organizational index",
     data: {
       priority: 1,
-      target: "tooltician.com",
+      target: "tooltician.com.",
       value: "alpn=\"h2,h3\" well-known=ai-catalog.json"
     }
   }'

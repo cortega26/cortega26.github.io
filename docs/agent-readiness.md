@@ -179,19 +179,19 @@ after the URL rewrite. `Link` is on `/` (homepage) as required for Link
 discovery; `rel="describedby"` is a registered relation and `rel="ai-catalog"`
 points at the ARD manifest.
 
-### Temporary Workers Routes bridge (active on live zone)
+### Temporary Workers Routes bridge (retired fallback)
 
-The repository `CLOUDFLARE_API_TOKEN` secret and the local Wrangler OAuth token
-do not have `Zone > Transform Rules > Edit`, so the Transform Rules above
-could not be applied with the available credentials. The live zone therefore
-uses a narrow, reversible Workers Routes bridge:
-`cloudflare/agent-edge/worker.js` with
+When the repository `CLOUDFLARE_API_TOKEN` secret and the local Wrangler OAuth
+token lacked `Zone > Transform Rules > Edit`, a narrow Workers Routes bridge
+(`cloudflare/agent-edge/worker.js` with
 `cloudflare/agent-edge/wrangler.toml`, deployed by
-`scripts/cloudflare-agent-edge.sh`. It implements the same response contract
-(Link on `/`, `Vary: Accept`, Markdown negotiation to `index.md`, ARD media
-type + CORS) as a thin pass-through in front of GitHub Pages.
+`scripts/cloudflare-agent-edge.sh`) served the same response contract as a
+thin pass-through. It was removed from the live zone on 2026-12-22 after the
+Transform Rules were applied; the code and script remain only as a reversible
+fallback for a zone whose token cannot manage Transform Rules. Never run the
+Worker bridge and Transform Rules together.
 
-- **Routes:** exact `tooltician.com/`, exact
+- **Routes when active:** exact `tooltician.com/`, exact
   `tooltician.com/.well-known/ai-catalog.json`, and the page prefixes
   `tooltician.com/en/*`, `tooltician.com/es/*`, `tooltician.com/blog/*` (all 264
   indexable registry paths are covered; assets stay outside the Worker).
@@ -204,10 +204,9 @@ type + CORS) as a thin pass-through in front of GitHub Pages.
 - **Token:** `Zone:Read`, `Workers Scripts:Edit`, `Workers Routes:Edit`
   (or a logged-in Wrangler OAuth session; `CLOUDFLARE_ACCOUNT_ID` is derived
   from the zone when omitted).
-- **Retire when possible:** once an API token with `Zone:Read` +
-  `Transform Rules:Edit` is available, run
-  `bash scripts/cloudflare-agent-edge.sh --remove` first, then apply
-  `scripts/cloudflare-agent-readiness.sh`; do not leave both mechanisms active.
+- **Fallback use:** run `bash scripts/cloudflare-agent-edge.sh --remove` before
+  applying `scripts/cloudflare-agent-readiness.sh` once a Transform Rules
+  token is available; do not leave both mechanisms active.
 
 ```bash
 bash scripts/cloudflare-agent-edge.sh --dry-run
@@ -281,12 +280,11 @@ plus `_a2a`/`_mcp`; only publish records for real services.
   `dnssecValidated: false`; DNSSEC remains pending an operator/registrar
   decision. ARD now reports the conformant `application/ai-catalog+json` media
   type.
-- The edge checks are currently served by the temporary Workers Routes bridge
-  documented above because neither available credential has Transform Rules
-  permission. Once a token with `Zone:Read` + `Transform Rules:Edit` is
-  available, remove the bridge first and apply
-  `scripts/cloudflare-agent-readiness.sh` to converge on the preferred
-  Transform Rules architecture.
+- The edge checks are served by the CF Transform Rules (URL Rewrite + Response
+  Header Transform) applied on 2026-12-22 through a temporary scoped API token
+  (`Zone:Read` + `Transform Rules:Edit`), deleted after applying. The temporary
+  Workers Routes bridge was removed; `node scripts/check-production.mjs
+  --require-agent-edge --require-dns-aid` passes live.
 - `apiCatalog`, `mcpServerCard`, and `a2aAgentCard` remain honestly absent (no
   public API/MCP/A2A endpoint).
 - Informational/neutral checks (`searchForAgents`, OAuth/auth metadata,
@@ -294,12 +292,12 @@ plus `_a2a`/`_mcp`; only publish records for real services.
 
 ## Rollback
 
-- Temporary Workers Routes bridge:
-  `CF_API_TOKEN=... bash scripts/cloudflare-agent-edge.sh --remove` (deletes
-  the routes and Worker; verify baseline headers afterward).
 - Edge Transform Rules: `bash scripts/cloudflare-agent-readiness.sh --remove`
   (or delete the four response rules and one URL Rewrite rule in the
-  Cloudflare dashboard).
+  Cloudflare dashboard). These rules are currently active in production.
+- Temporary Workers Routes bridge (currently inactive/removed):
+  `CF_API_TOKEN=... bash scripts/cloudflare-agent-edge.sh --remove` (deletes
+  the routes and Worker; verify baseline headers afterward).
 - DNS records: `bash scripts/cloudflare-dns-aid.sh --remove`.
 - Repository rollback: revert the commit; the build stops generating twins and
   stops syncing the skills index. Hidden-file deployment and links are covered

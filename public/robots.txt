@@ -1,7 +1,11 @@
 # https://tooltician.com/robots.txt
 # Public crawlers and AI bots are allowed to crawl the site to assist in GEO/LLM search.
+# Content-Signal policy (contentsignals.org): search + AI input/RAG yes, model training no.
+# Change ai-train to "yes" here if Tooltician later opts in to AI training.
 
 User-agent: *
 Allow: /
+Content-Signal: ai-train=no, search=yes, ai-input=yes
 
 Sitemap: https://tooltician.com/sitemap-index.xml
+Agentmap: https://tooltician.com/.well-known/ai-catalog.json

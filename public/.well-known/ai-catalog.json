@@ -1,0 +1,82 @@
+{
+  "specVersion": "0.9",
+  "host": {
+    "displayName": "Tooltician",
+    "identifier": "tooltician.com",
+    "documentationUrl": "https://tooltician.com/llms.txt"
+  },
+  "entries": [
+    {
+      "identifier": "urn:air:tooltician.com:agent-skills:index",
+      "displayName": "Tooltician Agent Skills Index",
+      "type": "application/agent-skills+json",
+      "description": "Discovery index of Tooltician's published Agent Skills (Agent Skills Discovery RFC 0.2.0), with names, descriptions, artifact URLs, and SHA-256 digests.",
+      "url": "https://tooltician.com/.well-known/agent-skills/index.json",
+      "representativeQueries": [
+        "what agent skills does tooltician.com publish",
+        "list agent skill metadata for tooltician",
+        "which tooltician.com skills can an agent load"
+      ]
+    },
+    {
+      "identifier": "urn:air:tooltician.com:tooltician-service-scoping:skill",
+      "displayName": "Tooltician Service Scoping",
+      "type": "application/agent-skills+md",
+      "description": "Agent skill that maps an operational problem to one of Tooltician's six published services, with English and Spanish URLs and stage-labeled pricing.",
+      "url": "https://tooltician.com/.well-known/agent-skills/tooltician-service-scoping/SKILL.md",
+      "representativeQueries": [
+        "which tooltician service fits a recurring Excel reporting bottleneck",
+        "tooltician service URLs and pricing stages",
+        "how to prepare a brief for a tooltician engagement"
+      ]
+    },
+    {
+      "identifier": "urn:air:tooltician.com:web-technical-hygiene-audit:skill",
+      "displayName": "Web Technical Hygiene Audit",
+      "type": "application/agent-skills+md",
+      "description": "Agent skill for a non-intrusive public audit of HTTPS, security headers and CSP, DNS and email authentication, forms, and crawl/indexing basics.",
+      "url": "https://tooltician.com/.well-known/agent-skills/web-technical-hygiene-audit/SKILL.md",
+      "representativeQueries": [
+        "how to audit a website's security headers and CSP",
+        "read-only checklist for SPF DKIM and DMARC review",
+        "check HTTPS HSTS and form handling hygiene"
+      ]
+    },
+    {
+      "identifier": "urn:air:tooltician.com:chilean-coin-identification:skill",
+      "displayName": "Chilean Coin Identification",
+      "type": "application/agent-skills+md",
+      "description": "Agent skill for identifying modern Chilean coins (1975 to present) using Tooltician's Spanish-language coin catalog, identifier, and referential value notes.",
+      "url": "https://tooltician.com/.well-known/agent-skills/chilean-coin-identification/SKILL.md",
+      "representativeQueries": [
+        "identify a Chilean coin without knowing the year",
+        "what is the CHIIE 50 peso error",
+        "modern Chilean coin catalog and mintage reference"
+      ]
+    },
+    {
+      "identifier": "urn:air:tooltician.com:llms-txt",
+      "displayName": "Tooltician LLM Site Summary",
+      "type": "text/plain",
+      "description": "Concise Markdown index of Tooltician's published services, proof, and pages for language models.",
+      "url": "https://tooltician.com/llms.txt",
+      "representativeQueries": [
+        "tooltician services and pricing overview",
+        "tooltician.com page index for language models",
+        "what does tooltician offer in English and Spanish"
+      ]
+    },
+    {
+      "identifier": "urn:air:tooltician.com:llms-full-txt",
+      "displayName": "Tooltician LLM Full Content",
+      "type": "text/plain",
+      "description": "Expanded Markdown content reference for Tooltician's site.",
+      "url": "https://tooltician.com/llms-full.txt",
+      "representativeQueries": [
+        "full tooltician site content in Markdown",
+        "tooltician service details for retrieval augmented generation",
+        "tooltician llms-full.txt"
+      ]
+    }
+  ]
+}

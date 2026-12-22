@@ -187,14 +187,14 @@ The site publishes real agent-discovery assets (robots `Content-Signal` and
 `Agentmap`, Agent Skills index and `SKILL.md` artifacts, an ARD AI Catalog,
 WebMCP tools, and static Markdown twins). Serving `Accept: text/markdown` and
 the agent discovery response headers (`Vary: Accept`, Markdown `Content-Type`,
-homepage `Link`, and `application/ai-catalog+json`) is documented in
-`agent-readiness.md`: the intended architecture is separate Cloudflare URL
-Rewrite and Response Header Transform rules managed by
-`scripts/cloudflare-agent-readiness.sh`, while the live zone currently uses the
-temporary Workers Routes bridge (`cloudflare/agent-edge/worker.js`,
-`scripts/cloudflare-agent-edge.sh`) because the available tokens lack
-Transform Rules permission. The bridge is a narrow fail-open pass-through and
-preserves the CSP/Permissions-Policy headers above. `webmcp.js` is an external
+homepage `Link`, and `application/ai-catalog+json`) uses separate Cloudflare
+URL Rewrite and Response Header Transform rules managed by
+`scripts/cloudflare-agent-readiness.sh` (applied live 2026-12-22), documented
+in `agent-readiness.md`; they do not change the CSP or Permissions-Policy
+headers above. A narrow fail-open Workers Routes bridge
+(`cloudflare/agent-edge/worker.js`, `scripts/cloudflare-agent-edge.sh`) was
+used temporarily while the available tokens lacked Transform Rules permission
+and has been retired from the live zone. `webmcp.js` is an external
 same-origin script covered by `script-src 'self'`, so no CSP hash changed.
 Operator commands, rollback, and optional DNS-AID records are documented in
 [`agent-readiness.md`](agent-readiness.md).

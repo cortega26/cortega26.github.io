@@ -40,7 +40,7 @@ svcb_body() {
     data: {
       priority: 1,
       target: "tooltician.com.",
-      value: "alpn=\"h2,h3\""
+      value: "alpn=\"h2,h3\" well-known=\"ai-catalog.json\""
     }
   }'
 }

@@ -47,6 +47,8 @@ jobs:
         run: node tests/run.js
       - name: Analytics contract tests
         run: node tests/analytics-service-funnel.mjs && node tests/analytics-guard.mjs && node tests/analytics-intake-attribution.mjs && node tests/case-studies-invariants.mjs && node tests/root-language-decision.mjs && node tests/script-guards.mjs
+      - name: Agent readiness source checks
+        run: node tests/agent-readiness.mjs
       - name: OG card drift check
         run: node scripts/generate-og.mjs --lang=en --check && node scripts/generate-og.mjs --lang=es --check
       - name: Build Astro
@@ -61,6 +63,8 @@ jobs:
           PUBLIC_GA4_MEASUREMENT_ID: ${{ vars.PUBLIC_GA4_MEASUREMENT_ID }}
       - name: Built output tests
         run: node tests/run.js --built
+      - name: Agent readiness built checks
+        run: node tests/agent-readiness.mjs --built
       - name: Sitemap i18n check
         run: node tests/sitemap-i18n.mjs
       - name: Blog language-switch regression
@@ -108,6 +112,10 @@ jobs:
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5
         with:
           path: dist
+          # upload-pages-artifact excludes dotfiles/dot-directories by default.
+          # Deploy keeps public/.well-known/* (security.txt, agent-skills,
+          # ai-catalog.json) and public/.nojekyll.
+          include-hidden-files: true
 
   deploy:
     # PR runs verify only — never deploy from a pull request.

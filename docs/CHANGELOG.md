@@ -1,5 +1,19 @@
 # Changelog
 
+## 2026-12-22 — Agent readiness: skills, ARD, WebMCP y twins Markdown
+
+### Added
+- **Descubrimiento de agentes real:** `public/robots.txt` declara `Content-Signal: ai-train=no, search=yes, ai-input=yes` y `Agentmap: https://tooltician.com/.well-known/ai-catalog.json`; `.well-known/agent-skills/index.json` (RFC 0.2.0) indexa tres `SKILL.md` reales (scoping de servicios, auditoría de higiene web, identificación de monedas chilenas) con digests SHA-256 de bytes crudos; `.well-known/ai-catalog.json` (ARD 0.9) publica solo artefactos existentes (sin MCP/A2A/API Catalog falsos).
+- **WebMCP:** `public/assets/js/webmcp.js` registra cinco herramientas locales sin red (`list_services`, `find_service`, `open_service`, `switch_language`, `get_page_context`) con detección de `window.toolManager`, `document.modelContext` y respaldo legacy; se carga en `BaseLayout.astro` y en la home raíz, cubierto por `script-src 'self'` sin cambiar hashes CSP.
+- **Twins Markdown:** `scripts/build-markdown-twins.mjs` genera `index.md` junto a cada `index.html` construido (frontmatter + `<main>`), cableado en `npm run build`; el edge de Cloudflare los sirve con `Accept: text/markdown` mediante las reglas de `scripts/cloudflare-agent-readiness.sh`.
+- **Operador:** `scripts/cloudflare-agent-readiness.sh` (URL Rewrite, `Vary: Accept`, `Content-Type` Markdown, `Link` de home, `application/ai-catalog+json` + CORS; `--dry-run`, `--remove`, upsert idempotente) y `scripts/cloudflare-dns-aid.sh` opcional (`_index._agents` SVCB y `_catalog._agents` TXT); documentados en `docs/agent-readiness.md`.
+- **Tests y CI:** `tests/agent-readiness.mjs` (fuente + `--built`: robots, skills/digests, ARD, WebMCP en VM, twins, links, workflow), helpers y aserciones en `tests/script-guards.mjs` y `scripts/check-production.mjs` (assets estáticos duros; borde/DNS tolerantes con `--require-agent-edge` / `--require-dns-aid`).
+- **Pages:** `.github/workflows/deploy.yml` activa `include-hidden-files: true` para publicar `.well-known/*` y `.nojekyll`, y ejecuta los tests de agent readiness; `docs/cloudflare-security-headers.md` enlaza la nueva guía.
+
+### Verificación
+- `npm run build` (289 twins Markdown), `npm test` completo en verde con `TMPDIR=/dev/shm/pw-tmp` (el `/tmp` del host estaba sin inodos libres), `node scripts/check-csp-hashes.mjs` OK (267 scripts inline), `node scripts/check-links-seo.js` sin issues internos.
+- Pendiente de operador con aprobación: aplicar reglas de borde Cloudflare y (opcional) registros DNS-AID con los scripts; `node scripts/check-production.mjs` falla hoy en vivo como se esperaba pre-deploy y avisa de los checks de borde/DNS.
+
 ## 2026-12-20 — Auditoría de indexación (solo lectura) y cuota GSC
 
 ### Docs

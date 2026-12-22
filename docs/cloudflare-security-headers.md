@@ -181,6 +181,20 @@ stays on the base rule and does not receive those additions; legacy Google tag
 sources already in the base policy remain. The owner removed the GoatCounter
 hosts from all rules under ADR-020 (2026-09-21).
 
+## Agent readiness headers
+
+The site publishes real agent-discovery assets (robots `Content-Signal` and
+`Agentmap`, Agent Skills index and `SKILL.md` artifacts, an ARD AI Catalog,
+WebMCP tools, and static Markdown twins). Serving `Accept: text/markdown` and
+the agent discovery response headers (`Vary: Accept`, Markdown `Content-Type`,
+homepage `Link`, and `application/ai-catalog+json`) uses separate Cloudflare
+URL Rewrite and Response Header Transform rules managed by
+`scripts/cloudflare-agent-readiness.sh`; they do not change the CSP or
+Permissions-Policy headers above. `webmcp.js` is an external same-origin script
+covered by `script-src 'self'`, so no CSP hash changed. Full rules, operator
+commands, rollback, and optional DNS-AID records are documented in
+[`agent-readiness.md`](agent-readiness.md).
+
 ## Before re-testing on SecurityHeaders.com
 
 1. Save the Cloudflare response header rule.

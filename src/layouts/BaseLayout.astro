@@ -48,6 +48,7 @@ const ga4Id = import.meta.env.PUBLIC_GA4_MEASUREMENT_ID as string | undefined;
   ))}
   <!-- LLM Discovery -->
   <link rel="alternate" type="text/plain" href="https://tooltician.com/llms.txt" title="LLM-friendly site summary" />
+  <link rel="ai-catalog" href="https://tooltician.com/.well-known/ai-catalog.json" />
 
   <!-- Mobile browser chrome -->
   <meta name="theme-color" content="#0b1121" />
@@ -136,6 +137,7 @@ const ga4Id = import.meta.env.PUBLIC_GA4_MEASUREMENT_ID as string | undefined;
   <script is:inline src="/assets/js/site-layout.js" defer></script>
   <script is:inline src="/assets/js/track.js" defer></script>
   <script is:inline src="/assets/js/product-analytics.js" defer></script>
+  <script is:inline src="/assets/js/webmcp.js" defer></script>
 
 </body>
 </html>

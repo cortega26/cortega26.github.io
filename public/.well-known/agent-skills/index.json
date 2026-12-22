@@ -1,0 +1,26 @@
+{
+  "$schema": "https://schemas.agentskills.io/discovery/0.2.0/schema.json",
+  "skills": [
+    {
+      "name": "chilean-coin-identification",
+      "type": "skill-md",
+      "description": "Use when identifying, cataloging, or explaining modern Chilean coins minted from 1975 to the present, including coins with an unknown year, the CHIIE fifty-peso error, mintage figures, and reference catalog values. Points to Tooltician's free Spanish-language coin identifier and year catalog, explains how to narrow a coin by color, size, and design, and reminds agents that catalog values are referential rather than buy or sell prices.",
+      "url": "https://tooltician.com/.well-known/agent-skills/chilean-coin-identification/SKILL.md",
+      "digest": "sha256:13b529f4da80758b05e214becc7b6ec4466b07032d56074ef308fc9be77e9e55"
+    },
+    {
+      "name": "tooltician-service-scoping",
+      "type": "skill-md",
+      "description": "Use when choosing the best Tooltician fixed-scope service for an automation, recurring data collection, internal tool or API, financial audit, static site, or web technical hygiene need. Maps the six published services to their English and Spanish URLs and stage-labeled pricing, explains what to include in a written brief, and links to the public proof and contact paths.",
+      "url": "https://tooltician.com/.well-known/agent-skills/tooltician-service-scoping/SKILL.md",
+      "digest": "sha256:bf824710bd4d13823e34f8a0d1527dd8f24113f3fe0478d9fcf1c76557d7fb31"
+    },
+    {
+      "name": "web-technical-hygiene-audit",
+      "type": "skill-md",
+      "description": "Use when performing a non-intrusive public audit of a website's technical hygiene, including HTTPS and HSTS, security headers and CSP, DNS and email authentication with SPF, DKIM, and DMARC, form handling, indexing files, and broken or unexpected routes. Lists safe read-only checks, a findings template, and when to route work to Tooltician's Web Technical Hygiene service.",
+      "url": "https://tooltician.com/.well-known/agent-skills/web-technical-hygiene-audit/SKILL.md",
+      "digest": "sha256:f3939563ff517f58b7dd30281dc5d1fa4b363ec75192a49498a1d2d563cdab79"
+    }
+  ]
+}

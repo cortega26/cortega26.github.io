@@ -70,4 +70,30 @@ assert.equal(countTableRows(englishArticle), 14,
   'English comparison table must contain all 14 workloads');
 assert.equal(countTableRows(spanishArticle), 14,
   'Spanish comparison table must contain all 14 workloads');
-console.log(`PASS: ${checks} localized pages, reciprocal links, hreflang, and complete benchmark tables.`);
+// The chart explicitly excludes only three workloads. Compare the rendered
+// chart against the rendered table to guard bilingual coverage and precision.
+function verifyBenchmarkChart(html, lang, startupWithoutSite) {
+  const tableBody = /<tbody\b[^>]*>([\s\S]*?)<\/tbody>/.exec(html)?.[1];
+  const cells = [...tableBody.matchAll(/<tr\b[^>]*>([\s\S]*?)<\/tr>/g)]
+    .map(match => [...match[1].matchAll(/<td\b[^>]*>([\s\S]*?)<\/td>/g)]
+      .map(cell => cell[1].trim()));
+  const excluded = new Set(['Base32', 'Base64', startupWithoutSite]);
+  const expected = cells.filter(row => !excluded.has(row[0]))
+    .map(row => [row[0], row[4]]);
+  const names = [...html.matchAll(/class="blog-chart__name"[^>]*>([^<]+)<\/span>/g)]
+    .map(match => match[1].trim());
+  const values = [...html.matchAll(/class="blog-chart__value(?: [^"]*)?"[^>]*>([^<]+)<\/span>/g)]
+    .map(match => match[1].trim());
+  assert.equal(cells.length, 14, `${lang}: expected 14 table rows`);
+  assert.equal(expected.length, 11, `${lang}: expected exactly three exclusions`);
+  assert.equal(names.length, expected.length, `${lang}: chart must contain all nonexcluded workloads`);
+  assert.ok(html.includes(lang === 'es' ? '11 de 14 cargas' : '11 of 14 workloads'),
+    `${lang}: chart caption must state the included workload count`);
+  assert.equal(values.length, names.length, `${lang}: every bar must have a value`);
+  assert.equal(new Set(names).size, names.length, `${lang}: duplicate bar`);
+  assert.deepEqual(new Map(names.map((name, i) => [name, values[i]])),
+    new Map(expected), `${lang}: labels and values must match the table exactly`);
+}
+verifyBenchmarkChart(englishArticle, 'en', 'Startup without site');
+verifyBenchmarkChart(spanishArticle, 'es', 'Arranque sin site');
+console.log(`PASS: ${checks} localized pages, reciprocal links, hreflang, benchmark tables and charts.`);

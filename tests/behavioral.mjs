@@ -1015,6 +1015,48 @@ async function testContrapesoFrontpage(browser) {
   }
 }
 
+// Validate the changed benchmark through its real rendered layout in both
+// languages. Block nonlocal traffic; this check is read-only.
+async function testPythonBenchmarkChartResponsive(browser) {
+  for (const [path, label, value] of [
+    ['/blog/python-313-vs-314-vs-315/', 'Hilos con espera de I/O', '+1,4%'],
+    ['/en/blog/python-313-vs-314-vs-315/', 'I/O-bound threads', '+1.4%'],
+  ]) {
+    for (const width of [390, 1440]) {
+      const name = `Python chart ${path} ${width}px`;
+      const context = await browser.newContext({ viewport: { width, height: 900 } });
+      try {
+        const page = await context.newPage();
+        await page.route('**/*', route => route.request().url().startsWith(BASE + '/')
+          ? route.continue() : route.abort());
+        const response = await page.goto(BASE + path, { waitUntil: 'domcontentloaded' });
+        if (!response?.ok()) { fail(name, 'Page did not load'); continue; }
+        const chart = page.locator('.blog-chart');
+        const rows = chart.locator('.blog-chart__item');
+        if (await rows.count() !== 11) { fail(name, 'Expected 11 rendered bars'); continue; }
+        const io = rows.filter({ has: page.getByText(label, { exact: true }) });
+        if (await io.count() !== 1 || (await io.locator('.blog-chart__value').innerText()).trim() !== value) {
+          fail(name, 'I/O workload missing or incorrect'); continue;
+        }
+        const layout = await chart.evaluate(element => {
+          const rect = element.getBoundingClientRect();
+          const doc = document.documentElement;
+          return {
+            visible: rect.width > 0 && rect.height > 0,
+            fits: element.scrollWidth <= element.clientWidth + 2 &&
+              [...element.querySelectorAll('.blog-chart__item')].every(row => row.scrollWidth <= row.clientWidth + 2),
+            viewport: doc.scrollWidth <= doc.clientWidth + 2,
+          };
+        });
+        if (!layout.visible || !layout.fits || !layout.viewport) fail(name, JSON.stringify(layout));
+        else ok(name + ': 11 bars, I/O value, no horizontal overflow');
+      } finally {
+        await context.close();
+      }
+    }
+  }
+}
+
 let preview = null;
 let browser = null;
 try {
@@ -1034,6 +1076,7 @@ try {
   }
   await testRemoteFitReportResponsive(browser);
   await testContrapesoFrontpage(browser);
+  await testPythonBenchmarkChartResponsive(browser);
 } catch (err) {
   fail('harness', err?.message || String(err));
 } finally {

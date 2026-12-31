@@ -11,6 +11,7 @@
 // Never assumes a server is already running and never leaves one behind.
 // Formspree is ALWAYS intercepted and mocked — this script never hits prod.
 import { chromium } from '@playwright/test';
+import assert from 'node:assert/strict';
 import { spawn, spawnSync } from 'node:child_process';
 import { createServer } from 'node:net';
 import { existsSync, readFileSync } from 'node:fs';
@@ -1015,6 +1016,47 @@ async function testContrapesoFrontpage(browser) {
   }
 }
 
+// Validate the changed benchmark through its real rendered layout in both
+// languages. Block nonlocal traffic; this check is read-only.
+async function testPythonBenchmarkChartResponsive(browser) {
+  for (const [path, label, value] of [
+    ['/blog/python-313-vs-314-vs-315/', 'Hilos con espera de I/O', '+1,4%'],
+    ['/en/blog/python-313-vs-314-vs-315/', 'I/O-bound threads', '+1.4%'],
+  ]) {
+    for (const width of [390, 1440]) {
+      const name = `Python chart ${path} ${width}px`;
+      const context = await browser.newContext({ viewport: { width, height: 900 } });
+      try {
+        const page = await context.newPage();
+        await page.route('**/*', route => route.request().url().startsWith(`${BASE}/`)
+          ? route.continue() : route.abort());
+        const response = await page.goto(`${BASE}${path}`, { waitUntil: 'domcontentloaded' });
+        assert.ok(response?.ok(), `${name}: page did not load`);
+        const chart = page.locator('.blog-chart');
+        const rows = chart.locator('.blog-chart__item');
+        assert.equal(await rows.count(), 11, `${name}: expected 11 rendered bars`);
+        const io = rows.filter({ has: page.getByText(label, { exact: true }) });
+        assert.equal(await io.count(), 1, `${name}: I/O workload missing or duplicated`);
+        assert.equal((await io.locator('.blog-chart__value').innerText()).trim(), value, `${name}: incorrect I/O value`);
+        const layout = await chart.evaluate(element => {
+          const rect = element.getBoundingClientRect();
+          const doc = document.documentElement;
+          return {
+            visible: rect.width > 0 && rect.height > 0,
+            fits: element.scrollWidth <= element.clientWidth + 2 &&
+              [...element.querySelectorAll('.blog-chart__item')].every(row => row.scrollWidth <= row.clientWidth + 2),
+            viewport: doc.scrollWidth <= doc.clientWidth + 2,
+          };
+        });
+        assert.deepEqual(layout, { visible: true, fits: true, viewport: true }, `${name}: chart layout`);
+        ok(`${name}: 11 bars, I/O value, no horizontal overflow`);
+      } finally {
+        await context.close();
+      }
+    }
+  }
+}
+
 let preview = null;
 let browser = null;
 try {
@@ -1034,6 +1076,7 @@ try {
   }
   await testRemoteFitReportResponsive(browser);
   await testContrapesoFrontpage(browser);
+  await testPythonBenchmarkChartResponsive(browser);
 } catch (err) {
   fail('harness', err?.message || String(err));
 } finally {

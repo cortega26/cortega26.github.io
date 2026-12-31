@@ -29,8 +29,10 @@ const rows = benchmarks.summary.map(row => ({
   label: labels[row.case] || row.case,
   effect: row.comparisons[comparison],
 }));
-const chartCases = ['json_encode', 'json_decode', 'regex', 'enteros', 'comprehensions', 'flotantes', 'sqlite', 'asyncio', 'etl_puro', 'arranque_normal'];
-const chartRows = chartCases.map(id => rows.find(row => row.case === id)).filter((row): row is (typeof rows)[number] => Boolean(row));
+// Keep chart coverage in sync with the explicit exclusions in its caption.
+const chartExcluded = new Set(['base32', 'base64', 'arranque_sin_site']);
+const chartRows = rows.filter(row => !chartExcluded.has(row.case))
+  .sort((a, b) => b.effect.speedup_pct - a.effect.speedup_pct);
 const fmt = (n: number, digits = 1) => new Intl.NumberFormat('es-CL', { minimumFractionDigits: digits, maximumFractionDigits: digits }).format(n);
 const pct = (n: number) => (n > 0 ? '+' : '') + fmt(n) + '%';
 const fmtMs = (n: number) => fmt(n, 3);
@@ -41,7 +43,7 @@ const blogPosting = {
   description: 'Tres sesiones, 14 microbenchmarks y 1.512 ejecuciones: un experimento reproducible con datos, resultados y límites estadísticos.',
   inLanguage: 'es',
   datePublished: '2026-10-15',
-  dateModified: '2026-10-15',
+  dateModified: '2026-12-31',
   mainEntityOfPage: canonical,
   url: canonical,
   author: { '@type': 'Person', name: 'Carlos Ortega González', url: 'https://tooltician.com/es/' },
@@ -110,7 +112,7 @@ const breadcrumb = {
     <section class="blog-wide blog-container" aria-labelledby="graph-title">
       <div class="blog-card">
         <h3 id="graph-title">¿Dónde fue más rápido Python 3.15 que 3.14?</h3>
-        <p class="blog-card__sub">Diferencia porcentual de velocidad · medias de log-razones pareadas agregadas por sesión · sin Base32/Base64 ni arranque sin site.</p>
+        <p class="blog-card__sub">Diferencia porcentual de velocidad · medias de log-razones pareadas agregadas por sesión · {chartRows.length} de {rows.length} cargas (sin Base32/Base64 ni arranque sin site).</p>
         <div class="blog-chart" role="img" aria-label="Gráfico horizontal de cambios porcentuales de velocidad de Python 3.15 frente a 3.14. Los números exactos están a la derecha.">
           {chartRows.map(row => (
             <div class="blog-chart__item">
@@ -161,7 +163,7 @@ const breadcrumb = {
           </tbody>
         </table>
       </div>
-      <p class="blog-caption">No se debe promediar esta tabla sin ponderar cargas representativas de una aplicación. Los tiempos centrales y los cambios de velocidad proceden de estimadores distintos (medianas descriptivas frente a log-razones pareadas), por lo que recalcular directamente el porcentaje desde los tiempos redondeados puede producir pequeñas diferencias.</p>
+      <p class="blog-caption">No se debe promediar esta tabla sin ponderar cargas representativas de una aplicación. Los tiempos centrales son las medianas de los tiempos medianos por ejecución, agrupados por versión a través de todas las rondas y sesiones. La última columna, en cambio, promedia las log-razones de tiempos de rondas emparejadas dentro de cada sesión, da el mismo peso a cada sesión y transforma el resultado en cambio porcentual de velocidad. El cociente de las medianas de la tabla puede diferir del estimador pareado incluso sin redondear: por ejemplo, para hilos con espera de I/O resulta +6,1% frente al +1,4% pareado. El redondeo añade una diferencia adicional, especialmente en tiempos muy cortos. Para comparar versiones, utiliza la última columna.</p>
     </div>
 
     <div class="blog-container blog-narrow">

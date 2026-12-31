@@ -36,8 +36,10 @@ const rows = benchmarks.summary.map(row => ({
   label: labels[row.case] || row.case,
   effect: row.comparisons[comparison],
 }));
-const chartCases = ['json_encode', 'json_decode', 'regex', 'enteros', 'comprehensions', 'flotantes', 'sqlite', 'asyncio', 'etl_puro', 'arranque_normal'];
-const chartRows = chartCases.map(id => rows.find(row => row.case === id)).filter((row): row is (typeof rows)[number] => Boolean(row));
+// Keep chart coverage in sync with the explicit exclusions in its caption.
+const chartExcluded = new Set(['base32', 'base64', 'arranque_sin_site']);
+const chartRows = rows.filter(row => !chartExcluded.has(row.case))
+  .sort((a, b) => b.effect.speedup_pct - a.effect.speedup_pct);
 const fmt = (n: number, digits = 1) => new Intl.NumberFormat('en-US', { minimumFractionDigits: digits, maximumFractionDigits: digits }).format(n);
 const pct = (n: number) => (n > 0 ? '+' : '') + fmt(n) + '%';
 const fmtMs = (n: number) => fmt(n, 3);
@@ -48,7 +50,7 @@ const blogPosting = {
   description: 'Three sessions, 14 microbenchmarks and 1,512 executions: reproducible measurements, raw comparisons and statistical limitations.',
   inLanguage: 'en',
   datePublished: '2026-10-15',
-  dateModified: '2026-10-15',
+  dateModified: '2026-12-31',
   mainEntityOfPage: canonical,
   url: canonical,
   author: { '@type': 'Person', name: 'Carlos Ortega González', url: 'https://tooltician.com/en/' },
@@ -117,7 +119,7 @@ const breadcrumb = {
     <section class="blog-wide blog-container" aria-labelledby="graph-title">
       <div class="blog-card">
         <h3 id="graph-title">Where did Python 3.15 beat Python 3.14?</h3>
-        <p class="blog-card__sub">Relative speed difference · session-aggregated paired log-ratios · Base32/Base64 and startup without site excluded.</p>
+        <p class="blog-card__sub">Relative speed difference · session-aggregated paired log-ratios · {chartRows.length} of {rows.length} workloads (Base32/Base64 and startup without site excluded).</p>
         <div class="blog-chart" role="img" aria-label="Horizontal comparison of Python 3.15 versus 3.14. Exact relative speed differences are displayed to the right.">
           {chartRows.map(row => (
             <div class="blog-chart__item">
@@ -170,7 +172,7 @@ const breadcrumb = {
           </tbody>
         </table>
       </div>
-      <p class="blog-caption">Averaging these values without weighting workloads by their importance to a real application would be misleading. Central times and speed differences use different estimators (descriptive medians vs. paired log-ratios), so recomputing a percentage from rounded times can produce slightly different results.</p>
+      <p class="blog-caption">Averaging these values without weighting workloads by their importance to a real application would be misleading. Central times are medians of per-execution median times, pooled by version across all rounds and sessions. The final column instead averages paired round log-ratios within sessions, weights each session equally, and transforms the result into a percentage speed difference. The ratio of table medians can differ from the paired estimate even before rounding: for I/O-bound threads it gives +6.1% versus the paired +1.4%. Rounding adds a further difference, especially for very short times. Use the final column when comparing versions.</p>
     </div>
 
     <div class="blog-container blog-narrow">

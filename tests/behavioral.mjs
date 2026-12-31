@@ -11,6 +11,7 @@
 // Never assumes a server is already running and never leaves one behind.
 // Formspree is ALWAYS intercepted and mocked — this script never hits prod.
 import { chromium } from '@playwright/test';
+import assert from 'node:assert/strict';
 import { spawn, spawnSync } from 'node:child_process';
 import { createServer } from 'node:net';
 import { existsSync, readFileSync } from 'node:fs';
@@ -1027,17 +1028,16 @@ async function testPythonBenchmarkChartResponsive(browser) {
       const context = await browser.newContext({ viewport: { width, height: 900 } });
       try {
         const page = await context.newPage();
-        await page.route('**/*', route => route.request().url().startsWith(BASE + '/')
+        await page.route('**/*', route => route.request().url().startsWith(`${BASE}/`)
           ? route.continue() : route.abort());
-        const response = await page.goto(BASE + path, { waitUntil: 'domcontentloaded' });
-        if (!response?.ok()) { fail(name, 'Page did not load'); continue; }
+        const response = await page.goto(`${BASE}${path}`, { waitUntil: 'domcontentloaded' });
+        assert.ok(response?.ok(), `${name}: page did not load`);
         const chart = page.locator('.blog-chart');
         const rows = chart.locator('.blog-chart__item');
-        if (await rows.count() !== 11) { fail(name, 'Expected 11 rendered bars'); continue; }
+        assert.equal(await rows.count(), 11, `${name}: expected 11 rendered bars`);
         const io = rows.filter({ has: page.getByText(label, { exact: true }) });
-        if (await io.count() !== 1 || (await io.locator('.blog-chart__value').innerText()).trim() !== value) {
-          fail(name, 'I/O workload missing or incorrect'); continue;
-        }
+        assert.equal(await io.count(), 1, `${name}: I/O workload missing or duplicated`);
+        assert.equal((await io.locator('.blog-chart__value').innerText()).trim(), value, `${name}: incorrect I/O value`);
         const layout = await chart.evaluate(element => {
           const rect = element.getBoundingClientRect();
           const doc = document.documentElement;
@@ -1048,8 +1048,8 @@ async function testPythonBenchmarkChartResponsive(browser) {
             viewport: doc.scrollWidth <= doc.clientWidth + 2,
           };
         });
-        if (!layout.visible || !layout.fits || !layout.viewport) fail(name, JSON.stringify(layout));
-        else ok(name + ': 11 bars, I/O value, no horizontal overflow');
+        assert.deepEqual(layout, { visible: true, fits: true, viewport: true }, `${name}: chart layout`);
+        ok(`${name}: 11 bars, I/O value, no horizontal overflow`);
       } finally {
         await context.close();
       }
